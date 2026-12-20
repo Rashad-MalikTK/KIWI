@@ -54,86 +54,13 @@ namespace KIWI.Controllers
 
             return View("~/Views/Report/LedgerDetailedReport.cshtml", details);
         }
-
-        [HttpGet]
-        public IActionResult BarcodeTrackingReport()
-        {
-            return View("~/Views/Report/BarcodeTrackingReport.cshtml", new List<Ip_BarcodeTrackingReport>());
-        }
-
-        [HttpPost]
-        public IActionResult BarcodeTrackingReport(string barcode)
-        {
-            if (string.IsNullOrWhiteSpace(barcode))
-            {
-                TempData["ErrorMessage"] = "Please enter a barcode to search.";
-                return View("~/Views/Report/BarcodeTrackingReport.cshtml", new List<Ip_BarcodeTrackingReport>());
-            }
-
-            var report = _itemGroupService.GetBarcodeTrackingReport(barcode);
-
-            if (report == null || report.Count == 0)
-            {
-                TempData["ErrorMessage"] = "No transactions found for the barcode: " + barcode;
-                return View("~/Views/Report/BarcodeTrackingReport.cshtml", new List<Ip_BarcodeTrackingReport>());
-            }
-
-            return View("~/Views/Report/BarcodeTrackingReport.cshtml", report);
-        }
-
         [HttpGet]
         public IActionResult StockReport()
         {
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            return View("~/Views/Report/StockReport.cshtml", _itemGroupService.GetStockReport(branchId,companyId));
+            return View("~/Views/Report/StockReport.cshtml");//, _itemGroupService.GetStockReport(branchId,companyId));
         }
-
-        [HttpGet]
-        public IActionResult OutwardReport(DateTime? fromDate, DateTime? toDate, string invoiceNo)
-        {
-            Cls_Common common = new Cls_Common();
-            if (!common.HasPermission(HttpContext.Session, "Outward Report"))
-            {
-                TempData["ErrorMessage"] = "You have no permission to view Outward Report.";
-                return RedirectToAction(nameof(BarcodeTrackingReport));
-            }
-
-            DateTime reportFromDate = fromDate?.Date ?? new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-            DateTime reportToDate = toDate?.Date ?? DateTime.Today;
-            ViewBag.FromDate = reportFromDate.ToString("yyyy-MM-dd");
-            ViewBag.ToDate = reportToDate.ToString("yyyy-MM-dd");
-            ViewBag.InvoiceNo = invoiceNo ?? string.Empty;
-
-            var report = new List<Ip_OutwardReport>();
-            if (reportFromDate > reportToDate)
-            {
-                TempData["ErrorMessage"] = "The From Date cannot be later than the To Date.";
-                return View("~/Views/Report/OutwardReport.cshtml", report);
-            }
-
-            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
-            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            bool isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1;
-
-            try
-            {
-                report = _itemGroupService.GetOutwardReport(
-                    reportFromDate,
-                    reportToDate,
-                    invoiceNo,
-                    branchId,
-                    isAdmin,
-                    companyId);
-            }
-            catch
-            {
-                TempData["ErrorMessage"] = "The Outward Report could not be loaded.";
-            }
-
-            return View("~/Views/Report/OutwardReport.cshtml", report);
-        }
-
         [HttpGet]
         public IActionResult SalesSummaryReport()
         {

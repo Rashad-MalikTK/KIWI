@@ -754,8 +754,6 @@ namespace KIWI.Services
                new SqlParameter("@phone",model.Phone),
                new SqlParameter("@email",model.Email),
                new SqlParameter("@Address",model.Address),
-               new SqlParameter("@state",model.State),
-               new SqlParameter("@gst_number",model.GstNumber),
                new SqlParameter("@is_active",model.IsActive),
                new SqlParameter("@user_id",model.UserId),
             };
@@ -776,8 +774,6 @@ namespace KIWI.Services
                new SqlParameter("@phone",model.Phone),
                new SqlParameter("@email",model.Email),
                new SqlParameter("@Address",model.Address),
-               new SqlParameter("@state",model.State),
-               new SqlParameter("@gst_number",model.GstNumber),
                new SqlParameter("@is_active",model.IsActive),
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdateLedger", parameters);
@@ -2005,6 +2001,7 @@ namespace KIWI.Services
             return Convert.ToInt32(dt.Rows[0][0]);
         }
         #endregion
+
         #region SalesReport
         public List<Ip_SalesSummaryReport> GetSalesSummaryReport(DateTime fromDate, DateTime toDate, int branchId, int companyId)
         {

@@ -931,8 +931,6 @@ namespace KIWI.Controllers
                 Phone = ledger.Phone,
                 Email = ledger.Email,
                 Address = ledger.Address,
-                State = ledger.State,
-                GstNumber = ledger.GstNumber,
                 IsActive = ledger.IsActive
             };
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
