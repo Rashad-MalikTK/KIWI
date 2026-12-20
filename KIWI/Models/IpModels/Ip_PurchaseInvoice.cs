@@ -6,11 +6,8 @@
         public string InvoiceNumber { get; set; }
         public int VoucherTypeId { get; set; }
         public int LedgerId { get; set; }
-        public decimal TotalServiceCharge { get; set; }
-        public decimal TotalOtherServiceCharge { get; set; }
-        public decimal TotalDiscount { get; set; }
         public decimal TotalAmount { get; set; }
-        public decimal NetAmount { get; set; }
+        public decimal TotalQty { get; set; }
         public DateTime VoucherDate { get; set; }
         public int UserId { get; set; }
         public int BranchId { get; set; }
@@ -23,21 +20,11 @@
         public long PurchaseInvoiceDetailsId { get; set; }
 
         public int StockItemId { get; set; }
-        public int SizeId { get; set; }
         public int ColorId { get; set; }
-        public long BarcodeDetailsId { get; set; }
-        public decimal Discount { get; set; }
-        public decimal TotalAmount { get; set; }
-        public decimal NetAmount { get; set; }
-        public string Barcode { get; set; }
+        public decimal Amount { get; set; }
+        public decimal Qty { get; set; }
+        public string BoxNumber { get; set; }
         public decimal PurchaseRate { get; set; }
-        public decimal PurchaseServiceRate { get; set; }
-        public decimal PurchaseOtherServiceRate { get; set; }
-        public decimal PurchaseDiscount { get; set; }
-        public decimal SellingRate { get; set; }
-        public decimal SellingServiceRate { get; set; }
-        public decimal SellingOtherServiceRate { get; set; }
-
     }
 
     public class Ip_FinanceEntry

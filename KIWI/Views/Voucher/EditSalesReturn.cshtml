@@ -500,12 +500,6 @@
                             <div class="pi-label"><i class="bi bi-hash me-1"></i>Return Invoice</div>
                             <input asp-for="InvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
                         </div>
-
-                        <div class="fld-md">
-                            <div class="pi-label"><i class="bi bi-receipt me-1"></i>Original Sales Invoice</div>
-                            <input asp-for="OriginalSalesInvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
-                        </div>
-
                         <div class="fld-lg">
                             <div class="pi-label req"><i class="bi bi-shop me-1"></i>Customer</div>
                             @if (ledgers.Any())
@@ -540,30 +534,20 @@
                             <col style="width: 4%" />   @* Action *@
                             <col style="width: 3%" />   @* SI *@
                             <col style="width: 19%" />  @* Stock Item *@
-                            <col style="width: 9%" />   @* Size *@
                             <col style="width: 9%" />   @* Colour *@
                             <col style="width: 8%" />   @* Rate *@
-                            <col style="width: 8%" />   @* Service Rate *@
-                            <col style="width: 8%" />   @* Other Service *@
-                            <col style="width: 7%" />   @* Discount *@
                             <col style="width: 8%" />   @* Total Amount *@
                             <col style="width: 8%" />   @* Net Amount *@
-                            <col style="width: 9%" />   @* Barcode *@
                         </colgroup>
                         <thead>
                             <tr>
                                 <th>Action</th>
                                 <th>SI</th>
                                 <th class="th-left">Stock Item *</th>
-                                <th class="th-left">Size *</th>
                                 <th class="th-left">Colour *</th>
                                 <th>Rate *</th>
-                                <th>Service Rate</th>
-                                <th>Other Service</th>
-                                <th>Discount</th>
+                                <th>Qty</th>
                                 <th>Total Amount</th>
-                                <th>Net Amount</th>
-                                <th>Barcode</th>
                             </tr>
                         </thead>
                         <tbody id="itemsBody">
@@ -582,23 +566,11 @@
                                         <input asp-for="SalesReturnDetails[i].StockItemName" class="form-control form-control-sm" data-field="StockItemName" readonly />
                                     </td>
                                     <td>
-                                        <input asp-for="SalesReturnDetails[i].SizeId" type="hidden" data-field="SizeId" />
-                                        <input asp-for="SalesReturnDetails[i].SizeName" class="form-control form-control-sm" data-field="SizeName" readonly />
-                                    </td>
-                                    <td>
                                         <input asp-for="SalesReturnDetails[i].ColorId" type="hidden" data-field="ColorId" />
                                         <input asp-for="SalesReturnDetails[i].ColorName" class="form-control form-control-sm" data-field="ColorName" readonly />
                                     </td>
                                     <td><input asp-for="SalesReturnDetails[i].Rate" asp-format="{0:0.00}" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Rate" /></td>
-                                    <td><input asp-for="SalesReturnDetails[i].ServiceRate" asp-format="{0:0.00}" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="ServiceRate" /></td>
-                                    <td><input asp-for="SalesReturnDetails[i].OtherServiceRate" asp-format="{0:0.00}" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="OtherServiceRate" /></td>
-                                    <td><input asp-for="SalesReturnDetails[i].Discount" asp-format="{0:0.00}" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Discount" /></td>
-                                    <td><input asp-for="SalesReturnDetails[i].TotalAmount" asp-format="{0:0.00}" type="text" class="form-control form-control-sm text-end calc-out" data-field="TotalAmount" readonly tabindex="-1" /></td>
-                                    <td><input asp-for="SalesReturnDetails[i].NetAmount" asp-format="{0:0.00}" type="text" class="form-control form-control-sm text-end calc-out" data-field="NetAmount" readonly tabindex="-1" /></td>
-                                    <td>
-                                        <input asp-for="SalesReturnDetails[i].BarcodeDetailsId" type="hidden" data-field="BarcodeDetailsId" />
-                                        <input asp-for="SalesReturnDetails[i].Barcode" class="form-control form-control-sm" data-field="Barcode" readonly />
-                                    </td>
+                                    <td><input asp-for="SalesReturnDetails[i].Amount" asp-format="{0:0.00}" type="text" class="form-control form-control-sm text-end calc-out" data-field="TotalAmount" readonly tabindex="-1" /></td>
                                 </tr>
                             }
                         </tbody>
@@ -608,24 +580,12 @@
                 <!-- ===== FIXED BOTTOM: Totals bar ===== -->
                 <div class="sheet-footer">
                     <div class="stat">
-                        <div class="pi-label">Total Service Rate</div>
-                        <input asp-for="TotalServiceCharge" asp-format="{0:0.00}" type="text" id="totalServiceCharge" class="form-control" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Total Other Service</div>
-                        <input asp-for="TotalOtherServiceCharge" asp-format="{0:0.00}" type="text" id="totalOtherServiceCharge" class="form-control" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Total Discount</div>
-                        <input asp-for="TotalDiscount" asp-format="{0:0.00}" type="text" id="totalDiscount" class="form-control" readonly />
-                    </div>
-                    <div class="stat">
                         <div class="pi-label">Total Amount</div>
                         <input asp-for="TotalAmount" asp-format="{0:0.00}" type="text" id="totalAmount" class="form-control" readonly />
                     </div>
                     <div class="stat net">
-                        <div class="pi-label">Total Net Amount</div>
-                        <input asp-for="NetAmount" asp-format="{0:0.00}" type="text" id="netAmount" class="form-control" readonly />
+                        <div class="pi-label">Total Quantity</div>
+                        <input asp-for="TotalQty" asp-format="{0:0.00}" type="text" id="netAmount" class="form-control" readonly />
                     </div>
                     <div class="footer-action">
                         <button type="submit" id="submitBtn" class="btn btn-save">

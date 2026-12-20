@@ -456,11 +456,6 @@
                             <div class="pi-label"><i class="bi bi-person-vcard me-1"></i>Ledger</div>
                             <input asp-for="LedgerName" class="form-control form-control-sm" />
                         </div>
-
-                        <div class="fld-md">
-                            <div class="pi-label"><i class="bi bi-file-earmark-text me-1"></i>Original Purchase Invoice</div>
-                            <input asp-for="OriginalPurchaseInvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
-                        </div>
                     </div>
                 </div>
 
@@ -480,29 +475,19 @@
                         <colgroup>
                             <col style="width: 4%" />    @* Action *@
                             <col style="width: 17.5%" /> @* Item *@
-                            <col style="width: 9%" />    @* Size *@
                             <col style="width: 9%" />    @* Color *@
-                            <col style="width: 11%" />   @* Barcode *@
                             <col style="width: 8.5%" />  @* Rate *@
-                            <col style="width: 8.5%" />  @* Service *@
-                            <col style="width: 8.5%" />  @* Other Service *@
                             <col style="width: 8%" />    @* Discount *@
                             <col style="width: 8%" />    @* Total *@
-                            <col style="width: 8%" />    @* Net *@
                         </colgroup>
                         <thead>
                             <tr>
                                 <th>Action</th>
                                 <th class="th-left">Item</th>
-                                <th class="th-left">Size</th>
                                 <th class="th-left">Color</th>
-                                <th class="th-left">Barcode</th>
                                 <th>Rate</th>
-                                <th>Service</th>
-                                <th>Other Service</th>
-                                <th>Discount</th>
+                                <th>Qty</th>
                                 <th>Total</th>
-                                <th>Net</th>
                             </tr>
                         </thead>
                         <tbody id="detailsBody">
@@ -516,23 +501,11 @@
                                         <input asp-for="PurchaseReturnDetails[i].StockItemName" class="form-control form-control-sm identity" readonly />
                                     </td>
                                     <td>
-                                        <input asp-for="PurchaseReturnDetails[i].SizeId" type="hidden" />
-                                        <input asp-for="PurchaseReturnDetails[i].SizeName" class="form-control form-control-sm identity" readonly />
-                                    </td>
-                                    <td>
                                         <input asp-for="PurchaseReturnDetails[i].ColorId" type="hidden" />
                                         <input asp-for="PurchaseReturnDetails[i].ColorName" class="form-control form-control-sm identity" readonly />
                                     </td>
-                                    <td>
-                                        <input asp-for="PurchaseReturnDetails[i].BarcodeDetailsId" type="hidden" />
-                                        <input asp-for="PurchaseReturnDetails[i].Barcode" class="form-control form-control-sm identity" readonly />
-                                    </td>
                                     <td><input asp-for="PurchaseReturnDetails[i].Rate" class="form-control form-control-sm text-end" step="0.01" /></td>
-                                    <td><input asp-for="PurchaseReturnDetails[i].ServiceRate" class="form-control form-control-sm text-end" step="0.01" /></td>
-                                    <td><input asp-for="PurchaseReturnDetails[i].OtherServiceRate" class="form-control form-control-sm text-end" step="0.01" /></td>
-                                    <td><input asp-for="PurchaseReturnDetails[i].Discount" class="form-control form-control-sm text-end" step="0.01" /></td>
-                                    <td><input asp-for="PurchaseReturnDetails[i].TotalAmount" class="form-control form-control-sm text-end" step="0.01" /></td>
-                                    <td><input asp-for="PurchaseReturnDetails[i].NetAmount" class="form-control form-control-sm text-end" step="0.01" /></td>
+                                    <td><input asp-for="PurchaseReturnDetails[i].Amount" class="form-control form-control-sm text-end" step="0.01" /></td>
                                 </tr>
                             }
                         </tbody>
@@ -541,25 +514,14 @@
 
                 <!-- ===== FIXED BOTTOM: Totals bar ===== -->
                 <div class="sheet-footer">
-                    <div class="stat">
-                        <div class="pi-label">Service Total</div>
-                        <input asp-for="TotalServiceCharge" id="totalServiceCharge" class="form-control" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Other Service</div>
-                        <input asp-for="TotalOtherServiceCharge" id="totalOtherServiceCharge" class="form-control" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Discount Total</div>
-                        <input asp-for="TotalDiscount" id="totalDiscount" class="form-control" readonly />
-                    </div>
+                    
                     <div class="stat">
                         <div class="pi-label">Total Amount</div>
                         <input asp-for="TotalAmount" id="totalAmount" class="form-control" readonly />
                     </div>
                     <div class="stat net">
                         <div class="pi-label">Net Amount</div>
-                        <input asp-for="NetAmount" id="netAmount" class="form-control" readonly />
+                        <input asp-for="TotalQty" id="netAmount" class="form-control" readonly />
                     </div>
                     <div class="footer-action">
                         <button type="submit" class="btn btn-save"><i class="bi bi-check2-circle me-1"></i>Save Changes</button>

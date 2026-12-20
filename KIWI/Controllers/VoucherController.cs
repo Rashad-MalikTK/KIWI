@@ -504,23 +504,15 @@ namespace KIWI.Controllers
                 if (purchaseinvoicemasterid > 0)
                 {
                     model.PurchaseInvoiceMasterId = purchaseinvoicemasterid;
-                    var generatedBarcodes = new List<string>();
                     foreach (var item in model.purchaseInvoiceDetails ?? new List<Ip_PurchaseInvoiceDetails>())
                     {
-                        item.Barcode = string.Empty;
-                        item.Barcode = GenerateBarcode();
-                        generatedBarcodes.Add(item.Barcode);
-
-                        item.BarcodeDetailsId = _Voucherservice.CreateBarcodeDetails(item, model.UserId, model.BranchId);
-                        long barcodePostingId = _Voucherservice.CreateBarcodePosting(item, vouchermasterid, model.UserId, model.BranchId, model.VoucherTypeId);
-
-                        item.PurchaseInvoiceDetailsId = _Voucherservice.CreatePurchaseInvoiceDetails(item, purchaseinvoicemasterid, model.UserId, barcodePostingId);
+                        item.PurchaseInvoiceDetailsId = _Voucherservice.CreatePurchaseInvoiceDetails(item, purchaseinvoicemasterid, model.UserId);
                     }
                     SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
 
                     #region Accounttransaction
                     List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-                    if (model.NetAmount > 0)
+                    if (model.TotalAmount > 0)
                     {
                         Ip_FinanceEntry finobj = new Ip_FinanceEntry();
                         finobj.VoucherMasterId = model.VoucherMasterId;
@@ -528,20 +520,7 @@ namespace KIWI.Controllers
                         finobj.BranchId = model.BranchId;
                         finobj.DeleteStatus = 0;
                         finobj.LedgerId = model.LedgerId;
-                        finobj.Credit = model.NetAmount;
-                        finobj.Debit = 0;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
-                    if (model.TotalDiscount > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = obj.DiscountLedgerId;
-                        finobj.Credit = model.TotalDiscount;
+                        finobj.Credit = model.TotalAmount;
                         finobj.Debit = 0;
                         finobj.UserId = model.UserId;
                         objfin.Add(finobj);
@@ -559,32 +538,7 @@ namespace KIWI.Controllers
                         finobj.UserId = model.UserId;
                         objfin.Add(finobj);
                     }
-                    if (model.TotalServiceCharge > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = obj.ServiceAccountLedgerId;
-                        finobj.Credit = 0;
-                        finobj.Debit = model.TotalServiceCharge;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
-                    if (model.TotalOtherServiceCharge > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = obj.OtherServiceAccountLedgerId;
-                        finobj.Credit = 0;
-                        finobj.Debit = model.TotalOtherServiceCharge;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
+                   
                     if (objfin.Count > 0)
                     {
                         foreach (var item in objfin)
@@ -593,7 +547,6 @@ namespace KIWI.Controllers
                         }
                     }
                     #endregion
-                    TempData["GeneratedBarcodes"] = string.Join(",", generatedBarcodes);
                 }
             }
             return RedirectToAction(nameof(PurchaseInvoice));
@@ -638,21 +591,7 @@ namespace KIWI.Controllers
             bool purchaseResult = _Voucherservice.UpdatePurchaseInvoiceMaster(model);
             if (model.purchaseInvoiceDetails != null && model.purchaseInvoiceDetails.Count > 0)
             {
-                bool sioutstock = false;
-                foreach (var item in model.purchaseInvoiceDetails)
-                {
-                    int count = _Voucherservice.GetBarcodeCount(item.BarcodeDetailsId);
-                    if (count % 2 == 0 && count != 0)
-                    {
-                        sioutstock = true;
-                        break;
-                    }
-                }
-                if (sioutstock)
-                {
-                    TempData["ErrorMessage"] = "The purchase invoice could not be updated because one or more items are out of stock.";
-                    return RedirectToAction(nameof(PurchaseInvoice));
-                }
+                
                 List<CommonBarcodePostingIdModel> pidids = _Voucherservice.GetPurchaseInvoiceDetailIds(model.PurchaseInvoiceMasterId);
 
                 List<long> postedIds = model.purchaseInvoiceDetails
@@ -666,22 +605,16 @@ namespace KIWI.Controllers
                 foreach (var missing in missingRows)
                 {
                     _Voucherservice.DeletePurchaseInvoiceDetails(missing.Id);
-                    _Voucherservice.DeleteBarcodePosting(missing.BarcodePostingId);
-                    _Voucherservice.DeleteBarcodeDetails(missing.BarcodeDetailsId);
                 }
                 foreach (var item in model.purchaseInvoiceDetails)
                 {
-                    if (item.BarcodeDetailsId == 0)
+                    if (item.PurchaseInvoiceDetailsId == 0)
                     {
-                        item.Barcode = GenerateBarcode();
-                        item.BarcodeDetailsId = _Voucherservice.CreateBarcodeDetails(item, model.UserId, model.BranchId);
-                        long barcodePostingId = _Voucherservice.CreateBarcodePosting(item, model.VoucherMasterId, model.UserId, model.BranchId, model.VoucherTypeId);
-                        item.PurchaseInvoiceDetailsId = _Voucherservice.CreatePurchaseInvoiceDetails(item, model.PurchaseInvoiceMasterId, model.UserId, barcodePostingId);
+                        item.PurchaseInvoiceDetailsId = _Voucherservice.CreatePurchaseInvoiceDetails(item, model.PurchaseInvoiceMasterId, model.UserId);
                     }
                     else
                     {
                         bool detailsResult = _Voucherservice.UpdatePurchaseInvoiceDetails(item);
-                        bool barcodeResult = _Voucherservice.UpdateBarcodeDetails(item);
                     }
                 }
             }
@@ -691,7 +624,7 @@ namespace KIWI.Controllers
 
             #region Accounttransaction
             List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-            if (model.NetAmount > 0)
+            if (model.TotalAmount > 0)
             {
                 Ip_FinanceEntry finobj = new Ip_FinanceEntry();
                 finobj.VoucherMasterId = model.VoucherMasterId;
@@ -699,20 +632,7 @@ namespace KIWI.Controllers
                 finobj.BranchId = model.BranchId;
                 finobj.DeleteStatus = 0;
                 finobj.LedgerId = model.LedgerId;
-                finobj.Credit = model.NetAmount;
-                finobj.Debit = 0;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalDiscount > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.DiscountLedgerId;
-                finobj.Credit = model.TotalDiscount;
+                finobj.Credit = model.TotalAmount;
                 finobj.Debit = 0;
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
@@ -730,32 +650,6 @@ namespace KIWI.Controllers
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
             }
-            if (model.TotalServiceCharge > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.ServiceAccountLedgerId;
-                finobj.Credit = 0;
-                finobj.Debit = model.TotalServiceCharge;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalOtherServiceCharge > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.OtherServiceAccountLedgerId;
-                finobj.Credit = 0;
-                finobj.Debit = model.TotalOtherServiceCharge;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
             if (objfin.Count > 0)
             {
                 foreach (var item in objfin)
@@ -766,23 +660,6 @@ namespace KIWI.Controllers
             #endregion
             return RedirectToAction("PurchaseInvoice");
         }
-
-
-        [HttpGet]
-        public IActionResult PrintBarcode(string barcode)
-        {
-            if (string.IsNullOrWhiteSpace(barcode))
-                return BadRequest("Barcode is required.");
-
-            ViewBag.Barcode = barcode;
-            return View("~/Views/Voucher/PrintInvoiceBarcode.cshtml");
-        }
-
-        private static string GenerateBarcode()
-        {
-            return $"SAL{DateTime.UtcNow:yyMMddHHmmss}{Random.Shared.Next(100, 1000)}";
-        }
-
         #endregion
 
         #region SalesInvoice
@@ -901,23 +778,6 @@ namespace KIWI.Controllers
             model.UserId = HttpContext.Session.GetInt32("UserId") ?? model.UserId;
             model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? model.BranchId;
             model.VoucherDate = model.VoucherDate == default ? DateTime.Now : model.VoucherDate;
-
-            bool sioutstock = false;
-            foreach (var item in model.SalesInvoiceDetails ?? new List<Ip_SalesInvoiceDetails>())
-            {
-                int count = _Voucherservice.GetBarcodeCount(item.BarcodeDetailsId);
-                if (count % 2 != 0 && count != 0)
-                {
-                    sioutstock = true;
-                    break;
-                }
-            }
-            if (sioutstock)
-            {
-                TempData["ErrorMessage"] = "The Sales invoice could not be updated because one or more items are in of stock.";
-                return RedirectToAction(nameof(SalesInvoice));
-            }
-
             if (model.VoucherMasterId <= 0 || model.SalesInvoiceMasterId <= 0)
             {
                 TempData["ErrorMessage"] = "The sales invoice could not be identified for editing.";
@@ -942,26 +802,12 @@ namespace KIWI.Controllers
             foreach (var missing in missingRows)
             {
                 _Voucherservice.DeleteSalesInvoiceDetails(missing.Id);
-                _Voucherservice.DeleteBarcodePosting(missing.BarcodePostingId);
             }
             foreach (var item in model.SalesInvoiceDetails ?? new List<Ip_SalesInvoiceDetails>())
             {
                 if (item.SalesInvoiceDetailsId == 0)
                 {
-                    var barcodeDetail = new Ip_PurchaseInvoiceDetails
-                    {
-                        StockItemId = item.StockItemId,
-                        SizeId = item.SizeId,
-                        ColorId = item.ColorId,
-                        Barcode = item.Barcode,
-                        SellingRate = item.Rate,
-                        SellingServiceRate = item.ServiceRate,
-                        SellingOtherServiceRate = item.OtherServiceRate,
-                        PurchaseDiscount = item.Discount,
-                        BarcodeDetailsId = item.BarcodeDetailsId,
-                    };
-                    long barcodePostingId = _Voucherservice.CreateBarcodePosting(barcodeDetail, model.VoucherMasterId, model.UserId, model.BranchId, model.VoucherTypeId);
-                    item.SalesInvoiceDetailsId = _Voucherservice.CreateSalesInvoiceDetails(item, model.SalesInvoiceMasterId, model.UserId, barcodePostingId);
+                    item.SalesInvoiceDetailsId = _Voucherservice.CreateSalesInvoiceDetails(item, model.SalesInvoiceMasterId, model.UserId);
                 }
                 else
                 {
@@ -973,7 +819,7 @@ namespace KIWI.Controllers
 
             SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
             List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-            if (model.NetAmount > 0)
+            if (model.TotalAmount > 0)
             {
                 Ip_FinanceEntry finobj = new Ip_FinanceEntry();
                 finobj.VoucherMasterId = model.VoucherMasterId;
@@ -982,23 +828,11 @@ namespace KIWI.Controllers
                 finobj.DeleteStatus = 0;
                 finobj.LedgerId = model.LedgerId;
                 finobj.Credit = 0;
-                finobj.Debit = model.NetAmount;
+                finobj.Debit = model.TotalAmount;
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
             }
-            if (model.TotalDiscount > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.DiscountLedgerId;
-                finobj.Credit = 0;
-                finobj.Debit = model.TotalDiscount;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
+           
             if (model.TotalAmount > 0)
             {
                 Ip_FinanceEntry finobj = new Ip_FinanceEntry();
@@ -1008,32 +842,6 @@ namespace KIWI.Controllers
                 finobj.DeleteStatus = 0;
                 finobj.LedgerId = obj.VoucherAccountLedgerId;
                 finobj.Credit = model.TotalAmount;
-                finobj.Debit = 0;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalServiceCharge > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.ServiceAccountLedgerId;
-                finobj.Credit = model.TotalServiceCharge;
-                finobj.Debit = 0;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalOtherServiceCharge > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.OtherServiceAccountLedgerId;
-                finobj.Credit = model.TotalOtherServiceCharge;
                 finobj.Debit = 0;
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
@@ -1070,21 +878,7 @@ namespace KIWI.Controllers
         {
             model.UserId = HttpContext.Session.GetInt32("UserId") ?? 0;
             model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
-            bool sioutstock = false;
-            foreach (var item in model.SalesInvoiceDetails)
-            {
-                int count = _Voucherservice.GetBarcodeCount(item.BarcodeDetailsId);
-                if (count % 2 == 0 && count != 0)
-                {
-                    sioutstock = true;
-                    break;
-                }
-            }
-            if (sioutstock)
-            {
-                TempData["ErrorMessage"] = "The sales invoice could not be created because one or more items are out of stock.";
-                return RedirectToAction(nameof(SalesInvoice));
-            }
+            
             model.InvoiceNumber = _Voucherservice.GenerateInvoiceNumber(model.BranchId, "SI");
             model.VoucherDate = DateTime.Now;
 
@@ -1093,11 +887,8 @@ namespace KIWI.Controllers
                 InvoiceNumber = model.InvoiceNumber,
                 VoucherTypeId = model.VoucherTypeId,
                 LedgerId = model.LedgerId,
-                TotalServiceCharge = model.TotalServiceCharge,
-                TotalOtherServiceCharge = model.TotalOtherServiceCharge,
-                TotalDiscount = model.TotalDiscount,
                 TotalAmount = model.TotalAmount,
-                NetAmount = model.NetAmount,
+                TotalQty = model.TotalQty,
                 VoucherDate = model.VoucherDate,
                 UserId = model.UserId,
                 BranchId = model.BranchId
@@ -1110,29 +901,14 @@ namespace KIWI.Controllers
 
                 foreach (var item in model.SalesInvoiceDetails ?? new List<Ip_SalesInvoiceDetails>())
                 {
-                    var barcodeDetail = new Ip_PurchaseInvoiceDetails
-                    {
-                        StockItemId = item.StockItemId,
-                        SizeId = item.SizeId,
-                        ColorId = item.ColorId,
-                        Barcode = item.Barcode,
-                        SellingRate = item.Rate,
-                        SellingServiceRate = item.ServiceRate,
-                        SellingOtherServiceRate = item.OtherServiceRate,
-                        PurchaseDiscount = item.Discount,
-                        BarcodeDetailsId = item.BarcodeDetailsId,
-                    };
-                    long barcodePostingId = _Voucherservice.CreateBarcodePosting(barcodeDetail, model.VoucherMasterId, model.UserId, model.BranchId, model.VoucherTypeId);
-
-                    item.SalesInvoiceDetailsId = _Voucherservice.CreateSalesInvoiceDetails(item, model.SalesInvoiceMasterId, model.UserId, barcodePostingId);
-
+                    item.SalesInvoiceDetailsId = _Voucherservice.CreateSalesInvoiceDetails(item, model.SalesInvoiceMasterId, model.UserId);
                 }
 
                 SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
 
                 #region Accounttransaction
                 List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-                if (model.NetAmount > 0)
+                if (model.TotalAmount > 0)
                 {
                     Ip_FinanceEntry finobj = new Ip_FinanceEntry();
                     finobj.VoucherMasterId = model.VoucherMasterId;
@@ -1141,20 +917,7 @@ namespace KIWI.Controllers
                     finobj.DeleteStatus = 0;
                     finobj.LedgerId = model.LedgerId;
                     finobj.Credit = 0;
-                    finobj.Debit = model.NetAmount;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalDiscount > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.DiscountLedgerId;
-                    finobj.Credit = 0;
-                    finobj.Debit = model.TotalDiscount;
+                    finobj.Debit = model.TotalAmount;
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
                 }
@@ -1167,32 +930,6 @@ namespace KIWI.Controllers
                     finobj.DeleteStatus = 0;
                     finobj.LedgerId = obj.VoucherAccountLedgerId;
                     finobj.Credit = model.TotalAmount;
-                    finobj.Debit = 0;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalServiceCharge > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.ServiceAccountLedgerId;
-                    finobj.Credit = model.TotalServiceCharge;
-                    finobj.Debit = 0;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalOtherServiceCharge > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.OtherServiceAccountLedgerId;
-                    finobj.Credit = model.TotalOtherServiceCharge;
                     finobj.Debit = 0;
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
@@ -1297,21 +1034,6 @@ namespace KIWI.Controllers
         {
             model.UserId = HttpContext.Session.GetInt32("UserId") ?? 0;
             model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
-            bool sioutstock = false;
-            foreach (var item in model.SalesReturnDetails ?? new List<Ip_SalesReturnDetails>())
-            {
-                int count = _Voucherservice.GetBarcodeCount(item.BarcodeDetailsId);
-                if (count % 2 != 0 && count != 0)
-                {
-                    sioutstock = true;
-                    break;
-                }
-            }
-            if (sioutstock)
-            {
-                TempData["ErrorMessage"] = "The Sales Return could not be updated because one or more items are in of stock.";
-                return RedirectToAction(nameof(SalesReturn));
-            }
             model.InvoiceNumber = _Voucherservice.GenerateInvoiceNumber(model.BranchId, "SR");
             model.VoucherDate = DateTime.Now;
 
@@ -1320,11 +1042,8 @@ namespace KIWI.Controllers
                 InvoiceNumber = model.InvoiceNumber,
                 VoucherTypeId = model.VoucherTypeId,
                 LedgerId = model.LedgerId,
-                TotalServiceCharge = model.TotalServiceCharge,
-                TotalOtherServiceCharge = model.TotalOtherServiceCharge,
-                TotalDiscount = model.TotalDiscount,
                 TotalAmount = model.TotalAmount,
-                NetAmount = model.NetAmount,
+                TotalQty = model.TotalQty,
                 VoucherDate = model.VoucherDate,
                 UserId = model.UserId,
                 BranchId = model.BranchId
@@ -1338,27 +1057,13 @@ namespace KIWI.Controllers
 
                 foreach (var item in model.SalesReturnDetails ?? new List<Ip_SalesReturnDetails>())
                 {
-                    var barcodeDetail = new Ip_PurchaseInvoiceDetails
-                    {
-                        StockItemId = item.StockItemId,
-                        SizeId = item.SizeId,
-                        ColorId = item.ColorId,
-                        Barcode = item.Barcode,
-                        SellingRate = item.Rate,
-                        SellingServiceRate = item.ServiceRate,
-                        SellingOtherServiceRate = item.OtherServiceRate,
-                        PurchaseDiscount = item.Discount,
-                        BarcodeDetailsId = item.BarcodeDetailsId,
-                    };
-                    long barcodePostingId = _Voucherservice.CreateBarcodePosting(barcodeDetail, voucherMasterId, model.UserId, model.BranchId, model.VoucherTypeId);
-
-                    _Voucherservice.CreateSalesReturnDetails(item, model.SalesReturnMasterId, model.UserId, barcodePostingId);
+                    _Voucherservice.CreateSalesReturnDetails(item, model.SalesReturnMasterId, model.UserId);
                 }
                 SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
 
                 #region Accounttransaction
                 List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-                if (model.NetAmount > 0)
+                if (model.TotalAmount > 0)
                 {
                     Ip_FinanceEntry finobj = new Ip_FinanceEntry();
                     finobj.VoucherMasterId = model.VoucherMasterId;
@@ -1366,20 +1071,7 @@ namespace KIWI.Controllers
                     finobj.BranchId = model.BranchId;
                     finobj.DeleteStatus = 0;
                     finobj.LedgerId = model.LedgerId;
-                    finobj.Credit = model.NetAmount;
-                    finobj.Debit = 0;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalDiscount > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.DiscountLedgerId;
-                    finobj.Credit = model.TotalDiscount;
+                    finobj.Credit = model.TotalAmount;
                     finobj.Debit = 0;
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
@@ -1394,32 +1086,6 @@ namespace KIWI.Controllers
                     finobj.LedgerId = obj.VoucherAccountLedgerId;
                     finobj.Credit = 0;
                     finobj.Debit = model.TotalAmount;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalServiceCharge > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.ServiceAccountLedgerId;
-                    finobj.Credit = 0;
-                    finobj.Debit = model.TotalServiceCharge;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalOtherServiceCharge > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.OtherServiceAccountLedgerId;
-                    finobj.Credit = 0;
-                    finobj.Debit = model.TotalOtherServiceCharge;
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
                 }
@@ -1443,21 +1109,6 @@ namespace KIWI.Controllers
             model.UserId = HttpContext.Session.GetInt32("UserId") ?? model.UserId;
             model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? model.BranchId;
             model.VoucherDate = DateTime.Now;
-            bool sioutstock = false;
-            foreach (var item in model.SalesReturnDetails ?? new List<Ip_SalesReturnDetails>())
-            {
-                int count = _Voucherservice.GetBarcodeCount(item.BarcodeDetailsId);
-                if (count % 2 != 0 && count != 0)
-                {
-                    sioutstock = true;
-                    break;
-                }
-            }
-            if (sioutstock)
-            {
-                TempData["ErrorMessage"] = "The Sales Return could not be updated because one or more items are in of stock.";
-                return RedirectToAction(nameof(SalesReturn));
-            }
             if (!_Voucherservice.UpdateSalesReturnMaster(model))
             {
                 TempData["ErrorMessage"] = "The sales return could not be updated.";
@@ -1476,7 +1127,6 @@ namespace KIWI.Controllers
             foreach (var missing in missingRows)
             {
                 _Voucherservice.DeleteSalesReturnDetails(missing.Id);
-                _Voucherservice.DeleteBarcodePosting(missing.BarcodePostingId);
             }
 
             foreach (var item in model.SalesReturnDetails ?? new List<Ip_SalesReturnDetails>())
@@ -1486,37 +1136,14 @@ namespace KIWI.Controllers
                     _Voucherservice.UpdateSalesReturnDetails(item, model.UserId);
                     continue;
                 }
-
-                var barcodeDetail = new Ip_PurchaseInvoiceDetails
-                {
-                    StockItemId = item.StockItemId,
-                    SizeId = item.SizeId,
-                    ColorId = item.ColorId,
-                    Barcode = item.Barcode,
-                    SellingRate = item.Rate,
-                    SellingServiceRate = item.ServiceRate,
-                    SellingOtherServiceRate = item.OtherServiceRate,
-                    PurchaseDiscount = item.Discount,
-                    BarcodeDetailsId = item.BarcodeDetailsId
-                };
-                long barcodePostingId = _Voucherservice.CreateBarcodePosting(
-                    barcodeDetail,
-                    model.VoucherMasterId,
-                    model.UserId,
-                    model.BranchId,
-                    model.VoucherTypeId);
-                _Voucherservice.CreateSalesReturnDetails(
-                    item,
-                    model.SalesReturnMasterId,
-                    model.UserId,
-                    barcodePostingId);
+                _Voucherservice.CreateSalesReturnDetails( item,model.SalesReturnMasterId,model.UserId);
             }
             _Voucherservice.DeleteAccountLedgerPosting(model.VoucherMasterId);
             SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
 
             #region Accounttransaction
             List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-            if (model.NetAmount > 0)
+            if (model.TotalAmount > 0)
             {
                 Ip_FinanceEntry finobj = new Ip_FinanceEntry();
                 finobj.VoucherMasterId = model.VoucherMasterId;
@@ -1524,20 +1151,7 @@ namespace KIWI.Controllers
                 finobj.BranchId = model.BranchId;
                 finobj.DeleteStatus = 0;
                 finobj.LedgerId = model.LedgerId;
-                finobj.Credit = model.NetAmount;
-                finobj.Debit = 0;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalDiscount > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.DiscountLedgerId;
-                finobj.Credit = model.TotalDiscount;
+                finobj.Credit = model.TotalAmount;
                 finobj.Debit = 0;
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
@@ -1555,32 +1169,7 @@ namespace KIWI.Controllers
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
             }
-            if (model.TotalServiceCharge > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.ServiceAccountLedgerId;
-                finobj.Credit = 0;
-                finobj.Debit = model.TotalServiceCharge;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalOtherServiceCharge > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.OtherServiceAccountLedgerId;
-                finobj.Credit = 0;
-                finobj.Debit = model.TotalOtherServiceCharge;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
+           
             if (objfin.Count > 0)
             {
                 foreach (var item in objfin)
@@ -1650,21 +1239,6 @@ namespace KIWI.Controllers
         {
             model.UserId = HttpContext.Session.GetInt32("UserId") ?? 0;
             model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
-            bool sioutstock = false;
-            foreach (var item in model.PurchaseReturnDetails)
-            {
-                int count = _Voucherservice.GetBarcodeCount(item.BarcodeDetailsId);
-                if (count % 2 == 0 && count != 0)
-                {
-                    sioutstock = true;
-                    break;
-                }
-            }
-            if (sioutstock)
-            {
-                TempData["ErrorMessage"] = "The Purchase return  could not be created because one or more items are out of stock.";
-                return RedirectToAction(nameof(PurchaseReturn));
-            }
             model.InvoiceNumber = _Voucherservice.GenerateInvoiceNumber(model.BranchId, "PR");
             model.VoucherDate = DateTime.Now;
 
@@ -1673,11 +1247,8 @@ namespace KIWI.Controllers
                 InvoiceNumber = model.InvoiceNumber,
                 VoucherTypeId = model.VoucherTypeId,
                 LedgerId = model.LedgerId,
-                TotalServiceCharge = model.TotalServiceCharge,
-                TotalOtherServiceCharge = model.TotalOtherServiceCharge,
-                TotalDiscount = model.TotalDiscount,
                 TotalAmount = model.TotalAmount,
-                NetAmount = model.NetAmount,
+                TotalQty = model.TotalQty,
                 VoucherDate = model.VoucherDate,
                 UserId = model.UserId,
                 BranchId = model.BranchId
@@ -1689,27 +1260,14 @@ namespace KIWI.Controllers
                 model.PurchaseReturnMasterId = _Voucherservice.CreatePurchaseReturnMaster(model);
                 foreach (var item in model.PurchaseReturnDetails ?? new List<Ip_PurchaseReturnDetails>())
                 {
-                    var barcodeDetail = new Ip_PurchaseInvoiceDetails
-                    {
-                        StockItemId = item.StockItemId,
-                        SizeId = item.SizeId,
-                        ColorId = item.ColorId,
-                        Barcode = item.Barcode,
-                        SellingRate = item.Rate,
-                        SellingServiceRate = item.ServiceRate,
-                        SellingOtherServiceRate = item.OtherServiceRate,
-                        PurchaseDiscount = item.Discount,
-                        BarcodeDetailsId = item.BarcodeDetailsId,
-                    };
-                    long barcodePostingId = _Voucherservice.CreateBarcodePosting(barcodeDetail, model.VoucherMasterId, model.UserId, model.BranchId, model.VoucherTypeId);
-                    _Voucherservice.CreatePurchaseReturnDetails(item, model.PurchaseReturnMasterId, model.UserId, barcodePostingId);
+                    _Voucherservice.CreatePurchaseReturnDetails(item, model.PurchaseReturnMasterId, model.UserId);
 
                 }
                 SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
 
                 #region Accounttransaction
                 List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-                if (model.NetAmount > 0)
+                if (model.TotalAmount > 0)
                 {
                     Ip_FinanceEntry finobj = new Ip_FinanceEntry();
                     finobj.VoucherMasterId = model.VoucherMasterId;
@@ -1718,20 +1276,7 @@ namespace KIWI.Controllers
                     finobj.DeleteStatus = 0;
                     finobj.LedgerId = model.LedgerId;
                     finobj.Credit = 0;
-                    finobj.Debit = model.NetAmount;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalDiscount > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.DiscountLedgerId;
-                    finobj.Credit = 0;
-                    finobj.Debit = model.TotalDiscount;
+                    finobj.Debit = model.TotalAmount;
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
                 }
@@ -1744,32 +1289,6 @@ namespace KIWI.Controllers
                     finobj.DeleteStatus = 0;
                     finobj.LedgerId = obj.VoucherAccountLedgerId;
                     finobj.Credit = model.TotalAmount;
-                    finobj.Debit = 0;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalServiceCharge > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.ServiceAccountLedgerId;
-                    finobj.Credit = model.TotalServiceCharge;
-                    finobj.Debit = 0;
-                    finobj.UserId = model.UserId;
-                    objfin.Add(finobj);
-                }
-                if (model.TotalOtherServiceCharge > 0)
-                {
-                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                    finobj.VoucherMasterId = model.VoucherMasterId;
-                    finobj.VoucherTypeId = model.VoucherTypeId;
-                    finobj.BranchId = model.BranchId;
-                    finobj.DeleteStatus = 0;
-                    finobj.LedgerId = obj.OtherServiceAccountLedgerId;
-                    finobj.Credit = model.TotalOtherServiceCharge;
                     finobj.Debit = 0;
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
@@ -1822,7 +1341,6 @@ namespace KIWI.Controllers
             foreach (var missing in missingRows)
             {
                 _Voucherservice.DeletePurchaseReturnDetails(missing.Id);
-                _Voucherservice.DeleteBarcodePosting(missing.BarcodePostingId);
             }
             foreach (var item in model.PurchaseReturnDetails ?? new List<Ip_PurchaseReturnDetails>())
             {
@@ -1831,27 +1349,13 @@ namespace KIWI.Controllers
                     _Voucherservice.UpdatePurchaseReturnDetails(item, model.UserId);
                     continue;
                 }
-
-                var barcodeDetail = new Ip_PurchaseInvoiceDetails
-                {
-                    StockItemId = item.StockItemId,
-                    SizeId = item.SizeId,
-                    ColorId = item.ColorId,
-                    Barcode = item.Barcode,
-                    SellingRate = item.Rate,
-                    SellingServiceRate = item.ServiceRate,
-                    SellingOtherServiceRate = item.OtherServiceRate,
-                    PurchaseDiscount = item.Discount,
-                    BarcodeDetailsId = item.BarcodeDetailsId,
-                };
-                long barcodePostingId = _Voucherservice.CreateBarcodePosting(barcodeDetail, model.VoucherMasterId, model.UserId, model.BranchId, model.VoucherTypeId);
-                _Voucherservice.CreatePurchaseReturnDetails(item, model.PurchaseReturnMasterId, model.UserId, barcodePostingId);
+                  _Voucherservice.CreatePurchaseReturnDetails(item, model.PurchaseReturnMasterId, model.UserId);
             }
             _Voucherservice.DeleteAccountLedgerPosting(model.VoucherMasterId);
 
             SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
             List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-            if (model.NetAmount > 0)
+            if (model.TotalAmount > 0)
             {
                 Ip_FinanceEntry finobj = new Ip_FinanceEntry();
                 finobj.VoucherMasterId = model.VoucherMasterId;
@@ -1860,20 +1364,7 @@ namespace KIWI.Controllers
                 finobj.DeleteStatus = 0;
                 finobj.LedgerId = model.LedgerId;
                 finobj.Credit = 0;
-                finobj.Debit = model.NetAmount;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalDiscount > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.DiscountLedgerId;
-                finobj.Credit = 0;
-                finobj.Debit = model.TotalDiscount;
+                finobj.Debit = model.TotalAmount;
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
             }
@@ -1886,32 +1377,6 @@ namespace KIWI.Controllers
                 finobj.DeleteStatus = 0;
                 finobj.LedgerId = obj.VoucherAccountLedgerId;
                 finobj.Credit = model.TotalAmount;
-                finobj.Debit = 0;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalServiceCharge > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.ServiceAccountLedgerId;
-                finobj.Credit = model.TotalServiceCharge;
-                finobj.Debit = 0;
-                finobj.UserId = model.UserId;
-                objfin.Add(finobj);
-            }
-            if (model.TotalOtherServiceCharge > 0)
-            {
-                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                finobj.VoucherMasterId = model.VoucherMasterId;
-                finobj.VoucherTypeId = model.VoucherTypeId;
-                finobj.BranchId = model.BranchId;
-                finobj.DeleteStatus = 0;
-                finobj.LedgerId = obj.OtherServiceAccountLedgerId;
-                finobj.Credit = model.TotalOtherServiceCharge;
                 finobj.Debit = 0;
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);

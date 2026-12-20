@@ -1027,11 +1027,8 @@ namespace KIWI.Services
                 new SqlParameter("@invoicenumber", obj.InvoiceNumber),
                 new SqlParameter("@vouchertypeid", obj.VoucherTypeId),
                 new SqlParameter("@ledgerid", obj.LedgerId),
-                new SqlParameter("@totalservicecharge", obj.TotalServiceCharge),
-                new SqlParameter("@totalotherservicecharge", obj.TotalOtherServiceCharge),
-                new SqlParameter("@totaldiscount", obj.TotalDiscount),
                 new SqlParameter("@totalamount", obj.TotalAmount),
-                new SqlParameter("@netamount", obj.NetAmount),
+                new SqlParameter("@totalqty", obj.TotalQty),
                 new SqlParameter("@voucherdate", obj.VoucherDate),
                 new SqlParameter("@userid", obj.UserId),
                 new SqlParameter("@branchid", obj.BranchId),
@@ -1054,63 +1051,22 @@ namespace KIWI.Services
             return Convert.ToInt64(result);
         }
 
-        public long CreatePurchaseInvoiceDetails(Ip_PurchaseInvoiceDetails obj, long purchaseinvoicemasterid, int userid, long barcodePostingId)
+        public long CreatePurchaseInvoiceDetails(Ip_PurchaseInvoiceDetails obj, long purchaseinvoicemasterid, int userid)
         {
             SqlParameter[] parameters =
             {
                 new SqlParameter("@purchaseinvoicemasterid",purchaseinvoicemasterid),
                 new SqlParameter("@stockitemid", obj.StockItemId),
-                new SqlParameter("@sizeid", obj.SizeId),
                 new SqlParameter("@colorid", obj.ColorId),
-                new SqlParameter("@barcodedetailsid", obj.BarcodeDetailsId),
                 new SqlParameter("@rate", obj.PurchaseRate),
-                new SqlParameter("@servicerate", obj.PurchaseRate),
-                new SqlParameter("@otherservicerate", obj.PurchaseOtherServiceRate),
-                new SqlParameter("@discount", obj.Discount),
-                new SqlParameter("@totalamount", obj.TotalAmount),
-                new SqlParameter("@netamount", obj.NetAmount),
+                new SqlParameter("@totalamount", obj.Amount),
+                new SqlParameter("@qty", obj.Qty),
+                new SqlParameter("@boxnumber", obj.BoxNumber),
                 new SqlParameter("@userid",userid),
-                new SqlParameter("@barcodepostingid", barcodePostingId),
             };
             object? result = _dbHelper.ExecuteScalar("SP_InsertPurchaseInvoiceDetails", parameters);
             return Convert.ToInt64(result);
         }
-
-        public long CreateBarcodePosting(Ip_PurchaseInvoiceDetails obj, long VoucherMasterId, int UserId, int BranchId, int VoucherTypeId)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@voucher_master_id",VoucherMasterId),
-                new SqlParameter("@barcode_details_id", obj.BarcodeDetailsId),
-                new SqlParameter("@branch_id",BranchId),
-                new SqlParameter("@user_id",UserId),
-                new SqlParameter("@voucher_type_id",VoucherTypeId),
-            };
-            object? result = _dbHelper.ExecuteScalar("SP_InsertBarcodePosting", parameters);
-            return Convert.ToInt64(result);
-        }
-        public long CreateBarcodeDetails(Ip_PurchaseInvoiceDetails obj, int UserId, int BranchId)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@barcode", obj.Barcode),
-                new SqlParameter("@stock_item_id", obj.StockItemId),
-                new SqlParameter("@size_id", obj.SizeId),
-                new SqlParameter("@color_id", obj.ColorId),
-                new SqlParameter("@purchase_rate", obj.PurchaseRate),
-                new SqlParameter("@purchase_service_rate", obj.PurchaseServiceRate),
-                new SqlParameter("@purchase_other_service_rate", obj.PurchaseOtherServiceRate),
-                new SqlParameter("@purchase_discount", obj.PurchaseDiscount),
-                new SqlParameter("@selling_rate", obj.SellingRate),
-                new SqlParameter("@selling_service_rate", obj.SellingServiceRate),
-                new SqlParameter("@selling_other_service_rate", obj.SellingOtherServiceRate),
-                new SqlParameter("@user_id",UserId),
-                new SqlParameter("@branch_id",BranchId),
-            };
-            object? result = _dbHelper.ExecuteScalar("SP_InsertBarcodeDetails", parameters);
-            return Convert.ToInt64(result);
-        }
-
         public long CreateAccountLedgerPosting(Ip_FinanceEntry obj)
         {
             SqlParameter[] parameters =
@@ -1134,11 +1090,8 @@ namespace KIWI.Services
             {
                 new SqlParameter("@id", obj.VoucherMasterId),
                 new SqlParameter("@ledger_id", obj.LedgerId),
-                new SqlParameter("@total_service_charge", obj.TotalServiceCharge),
-                new SqlParameter("@total_other_service_charge", obj.TotalOtherServiceCharge),
-                new SqlParameter("@total_discount", obj.TotalDiscount),
                 new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
+                new SqlParameter("@total_qty", obj.TotalQty),
             };
             int rowsAffected = _dbHelper.ExecuteNonQuery("SP_UpdateVoucherMaster", parameters);
             return rowsAffected > 0;
@@ -1161,41 +1114,17 @@ namespace KIWI.Services
             {
                 new SqlParameter("@id", obj.PurchaseInvoiceDetailsId),
                 new SqlParameter("@stockitemid", obj.StockItemId),
-                new SqlParameter("@sizeid", obj.SizeId),
                 new SqlParameter("@colorid", obj.ColorId),
-                new SqlParameter("@barcodedetailsid", obj.BarcodeDetailsId),
                 new SqlParameter("@rate", obj.PurchaseRate),
-                new SqlParameter("@servicerate", obj.PurchaseServiceRate),
-                new SqlParameter("@otherservicerate", obj.PurchaseOtherServiceRate),
-                new SqlParameter("@discount", obj.Discount),
-                new SqlParameter("@totalamount", obj.TotalAmount),
-                new SqlParameter("@netamount", obj.NetAmount),
+                new SqlParameter("@totalamount", obj.Amount),
+                new SqlParameter("@qty", obj.Qty),
+                new SqlParameter("@boxnumber", obj.BoxNumber),
             };
 
             object? result = _dbHelper.ExecuteScalar("SP_UpdatePurchaseInvoiceDetails", parameters);
 
             return Convert.ToInt32(result) > 0;
         }
-        public bool UpdateBarcodeDetails(Ip_PurchaseInvoiceDetails model)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@id", model.BarcodeDetailsId),
-                new SqlParameter("@stock_item_id", model.StockItemId),
-                new SqlParameter("@size_id", model.SizeId),
-                new SqlParameter("@color_id", model.ColorId),
-                new SqlParameter("@purchase_rate", model.PurchaseRate),
-                new SqlParameter("@purchase_service_rate", model.PurchaseServiceRate),
-                new SqlParameter("@purchase_other_service_rate", model.PurchaseOtherServiceRate),
-                new SqlParameter("@purchase_discount", model.PurchaseDiscount),
-                new SqlParameter("@selling_rate", model.SellingRate),
-                new SqlParameter("@selling_service_rate", model.SellingServiceRate),
-                new SqlParameter("@selling_other_service_rate", model.SellingOtherServiceRate),
-            };
-            object? result = _dbHelper.ExecuteScalar("SP_UpdateBarcodeDetails", parameters);
-            return Convert.ToInt32(result) > 0;
-        }
-
         public DataTable GetAllPurchaseInvoice(IP_PurchaseInvoiceFilterModel model)
         {
             var invoiceNo = string.IsNullOrWhiteSpace(model.InvoiceNo) ? null : model.InvoiceNo.Trim();
@@ -1245,11 +1174,8 @@ namespace KIWI.Services
                 obj.VoucherTypeId = Convert.ToInt32(dt.Rows[0]["VoucherTypeId"]);
                 obj.VoucherDate = Convert.ToDateTime(dt.Rows[0]["VoucherDate"]);
                 obj.LedgerId = Convert.ToInt32(dt.Rows[0]["LedgerId"]);
-                obj.TotalServiceCharge = Convert.ToDecimal(dt.Rows[0]["TotalServiceCharge"]);
-                obj.TotalOtherServiceCharge = Convert.ToDecimal(dt.Rows[0]["TotalOtherServiceCharge"]);
-                obj.TotalDiscount = Convert.ToDecimal(dt.Rows[0]["TotalDiscount"]);
                 obj.TotalAmount = Convert.ToDecimal(dt.Rows[0]["TotalAmount"]);
-                obj.NetAmount = Convert.ToDecimal(dt.Rows[0]["NetAmount"]);
+                obj.TotalQty = Convert.ToDecimal(dt.Rows[0]["totalqty"]);
             }
             object? purchaseInvoiceMasterId = _dbHelper.ExecuteScalar(
                 "SP_GetPurchaseInvoiceMasterIdByVoucherMaster",
@@ -1266,20 +1192,11 @@ namespace KIWI.Services
                     Ip_PurchaseInvoiceDetails objpi = new Ip_PurchaseInvoiceDetails();
                     objpi.PurchaseInvoiceDetailsId = Convert.ToInt64(row["PurchaseInvoiceDetailsId"]);
                     objpi.StockItemId = Convert.ToInt32(row["StockItemId"]);
-                    objpi.SizeId = Convert.ToInt32(row["SizeId"]);
                     objpi.ColorId = Convert.ToInt32(row["ColorId"]);
-                    objpi.BarcodeDetailsId = Convert.ToInt64(row["BarcodeDetailsId"]);
-                    objpi.Discount = Convert.ToDecimal(row["Discount"]);
-                    objpi.TotalAmount = Convert.ToDecimal(row["TotalAmount"]);
-                    objpi.NetAmount = Convert.ToDecimal(row["NetAmount"]);
-                    objpi.Barcode = Convert.ToString(row["Barcode"]);
+                    objpi.Amount = Convert.ToDecimal(row["TotalAmount"]);
                     objpi.PurchaseRate = Convert.ToDecimal(row["PurchaseRate"]);
-                    objpi.PurchaseServiceRate = Convert.ToDecimal(row["PurchaseServiceRate"]);
-                    objpi.PurchaseOtherServiceRate = Convert.ToDecimal(row["PurchaseOtherServiceRate"]);
-                    objpi.PurchaseDiscount = Convert.ToDecimal(row["PurchaseDiscount"]);
-                    objpi.SellingRate = Convert.ToDecimal(row["SellingRate"]);
-                    objpi.SellingServiceRate = Convert.ToDecimal(row["SellingServiceRate"]);
-                    objpi.SellingOtherServiceRate = Convert.ToDecimal(row["SellingOtherServiceRate"]);
+                    objpi.Qty = Convert.ToDecimal(row["Qty"]);
+                    objpi.BoxNumber = Convert.ToString(row["box_number"]);
                     PiList.Add(objpi);
                 }
             }
@@ -1298,8 +1215,6 @@ namespace KIWI.Services
             {
                 CommonBarcodePostingIdModel obj = new CommonBarcodePostingIdModel();
                 obj.Id = Convert.ToInt64(row["id"]);
-                obj.BarcodePostingId = Convert.ToInt64(row["barcode_posting_id"]);
-                obj.BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]);
                 ids.Add(obj);
             }
             return ids;
@@ -1346,24 +1261,19 @@ namespace KIWI.Services
             return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
         }
 
-        public long CreateSalesInvoiceDetails(Ip_SalesInvoiceDetails obj, long salesInvoiceMasterId, int userId, long barcodePostingId)
+        public long CreateSalesInvoiceDetails(Ip_SalesInvoiceDetails obj, long salesInvoiceMasterId, int userId)
         {
             SqlParameter[] parameters =
             {
                 new SqlParameter("@sales_invoice_master_id", salesInvoiceMasterId),
                 new SqlParameter("@stock_item_id", obj.StockItemId),
-                new SqlParameter("@size_id", obj.SizeId),
                 new SqlParameter("@color_id", obj.ColorId),
-                new SqlParameter("@barcode_details_id", obj.BarcodeDetailsId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@service_rate", obj.ServiceRate),
-                new SqlParameter("@other_service_rate", obj.OtherServiceRate),
-                new SqlParameter("@discount", obj.Discount),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
+                new SqlParameter("@amount", obj.Amount),
+                new SqlParameter("@qty", obj.Qty),
+                new SqlParameter("@box_number", obj.BoxNumber),
                 new SqlParameter("@user_id", userId),
                 new SqlParameter("@row_date", DateTime.Now),
-                new SqlParameter("@barcode_posting_id", barcodePostingId)
             };
 
             object? result = _dbHelper.ExecuteScalar("SP_InsertSalesInvoiceDetails", parameters);
@@ -1404,11 +1314,8 @@ namespace KIWI.Services
                 BranchId = Convert.ToInt32(first["branch_id"]),
                 UserId = Convert.ToInt32(first["user_id"]),
                 VoucherDate = Convert.ToDateTime(first["voucher_date"]),
-                TotalServiceCharge = Convert.ToDecimal(first["total_service_charge"]),
-                TotalOtherServiceCharge = Convert.ToDecimal(first["total_other_service_charge"]),
-                TotalDiscount = Convert.ToDecimal(first["total_discount"]),
                 TotalAmount = Convert.ToDecimal(first["total_amount"]),
-                NetAmount = Convert.ToDecimal(first["net_amount"])
+                TotalQty = Convert.ToDecimal(first["total_qty"])
             };
 
             foreach (DataRow row in data.Rows)
@@ -1417,18 +1324,12 @@ namespace KIWI.Services
                 {
                     SalesInvoiceDetailsId = Convert.ToInt64(row["sales_invoice_details_id"]),
                     StockItemId = Convert.ToInt32(row["stock_item_id"]),
-                    SizeId = Convert.ToInt32(row["size_id"]),
                     ColorId = Convert.ToInt32(row["color_id"]),
-                    BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]),
                     Rate = Convert.ToDecimal(row["rate"]),
-                    ServiceRate = Convert.ToDecimal(row["service_rate"]),
-                    OtherServiceRate = Convert.ToDecimal(row["other_service_rate"]),
-                    Discount = Convert.ToDecimal(row["discount"]),
-                    TotalAmount = Convert.ToDecimal(row["detail_total_amount"]),
-                    NetAmount = Convert.ToDecimal(row["detail_net_amount"]),
-                    Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
+                    Amount = Convert.ToDecimal(row["amount"]),
+                    Qty = Convert.ToDecimal(row["qty"]),
                     StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                    Size = Convert.ToString(row["size"]) ?? string.Empty,
+                    BoxNumber = Convert.ToString(row["box_number"]) ?? string.Empty,
                     Color = Convert.ToString(row["color"]) ?? string.Empty,
                 });
             }
@@ -1442,11 +1343,7 @@ namespace KIWI.Services
                 new SqlParameter("@sales_invoice_master_id", obj.SalesInvoiceMasterId),
                 new SqlParameter("@voucher_master_id", obj.VoucherMasterId),
                 new SqlParameter("@ledger_id", obj.LedgerId),
-                new SqlParameter("@total_service_charge", obj.TotalServiceCharge),
-                new SqlParameter("@total_other_service_charge", obj.TotalOtherServiceCharge),
-                new SqlParameter("@total_discount", obj.TotalDiscount),
                 new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
                 new SqlParameter("@user_id", obj.UserId),
                 new SqlParameter("@row_date", obj.VoucherDate)
             };
@@ -1460,11 +1357,9 @@ namespace KIWI.Services
             {
                 new SqlParameter("@sales_invoice_details_id", obj.SalesInvoiceDetailsId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@service_rate", obj.ServiceRate),
-                new SqlParameter("@other_service_rate", obj.OtherServiceRate),
-                new SqlParameter("@discount", obj.Discount),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
+                new SqlParameter("@total_amount", obj.Amount),
+                new SqlParameter("@boxnumber", obj.BoxNumber),
+                new SqlParameter("@qty", obj.Qty),
                 new SqlParameter("@user_id", userId),
                 new SqlParameter("@row_date", DateTime.Now)
             };
@@ -1483,8 +1378,7 @@ namespace KIWI.Services
             {
                 ids.Add(new CommonBarcodePostingIdModel
                 {
-                    Id = Convert.ToInt64(row["id"]),
-                    BarcodePostingId = Convert.ToInt64(row["barcode_posting_id"])
+                    Id = Convert.ToInt64(row["id"])
                 });
             }
             return ids;
@@ -1535,17 +1429,12 @@ namespace KIWI.Services
                 {
                     StockItemId = Convert.ToInt32(row["stock_item_id"]),
                     StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                    SizeId = Convert.ToInt32(row["size_id"]),
-                    SizeName = Convert.ToString(row["size_name"]) ?? string.Empty,
                     ColorId = Convert.ToInt32(row["color_id"]),
                     ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                    BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]),
                     Rate = Convert.ToDecimal(row["rate"]),
-                    ServiceRate = Convert.ToDecimal(row["service_rate"]),
-                    OtherServiceRate = Convert.ToDecimal(row["other_service_rate"]),
-                    Discount = Convert.ToDecimal(row["discount"]),
-                    TotalAmount = Convert.ToDecimal(row["total_amount"]),
-                    NetAmount = Convert.ToDecimal(row["net_amount"])
+                    Amount = Convert.ToDecimal(row["total_amount"]),
+                    TotalQty = Convert.ToDecimal(row["qty"]),
+                    BoxNUmber = Convert.ToString(row["box_number"]),
                 });
             }
 
@@ -1567,24 +1456,19 @@ namespace KIWI.Services
             return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
         }
 
-        public long CreateSalesReturnDetails(Ip_SalesReturnDetails obj, long salesReturnMasterId, int userId, long barcodePostingId)
+        public long CreateSalesReturnDetails(Ip_SalesReturnDetails obj, long salesReturnMasterId, int userId)
         {
             SqlParameter[] parameters =
             {
                 new SqlParameter("@sales_return_master_id", salesReturnMasterId),
                 new SqlParameter("@stock_item_id", obj.StockItemId),
-                new SqlParameter("@size_id", obj.SizeId),
                 new SqlParameter("@color_id", obj.ColorId),
-                new SqlParameter("@barcode_details_id", obj.BarcodeDetailsId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@service_rate", obj.ServiceRate),
-                new SqlParameter("@other_service_rate", obj.OtherServiceRate),
-                new SqlParameter("@discount", obj.Discount),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
+                new SqlParameter("@total_amount", obj.Amount),
+                new SqlParameter("@qty", obj.TotalQty),
+                new SqlParameter("@box_number", obj.BoxNUmber),
                 new SqlParameter("@user_id", userId),
                 new SqlParameter("@row_date", DateTime.Now),
-                new SqlParameter("@barcode_posting_id", barcodePostingId),
             };
 
             object? result = _dbHelper.ExecuteScalar("SP_InsertSalesReturnDetails", parameters);
@@ -1628,11 +1512,8 @@ namespace KIWI.Services
                 BranchId = Convert.ToInt32(first["branch_id"]),
                 UserId = Convert.ToInt32(first["user_id"]),
                 VoucherDate = Convert.ToDateTime(first["voucher_date"]),
-                TotalServiceCharge = Convert.ToDecimal(first["total_service_charge"]),
-                TotalOtherServiceCharge = Convert.ToDecimal(first["total_other_service_charge"]),
-                TotalDiscount = Convert.ToDecimal(first["total_discount"]),
                 TotalAmount = Convert.ToDecimal(first["total_amount"]),
-                NetAmount = Convert.ToDecimal(first["net_amount"])
+                TotalQty = Convert.ToDecimal(first["total_qty"])
             };
 
             foreach (DataRow row in data.Rows)
@@ -1642,17 +1523,12 @@ namespace KIWI.Services
                     SalesReturnDetailsId = Convert.ToInt64(row["sales_return_details_id"]),
                     StockItemId = Convert.ToInt32(row["stock_item_id"]),
                     StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                    SizeId = Convert.ToInt32(row["size_id"]),
-                    SizeName = Convert.ToString(row["size_name"]) ?? string.Empty,
                     ColorId = Convert.ToInt32(row["color_id"]),
                     ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                    BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]),
                     Rate = Convert.ToDecimal(row["rate"]),
-                    ServiceRate = Convert.ToDecimal(row["service_rate"]),
-                    OtherServiceRate = Convert.ToDecimal(row["other_service_rate"]),
-                    Discount = Convert.ToDecimal(row["discount"]),
-                    TotalAmount = Convert.ToDecimal(row["detail_total_amount"]),
-                    NetAmount = Convert.ToDecimal(row["detail_net_amount"])
+                    Amount = Convert.ToDecimal(row["amount"]),
+                    TotalQty = Convert.ToDecimal(row["qty"]),
+                    BoxNUmber = Convert.ToString(row["box_number"]),
                 });
             }
 
@@ -1666,11 +1542,7 @@ namespace KIWI.Services
                 new SqlParameter("@sales_return_master_id", obj.SalesReturnMasterId),
                 new SqlParameter("@voucher_master_id", obj.VoucherMasterId),
                 new SqlParameter("@ledger_id", obj.LedgerId),
-                new SqlParameter("@total_service_charge", obj.TotalServiceCharge),
-                new SqlParameter("@total_other_service_charge", obj.TotalOtherServiceCharge),
-                new SqlParameter("@total_discount", obj.TotalDiscount),
                 new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
                 new SqlParameter("@user_id", obj.UserId),
                 new SqlParameter("@row_date", obj.VoucherDate)
             };
@@ -1685,11 +1557,8 @@ namespace KIWI.Services
             {
                 new SqlParameter("@sales_return_details_id", obj.SalesReturnDetailsId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@service_rate", obj.ServiceRate),
-                new SqlParameter("@other_service_rate", obj.OtherServiceRate),
-                new SqlParameter("@discount", obj.Discount),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
+                new SqlParameter("@total_amount", obj.Amount),
+                new SqlParameter("@qty", obj.TotalQty),
                 new SqlParameter("@user_id", userId),
                 new SqlParameter("@row_date", DateTime.Now)
             };
@@ -1710,8 +1579,7 @@ namespace KIWI.Services
             {
                 ids.Add(new CommonBarcodePostingIdModel
                 {
-                    Id = Convert.ToInt64(row["id"]),
-                    BarcodePostingId = Convert.ToInt64(row["barcode_posting_id"])
+                    Id = Convert.ToInt64(row["id"])
                 });
             }
             return ids;
@@ -1749,18 +1617,12 @@ namespace KIWI.Services
                 {
                     StockItemId = Convert.ToInt32(row["stock_item_id"]),
                     StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                    SizeId = Convert.ToInt32(row["size_id"]),
-                    SizeName = Convert.ToString(row["size_name"]) ?? string.Empty,
                     ColorId = Convert.ToInt32(row["color_id"]),
                     ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                    BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]),
-                    Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
                     Rate = Convert.ToDecimal(row["rate"]),
-                    ServiceRate = Convert.ToDecimal(row["service_rate"]),
-                    OtherServiceRate = Convert.ToDecimal(row["other_service_rate"]),
-                    Discount = Convert.ToDecimal(row["discount"]),
-                    TotalAmount = Convert.ToDecimal(row["total_amount"]),
-                    NetAmount = Convert.ToDecimal(row["net_amount"])
+                    Amount = Convert.ToDecimal(row["amount"]),
+                    Qty = Convert.ToDecimal(row["qty"]),
+                    BoxNumber = Convert.ToString(row["box_number"])
                 });
             }
             return result;
@@ -1780,24 +1642,19 @@ namespace KIWI.Services
             return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
         }
 
-        public long CreatePurchaseReturnDetails(Ip_PurchaseReturnDetails obj, long purchaseReturnMasterId, int userId, long barcodePostingId)
+        public long CreatePurchaseReturnDetails(Ip_PurchaseReturnDetails obj, long purchaseReturnMasterId, int userId)
         {
             SqlParameter[] parameters =
             {
                 new SqlParameter("@purchase_return_master_id", purchaseReturnMasterId),
                 new SqlParameter("@stock_item_id", obj.StockItemId),
-                new SqlParameter("@size_id", obj.SizeId),
                 new SqlParameter("@color_id", obj.ColorId),
-                new SqlParameter("@barcode_details_id", obj.BarcodeDetailsId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@service_rate", obj.ServiceRate),
-                new SqlParameter("@other_service_rate", obj.OtherServiceRate),
-                new SqlParameter("@discount", obj.Discount),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
+                new SqlParameter("@amount", obj.Amount),
+                new SqlParameter("@qty", obj.Qty),
+                new SqlParameter("@box_number", obj.BoxNumber),
                 new SqlParameter("@user_id", userId),
-                new SqlParameter("@row_date", DateTime.Now),
-                new SqlParameter("@barcode_posting_id", barcodePostingId),
+                new SqlParameter("@row_date", DateTime.Now)
             };
             object? result = _dbHelper.ExecuteScalar("SP_InsertPurchaseReturnDetails", parameters);
             return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
@@ -1836,11 +1693,8 @@ namespace KIWI.Services
                 BranchId = Convert.ToInt32(first["branch_id"]),
                 UserId = Convert.ToInt32(first["user_id"]),
                 VoucherDate = Convert.ToDateTime(first["voucher_date"]),
-                TotalServiceCharge = Convert.ToDecimal(first["total_service_charge"]),
-                TotalOtherServiceCharge = Convert.ToDecimal(first["total_other_service_charge"]),
-                TotalDiscount = Convert.ToDecimal(first["total_discount"]),
                 TotalAmount = Convert.ToDecimal(first["total_amount"]),
-                NetAmount = Convert.ToDecimal(first["net_amount"]),
+                TotalQty = Convert.ToDecimal(first["total_qty"]),
                 LedgerName = Convert.ToString(first["ledger_name"]),
             };
 
@@ -1851,18 +1705,12 @@ namespace KIWI.Services
                     PurchaseReturnDetailsId = Convert.ToInt64(row["purchase_return_details_id"]),
                     StockItemId = Convert.ToInt32(row["stock_item_id"]),
                     StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                    SizeId = Convert.ToInt32(row["size_id"]),
-                    SizeName = Convert.ToString(row["size_name"]) ?? string.Empty,
                     ColorId = Convert.ToInt32(row["color_id"]),
                     ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                    BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]),
-                    Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
                     Rate = Convert.ToDecimal(row["rate"]),
-                    ServiceRate = Convert.ToDecimal(row["service_rate"]),
-                    OtherServiceRate = Convert.ToDecimal(row["other_service_rate"]),
-                    Discount = Convert.ToDecimal(row["discount"]),
-                    TotalAmount = Convert.ToDecimal(row["detail_total_amount"]),
-                    NetAmount = Convert.ToDecimal(row["detail_net_amount"])
+                    Amount = Convert.ToDecimal(row["amount"]),
+                    Qty = Convert.ToDecimal(row["qty"]),
+                    BoxNumber = Convert.ToString(row["box_number"]) ?? string.Empty
                 });
             }
             return result;
@@ -1875,11 +1723,8 @@ namespace KIWI.Services
                 new SqlParameter("@purchase_return_master_id", obj.PurchaseReturnMasterId),
                 new SqlParameter("@voucher_master_id", obj.VoucherMasterId),
                 new SqlParameter("@ledger_id", obj.LedgerId),
-                new SqlParameter("@total_service_charge", obj.TotalServiceCharge),
-                new SqlParameter("@total_other_service_charge", obj.TotalOtherServiceCharge),
-                new SqlParameter("@total_discount", obj.TotalDiscount),
                 new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
+                new SqlParameter("@total_qty", obj.TotalQty),
                 new SqlParameter("@user_id", obj.UserId),
                 new SqlParameter("@row_date", obj.VoucherDate)
             };
@@ -1893,12 +1738,9 @@ namespace KIWI.Services
             {
                 new SqlParameter("@purchase_return_details_id", obj.PurchaseReturnDetailsId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@service_rate", obj.ServiceRate),
-                new SqlParameter("@other_service_rate", obj.OtherServiceRate),
-                new SqlParameter("@discount", obj.Discount),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@net_amount", obj.NetAmount),
-                new SqlParameter("@user_id", userId),
+                new SqlParameter("@amount", obj.Amount),
+                new SqlParameter("@qty", obj.Qty),
+                new SqlParameter("@box_number", obj.BoxNumber),
                 new SqlParameter("@row_date", DateTime.Now)
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdatePurchaseReturnDetails", parameters);
@@ -1916,23 +1758,8 @@ namespace KIWI.Services
             {
                 ids.Add(new CommonBarcodePostingIdModel
                 {
-                    Id = Convert.ToInt64(row["id"]),
-                    BarcodePostingId = Convert.ToInt64(row["barcode_posting_id"])
+                    Id = Convert.ToInt64(row["id"])
                 });
-            }
-            return ids;
-        }
-        public List<long> GetBarcodePostingIds(long masterId)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@masterId", masterId)
-            };
-            DataTable dt = _dbHelper.ExecuteDataTable("SP_BarcodePostingGetIdsByMasterId", parameters);
-            List<long> ids = new List<long>();
-            foreach (DataRow row in dt.Rows)
-            {
-                ids.Add(Convert.ToInt64(row["id"]));
             }
             return ids;
         }

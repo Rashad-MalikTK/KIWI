@@ -114,14 +114,11 @@ namespace KIWI.Services
         #region PurchaseInvoice
         long CreateVoucherMaster(Ip_PurchaseInvoice obj);
         long CreatePurchaseInvoiceMaster(Ip_PurchaseInvoice obj);
-        long CreatePurchaseInvoiceDetails(Ip_PurchaseInvoiceDetails obj, long purchaseinvoicemasterid, int userid, long barcodePostingId);
-        long CreateBarcodePosting(Ip_PurchaseInvoiceDetails obj, long VoucherMasterId, int UserId, int BranchId, int VoucherTypeId);
-        long CreateBarcodeDetails(Ip_PurchaseInvoiceDetails obj, int UserId, int BranchId);
+        long CreatePurchaseInvoiceDetails(Ip_PurchaseInvoiceDetails obj, long purchaseinvoicemasterid, int userid);
         long CreateAccountLedgerPosting(Ip_FinanceEntry obj);
         bool UpdateVoucherMaster(Ip_PurchaseInvoice obj);
         bool UpdatePurchaseInvoiceMaster(Ip_PurchaseInvoice obj);
         bool UpdatePurchaseInvoiceDetails(Ip_PurchaseInvoiceDetails obj);
-        bool UpdateBarcodeDetails(Ip_PurchaseInvoiceDetails model);
         DataTable GetAllPurchaseInvoice(IP_PurchaseInvoiceFilterModel model);
         string GenerateInvoiceNumber(int branchId, string prefix);
         string GeneratePaymentInvoiceNumber(int branchId, string prefix);
@@ -129,22 +126,19 @@ namespace KIWI.Services
         SRVC_GetVoucherTypeLedgers_Model GetVoucherTypeLedgersById(int id);
         Ip_PurchaseInvoice GetPurchaseInvoiceDetails(long vouchermaster);
         void DeleteAccountLedgerPosting(long vouchermaster);
-        int GetBarcodeCount(long barcodedetailid);
         List<CommonBarcodePostingIdModel> GetPurchaseInvoiceDetailIds(long masterId);
         void DeletePurchaseInvoiceDetails(long id);
-        void DeleteBarcodeDetails(long id);
 
         #endregion
 
         #region SalesInvoice
         long CreateSalesInvoiceMaster(Ip_SalesInvoice obj);
-        long CreateSalesInvoiceDetails(Ip_SalesInvoiceDetails obj, long salesInvoiceMasterId, int userId, long barcodePostingId);
+        long CreateSalesInvoiceDetails(Ip_SalesInvoiceDetails obj, long salesInvoiceMasterId, int userId);
         DataTable GetAllSalesInvoice(IP_SalesInvoiceFilterModel model);
         Ip_SalesInvoice GetSalesInvoiceDetails(long salesInvoiceMasterId);
         bool UpdateSalesInvoiceMaster(Ip_SalesInvoice obj);
         bool UpdateSalesInvoiceDetails(Ip_SalesInvoiceDetails obj, int userId);
         List<CommonBarcodePostingIdModel> GetSalesInvoiceDetailIds(long masterId);
-        List<long> GetBarcodePostingIds(long masterId);
         void DeleteSalesInvoiceDetails(long id);
         int DeleteSalesInvoice(long salesInvoiceMasterId, int branchId);
 
@@ -153,7 +147,7 @@ namespace KIWI.Services
         #region SalesReturn
         Ip_SalesReturnLookup GetSalesInvoiceForReturn(string invoiceNumber);
         long CreateSalesReturnMaster(Ip_SalesReturn obj);
-        long CreateSalesReturnDetails(Ip_SalesReturnDetails obj, long salesReturnMasterId, int userId, long barcodePostingId);
+        long CreateSalesReturnDetails(Ip_SalesReturnDetails obj, long salesReturnMasterId, int userId);
         DataTable GetAllSalesReturn(IP_SalesReturnFilterModel model);
         Ip_SalesReturn GetSalesReturnById(long salesReturnMasterId);
         bool UpdateSalesReturnMaster(Ip_SalesReturn obj);
@@ -165,14 +159,13 @@ namespace KIWI.Services
         #region PurchaseReturn
         Ip_PurchaseReturnLookup GetPurchaseInvoiceForReturn(string invoiceNumber);
         long CreatePurchaseReturnMaster(Ip_PurchaseReturn obj);
-        long CreatePurchaseReturnDetails(Ip_PurchaseReturnDetails obj, long purchaseReturnMasterId, int userId, long barcodePostingId);
+        long CreatePurchaseReturnDetails(Ip_PurchaseReturnDetails obj, long purchaseReturnMasterId, int userId);
         DataTable GetAllPurchaseReturn(IP_SalesReturnFilterModel model);
         Ip_PurchaseReturn GetPurchaseReturnById(long purchaseReturnMasterId);
         bool UpdatePurchaseReturnMaster(Ip_PurchaseReturn obj);
         bool UpdatePurchaseReturnDetails(Ip_PurchaseReturnDetails obj, int userId);
         List<CommonBarcodePostingIdModel> GetPurchaseReturnDetailIds(long masterId);
         void DeletePurchaseReturnDetails(long id);
-        void DeleteBarcodePosting(long id);
 
         #endregion
        
