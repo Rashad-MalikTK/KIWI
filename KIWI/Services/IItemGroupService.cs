@@ -57,12 +57,6 @@ namespace KIWI.Services
         Ip_Color GetColorById(int id);
         int UpdateColor(Ip_Color model);
         int DeleteColor(int id);
-
-        DataTable GetAllDesignStyles();
-        int CreateDesignStyle(Ip_DesignStyle model);
-        Ip_DesignStyle GetDesignStyleById(int id);
-        int UpdateDesignStyle(Ip_DesignStyle model);
-        int DeleteDesignStyle(int id);
         #endregion
 
         #region AccountGroup
@@ -136,7 +130,6 @@ namespace KIWI.Services
         Ip_PurchaseInvoice GetPurchaseInvoiceDetails(long vouchermaster);
         void DeleteAccountLedgerPosting(long vouchermaster);
         int GetBarcodeCount(long barcodedetailid);
-        Ip_BarcodeLookup GetBarcodeLookup(string barcode);
         List<CommonBarcodePostingIdModel> GetPurchaseInvoiceDetailIds(long masterId);
         void DeletePurchaseInvoiceDetails(long id);
         void DeleteBarcodeDetails(long id);
@@ -167,8 +160,6 @@ namespace KIWI.Services
         bool UpdateSalesReturnDetails(Ip_SalesReturnDetails obj, int userId);
         List<CommonBarcodePostingIdModel> GetSalesReturnDetailIds(long masterId);
         void DeleteSalesReturnDetails(long id);
-        Ip_BarcodeLookup GetBarcodeLookupForSalesReturn(string barcode);
-
         #endregion
 
         #region PurchaseReturn
@@ -182,17 +173,9 @@ namespace KIWI.Services
         List<CommonBarcodePostingIdModel> GetPurchaseReturnDetailIds(long masterId);
         void DeletePurchaseReturnDetails(long id);
         void DeleteBarcodePosting(long id);
-        Ip_BarcodeLookup GetBarcodeLookupForPurchaseReturn(string barcode);
-
 
         #endregion
-
-        #region BarcodeTrackingReport
-        List<Ip_BarcodeTrackingReport> GetBarcodeTrackingReport(string barcode);
-        List<Ip_BarcodeTrackingReport> GetStockReport(int branchId, int companyId);
-        List<Ip_OutwardReport> GetOutwardReport(DateTime fromDate, DateTime toDate, string invoiceNumber, int branchId, bool isAdmin, int companyId);
-        #endregion
-
+       
         #region SalesReport
         List<Ip_SalesSummaryReport> GetSalesSummaryReport(DateTime fromDate, DateTime toDate, int branchId, int companyId);
         List<Ip_SalesInvoiceDetailReport> GetSalesInvoiceDetailsReport(long salesInvoiceMasterId);

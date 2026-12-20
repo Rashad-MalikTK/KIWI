@@ -1209,19 +1209,6 @@ namespace KIWI.Controllers
 
             return RedirectToAction(nameof(SalesInvoice));
         }
-
-        [HttpGet]
-        public IActionResult LookupBarcode(string barcode)
-        {
-            if (string.IsNullOrWhiteSpace(barcode))
-                return BadRequest(new { message = "Enter a barcode number." });
-
-            Ip_BarcodeLookup result = _Voucherservice.GetBarcodeLookup(barcode.Trim());
-            if (result == null)
-                return NotFound(new { message = "No purchase item was found for this barcode." });
-
-            return Json(result);
-        }
         #endregion
 
         #region SalesReturn
@@ -1304,20 +1291,6 @@ namespace KIWI.Controllers
 
             return Json(result);
         }
-
-        [HttpGet]
-        public IActionResult LookupBarcodeForSalesReturn(string barcode)
-        {
-            if (string.IsNullOrWhiteSpace(barcode))
-                return BadRequest(new { message = "Enter a barcode number." });
-
-            Ip_BarcodeLookup result = _Voucherservice.GetBarcodeLookupForSalesReturn(barcode.Trim());
-            if (result == null)
-                return NotFound(new { message = "The barcode was not found or has already been returned." });
-
-            return Json(result);
-        }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult CreateSalesReturn(Ip_SalesReturn model)
@@ -1671,20 +1644,6 @@ namespace KIWI.Controllers
             Ip_PurchaseReturnLookup result = _Voucherservice.GetPurchaseInvoiceForReturn(invoiceNumber.Trim());
             return result == null ? NotFound(new { message = "Purchase invoice was not found." }) : Json(result);
         }
-
-        [HttpGet]
-        public IActionResult LookupBarcodeForPurchaseReturn(string barcode)
-        {
-            if (string.IsNullOrWhiteSpace(barcode))
-                return BadRequest(new { message = "Enter a barcode number." });
-
-            Ip_BarcodeLookup result = _Voucherservice.GetBarcodeLookupForPurchaseReturn(barcode.Trim());
-            if (result == null)
-                return NotFound(new { message = "The barcode was not found or is not available for purchase return." });
-
-            return Json(result);
-        }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult CreatePurchaseReturn(Ip_PurchaseReturn model)

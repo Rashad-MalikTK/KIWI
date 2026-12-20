@@ -429,42 +429,11 @@ namespace KIWI.Services
         }
 
         public int DeleteColor(int id) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Color_Delete", new[] { new SqlParameter("@Id", id) }));
-
-        public DataTable GetAllDesignStyles() => _dbHelper.ExecuteDataTable("SP_DesignStyle_GetAll");
-
-        public int CreateDesignStyle(Ip_DesignStyle model)
-        {
-            return Convert.ToInt32(_dbHelper.ExecuteScalar("SP_DesignStyle_Create", new SqlParameter[]
-            {
-                new("@Name", model.Name), new("@Code", model.Code),
-                new("@UserId", model.UserId), new("@CreatedDate", model.CreatedDate)
-            }));
-        }
-
-        public Ip_DesignStyle GetDesignStyleById(int id) => MapDesignStyle(_dbHelper.ExecuteDataTable("SP_DesignStyle_GetById", new[] { new SqlParameter("@Id", id) }));
-
-        public int UpdateDesignStyle(Ip_DesignStyle model)
-        {
-            return Convert.ToInt32(_dbHelper.ExecuteScalar("SP_DesignStyle_Update", new SqlParameter[]
-            {
-                new("@Id", model.Id), new("@Name", model.Name), new("@Code", model.Code)
-            }));
-        }
-
-        public int DeleteDesignStyle(int id) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_DesignStyle_Delete", new[] { new SqlParameter("@Id", id) }));
-
         private static Ip_Color MapColor(DataTable data)
         {
             if (data.Rows.Count == 0) return null;
             var row = data.Rows[0];
             return new Ip_Color { Id = Convert.ToInt32(row["id"]), Name = row["name"].ToString() ?? "", Code = row["code"].ToString() ?? "", CreatedDate = Convert.ToDateTime(row["created_date"]), UserId = Convert.ToInt32(row["user_id"]) };
-        }
-
-        private static Ip_DesignStyle MapDesignStyle(DataTable data)
-        {
-            if (data.Rows.Count == 0) return null;
-            var row = data.Rows[0];
-            return new Ip_DesignStyle { Id = Convert.ToInt32(row["id"]), Name = row["name"].ToString() ?? "", Code = row["code"].ToString() ?? "", CreatedDate = Convert.ToDateTime(row["created_date"]), UserId = Convert.ToInt32(row["user_id"]) };
         }
         #endregion
 
@@ -1761,68 +1730,9 @@ namespace KIWI.Services
             _dbHelper.ExecuteDataTable("SP_SalesReturnDetailsDelete", parameters);
         }
 
-        public Ip_BarcodeLookup GetBarcodeLookupForSalesReturn(string barcode)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@barcode", barcode)
-            };
-
-            DataTable data = _dbHelper.ExecuteDataTable("SP_GetBarcodeForSalesReturn", parameters);
-            if (data.Rows.Count == 0)
-                return null;
-
-            DataRow row = data.Rows[0];
-            return new Ip_BarcodeLookup
-            {
-                BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]),
-                Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
-                StockItemId = Convert.ToInt32(row["stock_item_id"]),
-                StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                SizeId = Convert.ToInt32(row["size_id"]),
-                SizeName = Convert.ToString(row["size_name"]) ?? string.Empty,
-                ColorId = Convert.ToInt32(row["color_id"]),
-                ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                SellingRate = row["selling_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_rate"]),
-                SellingServiceRate = row["selling_service_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_service_rate"]),
-                SellingOtherServiceRate = row["selling_other_service_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_other_service_rate"]),
-                SellingDiscount = row["discount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["discount"]),
-                LedgerId = row["ledger_id"] == DBNull.Value ? 0 : Convert.ToInt32(row["ledger_id"]),
-                LedgerName = Convert.ToString(row["ledger_name"]) ?? string.Empty
-            };
-        }
         #endregion
 
         #region Purchase return
-        public Ip_BarcodeLookup GetBarcodeLookupForPurchaseReturn(string barcode)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@barcode", barcode)
-            };
-
-            DataTable data = _dbHelper.ExecuteDataTable("SP_GetBarcodeForPurchaseReturn", parameters);
-            if (data.Rows.Count == 0)
-                return null;
-
-            DataRow row = data.Rows[0];
-            return new Ip_BarcodeLookup
-            {
-                BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]),
-                Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
-                StockItemId = Convert.ToInt32(row["stock_item_id"]),
-                StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                SizeId = Convert.ToInt32(row["size_id"]),
-                SizeName = Convert.ToString(row["size_name"]) ?? string.Empty,
-                ColorId = Convert.ToInt32(row["color_id"]),
-                ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                SellingRate = row["selling_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_rate"]),
-                SellingServiceRate = row["selling_service_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_service_rate"]),
-                SellingOtherServiceRate = row["selling_other_service_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_other_service_rate"]),
-                SellingDiscount = row["selling_discount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_discount"])
-            };
-        }
-
         public Ip_PurchaseReturnLookup GetPurchaseInvoiceForReturn(string invoiceNumber)
         {
             SqlParameter[] parameters = { new SqlParameter("@invoice_number", invoiceNumber) };
@@ -2094,145 +2004,7 @@ namespace KIWI.Services
                 return 0;
             return Convert.ToInt32(dt.Rows[0][0]);
         }
-        public Ip_BarcodeLookup GetBarcodeLookup(string barcode)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@barcode", barcode)
-            };
-
-            DataTable data = _dbHelper.ExecuteDataTable("SP_GetBarcodeForSalesInvoice", parameters);
-            if (data.Rows.Count == 0)
-                return null;
-
-            DataRow row = data.Rows[0];
-            return new Ip_BarcodeLookup
-            {
-                BarcodeDetailsId = Convert.ToInt64(row["barcode_details_id"]),
-                Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
-                StockItemId = Convert.ToInt32(row["stock_item_id"]),
-                StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                SizeId = Convert.ToInt32(row["size_id"]),
-                SizeName = Convert.ToString(row["size_name"]) ?? string.Empty,
-                ColorId = Convert.ToInt32(row["color_id"]),
-                ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                SellingRate = row["selling_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_rate"]),
-                SellingServiceRate = row["selling_service_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_service_rate"]),
-                SellingOtherServiceRate = row["selling_other_service_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_other_service_rate"]),
-                SellingDiscount = row["selling_discount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_discount"])
-            };
-        }
         #endregion
-
-        #region BarcodeTrackingReport
-        public List<Ip_BarcodeTrackingReport> GetBarcodeTrackingReport(string barcode)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@barcode", (object?)barcode ?? DBNull.Value)
-            };
-
-            DataTable dt = _dbHelper.ExecuteDataTable("usp_GetBarcodeTrackingReport", parameters);
-            List<Ip_BarcodeTrackingReport> reportList = new List<Ip_BarcodeTrackingReport>();
-
-            if (dt == null || dt.Rows.Count == 0)
-                return reportList;
-
-            int slNo = 1;
-            foreach (DataRow row in dt.Rows)
-            {
-                reportList.Add(new Ip_BarcodeTrackingReport
-                {
-                    SlNo = slNo++,
-                    Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
-                    InvoiceNumber = Convert.ToString(row["invoice_number"]) ?? string.Empty,
-                    LedgerName = Convert.ToString(row["ledger_name"]) ?? string.Empty,
-                    TransactionDate = row["transaction_date"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(row["transaction_date"]),
-                    CreatedUser = Convert.ToString(row["created_user"]) ?? string.Empty,
-                    TotalAmount = row["total_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["total_amount"]),
-                    ServiceAmount = row["service_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["service_amount"]),
-                    OtherServiceCharge = row["other_service_charge"] == DBNull.Value ? 0 : Convert.ToDecimal(row["other_service_charge"]),
-                    Discount = row["discount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["discount"]),
-                    VoucherTypeName = Convert.ToString(row["voucher_type_name"]) ?? string.Empty
-                });
-            }
-
-            return reportList;
-        }
-
-        public List<Ip_BarcodeTrackingReport> GetStockReport(int branchId, int companyId)
-        {
-            SqlParameter[] parameters =
-           {
-                new SqlParameter("@branchId", branchId),
-                new SqlParameter("@companyId", companyId),
-            };
-            DataTable dt = _dbHelper.ExecuteDataTable("SP_GetStockReport",parameters);
-            List<Ip_BarcodeTrackingReport> reportList = new List<Ip_BarcodeTrackingReport>();
-
-            if (dt == null || dt.Rows.Count == 0)
-                return reportList;
-
-            int slNo = 1;
-            foreach (DataRow row in dt.Rows)
-            {
-                reportList.Add(new Ip_BarcodeTrackingReport
-                {
-                    SlNo = slNo++,
-                    Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
-                    InvoiceNumber = Convert.ToString(row["invoice_number"]) ?? string.Empty,
-                    LedgerName = Convert.ToString(row["ledger_name"]) ?? string.Empty,
-                    TransactionDate = row["transaction_date"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(row["transaction_date"]),
-                    CreatedUser = Convert.ToString(row["created_user"]) ?? string.Empty,
-                    TotalAmount = row["total_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["total_amount"]),
-                    ServiceAmount = row["service_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["service_amount"]),
-                    OtherServiceCharge = row["other_service_charge"] == DBNull.Value ? 0 : Convert.ToDecimal(row["other_service_charge"]),
-                    VoucherTypeName = Convert.ToString(row["voucher_type_name"]) ?? string.Empty
-                });
-            }
-
-            return reportList;
-        }
-
-        public List<Ip_OutwardReport> GetOutwardReport(DateTime fromDate, DateTime toDate, string invoiceNumber, int branchId, bool isAdmin, int companyId)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@FromDate", fromDate.Date),
-                new SqlParameter("@ToDate", toDate.Date),
-                new SqlParameter("@InvoiceNo", string.IsNullOrWhiteSpace(invoiceNumber) ? DBNull.Value : invoiceNumber.Trim()),
-                new SqlParameter("@BranchId", branchId),
-                new SqlParameter("@IsAdmin", isAdmin),
-                new SqlParameter("@CompanyId", companyId)
-            };
-
-            DataTable dt = _dbHelper.ExecuteDataTable("SP_GetOutwardReport", parameters);
-            List<Ip_OutwardReport> reportList = new List<Ip_OutwardReport>();
-
-            if (dt == null || dt.Rows.Count == 0)
-                return reportList;
-
-            int slNo = 1;
-            foreach (DataRow row in dt.Rows)
-            {
-                reportList.Add(new Ip_OutwardReport
-                {
-                    SlNo = slNo++,
-                    LastTransactionDate = row["last_transaction_date"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(row["last_transaction_date"]),
-                    LastInvoiceNumber = Convert.ToString(row["last_invoice_number"]) ?? string.Empty,
-                    Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
-                    ItemName = Convert.ToString(row["item_name"]) ?? string.Empty,
-                    SizeName = Convert.ToString(row["size_name"]) ?? string.Empty,
-                    ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                    PurchaseNetAmount = row["purchase_net_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["purchase_net_amount"]),
-                    SellingNetAmount = row["selling_net_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["selling_net_amount"])
-                });
-            }
-
-            return reportList;
-        }
-        #endregion
-
         #region SalesReport
         public List<Ip_SalesSummaryReport> GetSalesSummaryReport(DateTime fromDate, DateTime toDate, int branchId, int companyId)
         {

@@ -291,17 +291,6 @@ namespace KIWI.Controllers
             return View("~/Views/Master/Item.cshtml", data);
         }
 
-        [HttpGet]
-        public IActionResult CreateItem()
-        {
-            ViewBag.ItemGroups = LoadItemGroups();
-            ViewBag.DesignStyles = LoadDesignStyles();
-            return View("~/Views/Master/CreateItem.cshtml", new Ip_ItemStock
-            {
-                IsActive = true
-            });
-        }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult CreateItem(Ip_ItemStock model)
@@ -309,7 +298,6 @@ namespace KIWI.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.ItemGroups = LoadItemGroups();
-                ViewBag.DesignStyles = LoadDesignStyles();
                 return View("~/Views/Master/CreateItem.cshtml", model);
             }
 
@@ -322,7 +310,6 @@ namespace KIWI.Controllers
             {
                 TempData["ErrorMessage"] = "Could not create the item.";
                 ViewBag.ItemGroups = LoadItemGroups();
-                ViewBag.DesignStyles = LoadDesignStyles();
                 return View("~/Views/Master/CreateItem.cshtml", model);
             }
 
@@ -348,7 +335,6 @@ namespace KIWI.Controllers
             }
 
             ViewBag.ItemGroups = LoadItemGroups();
-            ViewBag.DesignStyles = LoadDesignStyles();
             return View("~/Views/Master/EditItem.cshtml", model);
         }
 
@@ -362,7 +348,6 @@ namespace KIWI.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.ItemGroups = LoadItemGroups();
-                ViewBag.DesignStyles = LoadDesignStyles();
                 return View("~/Views/Master/EditItem.cshtml", model);
             }
 
@@ -376,7 +361,6 @@ namespace KIWI.Controllers
 
             TempData["ErrorMessage"] = "Could not update the item.";
             ViewBag.ItemGroups = LoadItemGroups();
-            ViewBag.DesignStyles = LoadDesignStyles();
             return View("~/Views/Master/EditItem.cshtml", model);
         }
 
@@ -399,21 +383,6 @@ namespace KIWI.Controllers
                 });
             }
 
-            return list;
-        }
-
-        private List<SelectListItem> LoadDesignStyles()
-        {
-            var list = new List<SelectListItem>();
-            DataTable data = _itemGroupService.GetAllDesignStyles();
-            foreach (DataRow row in data.Rows)
-            {
-                list.Add(new SelectListItem
-                {
-                    Value = row["id"].ToString(),
-                    Text = row["name"].ToString()
-                });
-            }
             return list;
         }
         #endregion
@@ -458,46 +427,6 @@ namespace KIWI.Controllers
             _itemGroupService.DeleteColor(id);
             return RedirectToAction(nameof(Colour));
         }
-
-        [HttpGet]
-        public IActionResult DesignStyle()
-        {
-            return View("~/Views/Master/DesignStyle.cshtml", _itemGroupService.GetAllDesignStyles());
-        }
-
-        [HttpGet]
-        public IActionResult CreateDesignStyle() => View("~/Views/Master/CreateDesignStyle.cshtml", new Ip_DesignStyle());
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult CreateDesignStyle(Ip_DesignStyle model)
-        {
-            if (!ModelState.IsValid) return View("~/Views/Master/CreateDesignStyle.cshtml", model);
-            model.UserId = CurrentUserId();
-            model.CreatedDate = DateTime.Now;
-            _itemGroupService.CreateDesignStyle(model);
-            TempData["SuccessMessage"] = "Design style created successfully.";
-            return RedirectToAction(nameof(DesignStyle));
-        }
-
-        [HttpGet]
-        public IActionResult EditDesignStyle(int id) => View("~/Views/Master/EditDesignStyle.cshtml", _itemGroupService.GetDesignStyleById(id));
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult EditDesignStyle(Ip_DesignStyle model)
-        {
-            if (!ModelState.IsValid) return View("~/Views/Master/EditDesignStyle.cshtml", model);
-            _itemGroupService.UpdateDesignStyle(model);
-            TempData["SuccessMessage"] = "Design style updated successfully.";
-            return RedirectToAction(nameof(DesignStyle));
-        }
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult DeleteDesignStyle(int id)
-        {
-            _itemGroupService.DeleteDesignStyle(id);
-            return RedirectToAction(nameof(DesignStyle));
-        }
-
         private int CurrentUserId() => HttpContext.Session.GetInt32("UserId") ?? 0;
         #region voucher type
         [HttpGet]
