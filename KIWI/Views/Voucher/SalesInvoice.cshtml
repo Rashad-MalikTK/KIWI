@@ -1,0 +1,744 @@
+﻿@using System.Data
+@using KIWI.Models.IpModels
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model IP_SalesInvoiceFilterModel
+@{
+    ViewData["Title"] = "Sales Invoices";
+
+    // ---------- Data ----------
+    DataTable invoices = Model?.Data ?? new DataTable();
+    bool hasRows = invoices.Rows.Count > 0;
+
+    // ---------- Safe filter defaults ----------
+    var today = DateTime.Today;
+    var minValid = new DateTime(2000, 1, 1);
+    DateTime fromDate = (Model != null && Model.FromDate > minValid) ? Model.FromDate : new DateTime(today.Year, today.Month, 1);
+    DateTime toDate = (Model != null && Model.ToDate > minValid) ? Model.ToDate : today;
+
+    // ---------- Safe readers ----------
+    Func<DataRow, string, decimal> Dec = (r, c) =>
+        r.Table.Columns.Contains(c) && r[c] != DBNull.Value ? Convert.ToDecimal(r[c]) : 0m;
+    Func<DataRow, string, string> Txt = (r, c) =>
+        r.Table.Columns.Contains(c) && r[c] != DBNull.Value ? Convert.ToString(r[c]) : "";
+    Func<DataRow, string, string> Dt = (r, c) =>
+        r.Table.Columns.Contains(c) && r[c] != DBNull.Value ? Convert.ToDateTime(r[c]).ToString("dd-MM-yyyy") : "";
+
+    // ---------- Permission (checked once) ----------
+    bool canDelete = new KIWI.Models.Cls_Common().HasPermission(Context.Session, "Sales Invoice Delete");
+
+    // ---------- Footer totals ----------
+    decimal tSub = 0, tSvc = 0, tOth = 0, tDisc = 0, tNet = 0;
+    int sl = 0;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
+
+<style>
+    /* ===== Page ===== */
+    .sales-invoice-list {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+        .sales-invoice-list h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sales-invoice-list .page-head {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ===== Toolbar (joined to the table card) ===== */
+        .sales-invoice-list .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+            border-radius: 12px 12px 0 0;
+            margin-bottom: -12px;
+        }
+
+            .sales-invoice-list .bar form {
+                display: contents;
+            }
+
+            .sales-invoice-list .bar input.form-control,
+            .sales-invoice-list .bar .date-input {
+                font: inherit;
+                font-size: 13px;
+                min-height: 30px;
+                border-radius: 6px;
+                border: 1px solid #c9d2cf;
+                background: #fff;
+                color: #14211d;
+                padding: 0 12px;
+                box-sizing: border-box;
+            }
+
+            .sales-invoice-list .bar .date-wrap {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+                .sales-invoice-list .bar .date-wrap label {
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #4a5753;
+                    margin: 0;
+                    cursor: pointer;
+                }
+
+                .sales-invoice-list .bar .date-wrap input {
+                    width: 140px;
+                    border-color: #12664a !important;
+                    cursor: pointer;
+                    background: #fff !important;
+                }
+
+            .sales-invoice-list .bar .invoice-box {
+                width: 180px;
+            }
+
+            .sales-invoice-list .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                text-decoration: none;
+                transition: background-color .15s, border-color .15s;
+                white-space: nowrap;
+            }
+
+                .sales-invoice-list .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                    color: #fff;
+                }
+
+                .sales-invoice-list .bar .btn-green:focus-visible, .sales-invoice-list .btn-act:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+            .sales-invoice-list .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+        .sales-invoice-list #dateError {
+            color: #b42318;
+            font-size: 12px;
+        }
+
+        /* ===== Table card ===== */
+        .sales-invoice-list .list-scroll {
+            overflow: auto;
+            max-height: calc(100vh - 210px);
+            min-height: 160px;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .sales-invoice-list table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1100px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sales-invoice-list th, .sales-invoice-list td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: right;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .sales-invoice-list th:nth-child(-n+5), .sales-invoice-list td:nth-child(-n+5) {
+                text-align: left;
+            }
+
+            .sales-invoice-list th:last-child, .sales-invoice-list td:last-child {
+                text-align: center;
+            }
+
+        .sales-invoice-list thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .sales-invoice-list tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .sales-invoice-list tbody td.inv-no {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        .sales-invoice-list tbody td.net-col {
+            font-weight: 700;
+        }
+
+        .sales-invoice-list tfoot td {
+            position: sticky;
+            bottom: 0;
+            font-weight: 700;
+            background: #f4f4f2;
+            border-top: 2px solid #14211d;
+            border-bottom: 0;
+        }
+
+        .sales-invoice-list .empty-row td {
+            text-align: center !important;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+        /* ===== Row action buttons ===== */
+        .sales-invoice-list .actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+            .sales-invoice-list .actions form {
+                margin: 0;
+                display: inline-flex;
+            }
+
+        .sales-invoice-list .btn-act {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            min-height: 22px;
+            height: 22px;
+            padding: 0;
+            font-size: 12px;
+            border-radius: 4px;
+            background: #12664a;
+            border: 1px solid #12664a;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color .15s, border-color .15s;
+        }
+
+            .sales-invoice-list .btn-act:hover {
+                background: #0b4532;
+                border-color: #041f16;
+                color: #fff;
+            }
+
+            .sales-invoice-list .btn-act.danger {
+                background: #b42318;
+                border-color: #b42318;
+            }
+
+                .sales-invoice-list .btn-act.danger:hover {
+                    background: #8a1a11;
+                    border-color: #5c110b;
+                }
+
+    /* ===== Date validation ===== */
+    .date-input.is-invalid {
+        border-color: #b42318 !important;
+        box-shadow: 0 0 0 2px rgba(180,35,24,.18);
+    }
+
+    /* ===== Flatpickr (green theme + year dropdown, same as Ledger Report) ===== */
+    .flatpickr-months, .flatpickr-months .flatpickr-month, .flatpickr-weekdays, span.flatpickr-weekday,
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+        background: #12664a;
+        color: #fff;
+        fill: #fff;
+    }
+
+        .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month, .flatpickr-current-month input.cur-year {
+            color: #fff;
+            fill: #fff;
+        }
+
+    .flatpickr-months {
+        border-radius: 5px 5px 0 0;
+    }
+
+    .flatpickr-day.selected, .flatpickr-day.selected:hover {
+        background: #12664a;
+        border-color: #12664a;
+        color: #fff;
+    }
+
+    .flatpickr-day.today {
+        border-color: #12664a;
+    }
+
+    .flatpickr-calendar {
+        width: 238px;
+        font-size: 12px;
+    }
+
+    .flatpickr-days, .dayContainer {
+        width: 238px;
+        min-width: 238px;
+        max-width: 238px;
+    }
+
+    .flatpickr-day {
+        max-width: 34px;
+        height: 28px;
+        line-height: 28px;
+    }
+
+    .fp-year {
+        border: 0;
+        background: #12664a;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month, .fp-year option {
+            background-color: #12664a !important;
+            color: #fff;
+        }
+
+    /* ===== Full-bleed: fill the page below the navbar, no gap on any side ===== */
+    :is(div, main, section, article):has(.sales-invoice-list) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .sales-invoice-list {
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .sales-invoice-list .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        .sales-invoice-list .bar {
+            margin-bottom: 0;
+            border-radius: 8px 8px 0 0;
+            background: #e8f1ed; /* slightly different from the table */
+            border-color: #d3e0da;
+        }
+
+        .sales-invoice-list .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: none;
+            border-radius: 0;
+            border-bottom: 0;
+        }
+
+    html[data-theme="dark"] .sales-invoice-list {
+        color: #daf1de;
+        background: #051f20;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list .bar,
+    html[data-theme="dark"] .sales-invoice-list .list-scroll {
+        color: #daf1de;
+        background: #0b2b26 !important;
+        border-color: #235347 !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list .bar {
+        background: #123a32 !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list .bar .date-wrap label,
+    html[data-theme="dark"] .sales-invoice-list .empty-row td {
+        color: #8eb69b !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list .bar input.form-control,
+    html[data-theme="dark"] .sales-invoice-list .bar .date-input {
+        color: #daf1de !important;
+        background: #0b2b26 !important;
+        border-color: #235347 !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list table {
+        color: #daf1de;
+        background: #0b2b26;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list table th,
+    html[data-theme="dark"] .sales-invoice-list table td {
+        color: #daf1de;
+        border-color: #235347 !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list thead th,
+    html[data-theme="dark"] .sales-invoice-list tfoot td {
+        color: #daf1de !important;
+        background: #163b32 !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list tbody tr,
+    html[data-theme="dark"] .sales-invoice-list tbody tr:nth-child(even) {
+        color: #daf1de;
+        background: #0b2b26 !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list tbody tr:hover {
+        background: #163b32 !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list tbody td.inv-no {
+        color: #8eb69b !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list .bar .btn-green,
+    html[data-theme="dark"] .sales-invoice-list .btn-act {
+        color: #051f20 !important;
+        background: #8eb69b !important;
+        border-color: #8eb69b !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list .bar .btn-green:hover,
+    html[data-theme="dark"] .sales-invoice-list .btn-act:hover {
+        color: #051f20 !important;
+        background: #daf1de !important;
+        border-color: #daf1de !important;
+    }
+
+    html[data-theme="dark"] .sales-invoice-list .btn-act.danger {
+        color: #fff !important;
+        background: #b42318 !important;
+        border-color: #b42318 !important;
+    }
+</style>
+
+<div class="container-fluid sales-invoice-list">
+
+    @* ===== Messages ===== *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert mb-0" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert mb-0" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+            <div asp-validation-summary="ModelOnly" class="mb-0"></div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+
+    @* ===== Toolbar ===== *@
+    <div class="bar">
+        <form id="invoiceFilterForm" asp-controller="Voucher" asp-action="SalesInvoice" method="post" novalidate>
+
+            <div class="date-wrap">
+                <label for="FromDate">From</label>
+                <input asp-for="FromDate" id="FromDate" type="text" class="date-input"
+                       value="@fromDate.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="date-wrap">
+                <label for="ToDate">To</label>
+                <input asp-for="ToDate" id="ToDate" type="text" class="date-input"
+                       value="@toDate.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <input asp-for="InvoiceNo" class="form-control invoice-box"
+                   placeholder="Invoice No" autocomplete="off" maxlength="50" />
+
+            <button type="submit" class="btn-green"><i class="bi bi-search"></i> Search</button>
+            <a asp-controller="Voucher" asp-action="SalesInvoice" class="btn-green" title="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+            <span id="dateError" class="d-none">To Date cannot be before From Date.</span>
+
+            <div class="push">
+                <a asp-controller="Voucher" asp-action="CreateSalesInvoice" class="btn-green">
+                    <i class="bi bi-plus-lg"></i> Add Invoice
+                </a>
+            </div>
+        </form>
+    </div>
+
+    @* ===== List ===== *@
+    <div class="list-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Invoice No</th>
+                    <th>Customer</th>
+                    <th>Branch</th>
+                    <th>Date</th>
+                    <th>Subtotal</th>
+                    <th>Service</th>
+                    <th>Other Service</th>
+                    <th>Discount</th>
+                    <th>Net Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!hasRows)
+                {
+                    <tr class="empty-row">
+                        <td colspan="11">
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>No sales invoices found for the selected filter.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (DataRow row in invoices.Rows)
+                    {
+                        var id = Txt(row, "sales_invoice_master_id");
+                        sl++;
+                        var sub = Dec(row, "total_amount");
+                        var svc = Dec(row, "total_service_charge");
+                        var oth = Dec(row, "total_other_service_charge");
+                        var dis = Dec(row, "total_discount");
+                        var net = Dec(row, "net_amount");
+
+                        tSub += sub; tSvc += svc; tOth += oth; tDisc += dis; tNet += net;
+
+                        <tr>
+                            <td>@sl</td>
+                            <td class="inv-no">@Txt(row, "invoice_number")</td>
+                            <td style="font-weight:500">@Txt(row, "customer_name")</td>
+                            <td>@Txt(row, "branch_name")</td>
+                            <td>@Dt(row, "voucher_date")</td>
+                            <td>@sub.ToString("N2")</td>
+                            <td>@svc.ToString("N2")</td>
+                            <td>@oth.ToString("N2")</td>
+                            <td>@dis.ToString("N2")</td>
+                            <td class="net-col">@net.ToString("N2")</td>
+                            <td>
+                                <div class="actions">
+                                    <a asp-controller="Voucher" asp-action="PrintSalesInvoice" asp-route-id="@id" target="_blank"
+                                       class="btn-act" title="Print"><i class="bi bi-printer"></i></a>
+                                    <a asp-controller="Voucher" asp-action="EditSalesInvoice" asp-route-id="@id"
+                                       class="btn-act" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    @if (canDelete)
+                                    {
+                                        <form asp-controller="Voucher" asp-action="DeleteSalesInvoice" method="post"
+                                              onsubmit="return confirm('Delete this sales invoice? This will restore its items to stock.');">
+                                            <input type="hidden" name="id" value="@id" />
+                                            <button type="submit" class="btn-act danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            @if (hasRows)
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="5">Total</td>
+                        <td>@tSub.ToString("N2")</td>
+                        <td>@tSvc.ToString("N2")</td>
+                        <td>@tOth.ToString("N2")</td>
+                        <td>@tDisc.ToString("N2")</td>
+                        <td>@tNet.ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+@* ===== Scripts ===== *@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+<script>
+    // Auto-dismiss success / error alerts
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (alertEl) {
+            setTimeout(function () {
+                alertEl.classList.remove("show");
+                setTimeout(function () { alertEl.remove(); }, 150);
+            }, 3000);
+        });
+    });
+
+    // Date pickers (same look as Ledger Report: green header + year dropdown)
+    (function () {
+        if (!window.flatpickr) return;
+
+        var form = document.getElementById("invoiceFilterForm");
+        var fromEl = document.getElementById("FromDate");
+        var toEl = document.getElementById("ToDate");
+        var err = document.getElementById("dateError");
+
+        var thisYear = new Date().getFullYear();
+        var earliest = new Date(thisYear - 10, 0, 1);
+        var latest = new Date(); latest.setHours(0, 0, 0, 0);   // no future dates
+
+        // Replace the year number box with a dropdown of years
+        function yearList(fp) {
+            var box = fp.currentYearElement.parentNode;
+            var sel = box.parentNode.querySelector(".fp-year");
+            if (!sel) {
+                sel = document.createElement("select");
+                sel.className = "fp-year";
+                sel.setAttribute("aria-label", "Year");
+                sel.onchange = function () { fp.changeYear(Number(sel.value)); };
+                box.style.display = "none";
+                box.parentNode.appendChild(sel);
+            }
+            var min = fp.config.minDate ? fp.config.minDate.getFullYear() : earliest.getFullYear();
+            var max = fp.config.maxDate ? fp.config.maxDate.getFullYear() : latest.getFullYear();
+            sel.innerHTML = "";
+            for (var y = max; y >= min; y--) sel.add(new Option(y, y));
+            sel.value = fp.currentYear;
+        }
+        var refresh = function (d, str, fp) { yearList(fp); };
+
+        // ---------- Validation ----------
+        function mark(el, bad) {
+            var fp = el._flatpickr;
+            (fp ? fp.altInput : el).classList.toggle("is-invalid", !!bad);
+        }
+        function validate() {
+            var f = fromEl.value, t = toEl.value, iso = /^\d{4}-\d{2}-\d{2}$/;
+            var fBad = false, tBad = false, msg = "";
+
+            if (!iso.test(f) || !iso.test(t)) {
+                fBad = !iso.test(f); tBad = !iso.test(t);
+                msg = (fBad && tBad) ? "Please select both dates."
+                    : fBad ? "Please select From Date." : "Please select To Date.";
+            } else {
+                var fd = new Date(f + "T00:00:00"), td = new Date(t + "T00:00:00");
+                if (isNaN(fd) || isNaN(td)) {
+                    fBad = isNaN(fd); tBad = isNaN(td);
+                    msg = "Invalid date selected.";
+                } else if (fd < earliest || td < earliest) {
+                    fBad = fd < earliest; tBad = td < earliest;
+                    msg = "Date cannot be older than " + earliest.getFullYear() + ".";
+                } else if (fd > latest || td > latest) {
+                    fBad = fd > latest; tBad = td > latest;
+                    msg = "Future dates are not allowed.";
+                } else if (td < fd) {
+                    tBad = true;
+                    msg = "To Date cannot be before From Date.";
+                }
+            }
+
+            mark(fromEl, fBad);
+            mark(toEl, tBad);
+            err.textContent = msg;
+            err.classList.toggle("d-none", !msg);
+            return !msg;
+        }
+
+        var toFp, fromFp;
+        var common = {
+            dateFormat: "Y-m-d",      // value posted to the server
+            altInput: true,           // what the user sees
+            altFormat: "d-m-Y",
+            altInputClass: "date-input",
+            disableMobile: true,
+            allowInput: false,
+            onReady: refresh, onOpen: refresh, onMonthChange: refresh, onYearChange: refresh
+        };
+
+        fromFp = flatpickr(fromEl, Object.assign({}, common, {
+            minDate: earliest,
+            maxDate: toEl.value || latest,
+            onChange: function (sel, str) {
+                if (!str) return;
+                toFp.set("minDate", str);                       // To cannot be before From
+                if (toEl.value && toEl.value < str) toFp.setDate(str, true);
+                validate();
+            }
+        }));
+
+        toFp = flatpickr(toEl, Object.assign({}, common, {
+            minDate: fromEl.value || earliest,
+            maxDate: latest,
+            onChange: function (sel, str) {
+                if (str) fromFp.set("maxDate", str);            // From cannot be after To
+                validate();
+            }
+        }));
+
+        // Clicking the From / To label opens its calendar
+        document.querySelectorAll(".date-wrap label").forEach(function (lb) {
+            lb.addEventListener("click", function (e) {
+                e.preventDefault();
+                (lb.getAttribute("for") === "FromDate" ? fromFp : toFp).open();
+            });
+        });
+
+        form.addEventListener("submit", function (e) {
+            if (!validate()) e.preventDefault();
+        });
+    })();
+</script>
+
+<script>
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".sales-invoice-list");
+        if (!el) return;
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+    })();
+</script>

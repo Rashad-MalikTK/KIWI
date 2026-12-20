@@ -1,0 +1,480 @@
+@using System.Data
+@using KIWI.Models.IpModels
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model IP_PurchaseInvoiceFilterModel
+@{
+    ViewData["Title"] = "Payments";
+    DataTable payments = Model?.Data ?? new DataTable();
+    bool hasRows = payments.Rows.Count > 0;
+    decimal total = 0;
+    int sl = 0;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
+
+<style>
+    /* ===== Full-bleed: fill the page below the navbar ===== */
+    :is(div, main, section, article):has(.payment-list) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    /* ===== Page ===== */
+    .payment-list {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .payment-list .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        /* ===== Toolbar ===== */
+        .payment-list .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .payment-list .bar .title {
+                font-size: 13px;
+                font-weight: 600;
+                color: #4a5753;
+                margin: 0;
+            }
+
+            .payment-list .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+            .payment-list .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color .15s, border-color .15s;
+            }
+
+                .payment-list .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                }
+
+                .payment-list .bar .btn-green:focus-visible,
+                .payment-list .btn-details:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+        /* ===== Table ===== */
+        .payment-list .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+        }
+
+        .payment-list table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 900px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .payment-list th, .payment-list td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .payment-list th.num, .payment-list td.num {
+                text-align: right;
+            }
+
+        .payment-list thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .payment-list tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .payment-list tbody td.inv-no {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        /* Total row stays visible at the bottom while scrolling */
+        .payment-list tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            font-weight: 700;
+            background: #e8f1ed;
+            border-top: 1px solid #d3e0da;
+        }
+
+        .payment-list .btn-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 8px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            color: #12664a;
+            text-decoration: none;
+        }
+
+            .payment-list .btn-details:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+        .payment-list .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+    /* ===== Dark theme ===== */
+    html[data-theme="dark"] .payment-list {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .payment-list .bar {
+            background: #123a32 !important;
+            border-color: #235347 !important;
+        }
+
+            html[data-theme="dark"] .payment-list .bar .title,
+            html[data-theme="dark"] .payment-list .empty-row td {
+                color: #8eb69b !important;
+            }
+
+        html[data-theme="dark"] .payment-list .list-scroll {
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .payment-list table th,
+        html[data-theme="dark"] .payment-list table td {
+            color: #daf1de;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .payment-list thead th,
+        html[data-theme="dark"] .payment-list tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
+
+        html[data-theme="dark"] .payment-list tbody tr {
+            background: #0b2b26 !important;
+        }
+
+            html[data-theme="dark"] .payment-list tbody tr:hover {
+                background: #163b32 !important;
+            }
+
+        html[data-theme="dark"] .payment-list tbody td.inv-no {
+            color: #8eb69b !important;
+        }
+
+        html[data-theme="dark"] .payment-list .btn-details {
+            color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .payment-list .btn-details:hover {
+                background: #8eb69b;
+                color: #0b2b26;
+            }
+
+    /* ===== Filters ===== */
+    .payment-list .bar form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .payment-list .bar label {
+        margin: 0;
+        font-weight: 600;
+        color: #4a5753;
+    }
+
+    .payment-list .bar input {
+        width: 130px;
+        min-height: 30px;
+        padding: 0 12px;
+        box-sizing: border-box;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 6px;
+        border: 1px solid #12664a;
+        background: #fff;
+        color: #14211d;
+    }
+
+    .payment-list .bar #invoiceSearch {
+        width: 180px;
+        border-color: #c9d2cf;
+    }
+
+    .payment-list .bar a.btn-green {
+        text-decoration: none;
+        color: #fff;
+    }
+
+    html[data-theme="dark"] .payment-list .bar label {
+        color: #8eb69b;
+    }
+
+    html[data-theme="dark"] .payment-list .bar input {
+        color: #daf1de;
+        background: #0b2b26;
+        border-color: #235347;
+    }
+
+    /* ===== Flatpickr green theme ===== */
+    .flatpickr-months, .flatpickr-months .flatpickr-month, .flatpickr-weekdays, span.flatpickr-weekday,
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+        background: #12664a;
+        color: #fff;
+        fill: #fff;
+    }
+
+        .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month,
+        .flatpickr-current-month input.cur-year {
+            color: #fff;
+            fill: #fff;
+        }
+
+    .flatpickr-day.selected, .flatpickr-day.selected:hover {
+        background: #12664a;
+        border-color: #12664a;
+    }
+
+    .flatpickr-day.today {
+        border-color: #12664a;
+    }
+
+    /* ===== Print: show the whole table, hide the toolbar and actions ===== */
+    @@media print {
+        .payment-list {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+        }
+
+            .payment-list .bar,
+            .payment-list [data-export-ignore] {
+                display: none !important;
+            }
+
+            .payment-list .list-scroll {
+                overflow: visible !important;
+                border: 0;
+            }
+
+            .payment-list table {
+                min-width: 0;
+            }
+
+            .payment-list thead th,
+            .payment-list tfoot td {
+                position: static;
+            }
+            /* Print the total once, not on every page */
+            .payment-list tfoot {
+                display: table-row-group;
+            }
+    }
+</style>
+
+<div class="container-fluid payment-list">
+
+    @* ===== Messages ===== *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert mb-0" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert mb-0" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger mb-0" role="alert">
+            <div asp-validation-summary="All" class="mb-0"></div>
+        </div>
+    }
+
+    @* ===== Toolbar ===== *@
+    <div class="bar">
+        <form asp-controller="Voucher" asp-action="Payment" method="post" novalidate>
+            <label for="FromDate">From</label>
+            <input asp-for="FromDate" type="text" value="@Model.FromDate.ToString("yyyy-MM-dd")" />
+
+            <label for="ToDate">To</label>
+            <input asp-for="ToDate" type="text" value="@Model.ToDate.ToString("yyyy-MM-dd")" />
+
+            <input asp-for="InvoiceNo" id="invoiceSearch" placeholder="Invoice No" aria-label="Invoice number" autocomplete="off" maxlength="50" />
+
+            <button type="submit" class="btn-green"><i class="bi bi-search"></i> Search</button>
+            <a asp-controller="Voucher" asp-action="Payment" class="btn-green" title="Reset" aria-label="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </form>
+
+        <div class="push">
+            <a asp-controller="Voucher" asp-action="CreatePayment" class="btn-green">
+                <i class="bi bi-plus-lg"></i> Add Payment
+            </a>
+        </div>
+    </div>
+
+    @* ===== List ===== *@
+    <div class="list-scroll">
+        <table id="paymentTable">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Invoice Number</th>
+                    <th>Credit Ledger</th>
+                    <th>Debit Ledger</th>
+                    <th>Date</th>
+                    <th class="num">Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (hasRows)
+                {
+                    foreach (DataRow row in payments.Rows)
+                    {
+                        var amount = Convert.ToDecimal(row["amount"]);
+                        var date = Convert.ToDateTime(row["transaction_date"]);
+                        total += amount;
+                        sl++;
+
+                        <tr>
+                            <td>@sl</td>
+                            <td class="inv-no">@row["invoice_number"]</td>
+                            <td>@row["credit_ledger_name"]</td>
+                            <td>@row["debit_ledger_name"]</td>
+                            <td>@date.ToString("dd-MM-yyyy")</td>
+                            <td class="num">@amount.ToString("N2")</td>
+                            <td>
+                                <a asp-controller="Voucher" asp-action="EditPayment" asp-route-id="@row["id"]" class="btn-details" title="Edit">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                @if (!hasRows)
+                {
+                    <tr class="empty-row">
+                        <td colspan="8"><i class="bi bi-inbox fs-4 d-block mb-1"></i>No payments found for the selected filter.</td>
+                    </tr>
+                }
+            </tbody>
+            @if (hasRows)
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="6">Total</td>
+                        <td class="num">@total.ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+<script>
+    // Auto-dismiss success / error alerts
+    document.querySelectorAll(".auto-dismiss-alert").forEach(function (alertEl) {
+        setTimeout(function () {
+            alertEl.classList.remove("show");
+            setTimeout(function () { alertEl.remove(); }, 150);
+        }, 3000);
+    });
+
+    // Date pickers (From cannot be after To)
+    (function () {
+        if (!window.flatpickr) return;
+        var options = { dateFormat: "Y-m-d", altInput: true, altFormat: "d-m-Y", disableMobile: true };
+        var from = flatpickr("#FromDate", options);
+        var to = flatpickr("#ToDate", options);
+        from.set("maxDate", to.input.value || null);
+        to.set("minDate", from.input.value || null);
+        from.config.onChange.push(function (d, value) { to.set("minDate", value || null); });
+        to.config.onChange.push(function (d, value) { from.set("maxDate", value || null); });
+    })();
+
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".payment-list");
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+    })();
+</script>

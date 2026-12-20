@@ -1,0 +1,359 @@
+@using KIWI.Models.IpModels
+@model IReadOnlyList<Ip_LedgerReport>
+
+@{
+    ViewData["Title"] = "Ledger Report";
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    /* ===== Full-bleed: fill the page below the navbar ===== */
+    :is(div, main, section, article):has(.ledger-report) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    /* ===== Page ===== */
+    .ledger-report {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .ledger-report .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        /* ===== Toolbar ===== */
+        .ledger-report .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .ledger-report .bar .title {
+                font-size: 13px;
+                font-weight: 600;
+                color: #4a5753;
+                margin: 0;
+            }
+
+            .ledger-report .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+            .ledger-report .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color .15s, border-color .15s;
+            }
+
+                .ledger-report .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                }
+
+                .ledger-report .bar .btn-green:focus-visible,
+                .ledger-report .btn-details:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+        /* ===== Table ===== */
+        .ledger-report .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+        }
+
+        .ledger-report table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 700px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ledger-report th, .ledger-report td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .ledger-report th.num, .ledger-report td.num {
+                text-align: right;
+            }
+
+        .ledger-report thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .ledger-report tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .ledger-report tbody td.ledger-name {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        /* Total row stays visible at the bottom while scrolling */
+        .ledger-report tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            font-weight: 700;
+            background: #e8f1ed;
+            border-top: 1px solid #d3e0da;
+        }
+
+        .ledger-report .btn-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 8px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            color: #12664a;
+            text-decoration: none;
+        }
+
+            .ledger-report .btn-details:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+        .ledger-report .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+    /* ===== Dark theme ===== */
+    html[data-theme="dark"] .ledger-report {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .ledger-report .bar {
+            background: #123a32 !important;
+            border-color: #235347 !important;
+        }
+
+            html[data-theme="dark"] .ledger-report .bar .title,
+            html[data-theme="dark"] .ledger-report .empty-row td {
+                color: #8eb69b !important;
+            }
+
+        html[data-theme="dark"] .ledger-report .list-scroll {
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .ledger-report table th,
+        html[data-theme="dark"] .ledger-report table td {
+            color: #daf1de;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .ledger-report thead th,
+        html[data-theme="dark"] .ledger-report tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
+
+        html[data-theme="dark"] .ledger-report tbody tr {
+            background: #0b2b26 !important;
+        }
+
+            html[data-theme="dark"] .ledger-report tbody tr:hover {
+                background: #163b32 !important;
+            }
+
+        html[data-theme="dark"] .ledger-report tbody td.ledger-name {
+            color: #8eb69b !important;
+        }
+
+        html[data-theme="dark"] .ledger-report .btn-details {
+            color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .ledger-report .btn-details:hover {
+                background: #8eb69b;
+                color: #0b2b26;
+            }
+
+    /* ===== Print: show the whole table, hide the toolbar and actions ===== */
+    @@media print {
+        .ledger-report {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+        }
+
+            .ledger-report .bar,
+            .ledger-report [data-export-ignore] {
+                display: none !important;
+            }
+
+            .ledger-report .list-scroll {
+                overflow: visible !important;
+                border: 0;
+            }
+
+            .ledger-report table {
+                min-width: 0;
+            }
+
+            .ledger-report thead th,
+            .ledger-report tfoot td {
+                position: static;
+            }
+            /* Print the total once, not on every page */
+            .ledger-report tfoot {
+                display: table-row-group;
+            }
+    }
+</style>
+
+<div class="container-fluid report-page ledger-report">
+
+    @* ===== Messages ===== *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show mb-0" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* ===== Toolbar ===== *@
+    <div class="bar">
+        <h4 class="title"><i class="bi bi-journal-text me-1"></i>Ledger Report</h4>
+
+        <div class="push">
+            <button type="button" class="btn-green" data-export-table="ledgerReportTable">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </button>
+            <button type="button" class="btn-green" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
+        </div>
+    </div>
+
+    @* ===== List ===== *@
+    <div class="list-scroll">
+        <table id="ledgerReportTable">
+            <thead>
+                <tr>
+                    <th>Ledger Name</th>
+                    <th class="num">Total Credit</th>
+                    <th class="num">Total Debit</th>
+                    <th class="num">Balance</th>
+                    <th data-export-ignore>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || Model.Count == 0)
+                {
+                    <tr class="empty-row">
+                        <td colspan="5">
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>No ledger transactions found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var ledger in Model)
+                    {
+                        <tr>
+                            <td class="ledger-name">@ledger.LedgerName</td>
+                            <td class="num">@ledger.TotalCredit.ToString("N2")</td>
+                            <td class="num">@ledger.TotalDebit.ToString("N2")</td>
+                            <td class="num">@Math.Abs(ledger.Balance).ToString("N2") @(ledger.Balance < 0 ? "Cr" : "Dr")</td>
+                            <td data-export-ignore>
+                                <a asp-controller="Report" asp-action="LedgerDetailedReport"
+                                   asp-route-ledgerId="@ledger.LedgerId"
+                                   class="btn-details">
+                                    <i class="bi bi-list-ul"></i> Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                var totalBalance = Model.Sum(x => x.Balance);
+
+                <tfoot>
+                    <tr>
+                        <td>Total</td>
+                        <td class="num">@Model.Sum(x => x.TotalCredit).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.TotalDebit).ToString("N2")</td>
+                        <td class="num">@Math.Abs(totalBalance).ToString("N2") @(totalBalance < 0 ? "Cr" : "Dr")</td>
+                        <td data-export-ignore></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+<script>
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".ledger-report");
+        if (!el) return;
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () { el.style.height = "auto"; });
+        window.addEventListener("afterprint", fit);
+    })();
+</script>

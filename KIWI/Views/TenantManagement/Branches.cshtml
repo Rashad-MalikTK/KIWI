@@ -1,0 +1,298 @@
+@using System.Data
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model DataTable
+@{
+    ViewData["Title"] = "Branches";
+
+    DataTable branches = Model ?? new DataTable();
+    bool hasRows = branches.Rows.Count > 0;
+    int sl = 0;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    :is(div, main, section, article):has(.branch-list) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .branch-list {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 12px !important;
+        height: calc(100vh - 56px);
+        overflow: hidden;
+    }
+
+        .branch-list .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        .branch-list .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .branch-list .btn-green {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 30px;
+            padding: 0 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            border-radius: 6px;
+            background: #12664a;
+            border: 1px solid #0b4532;
+            color: #fff;
+            cursor: pointer;
+        }
+
+            .branch-list .btn-green:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+        .branch-list .push {
+            margin-left: auto;
+        }
+
+        .branch-list .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+        }
+
+        .branch-list table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 700px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .branch-list th, .branch-list td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .branch-list th:last-child, .branch-list td:last-child {
+                text-align: center;
+            }
+
+        .branch-list thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .branch-list tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .branch-list td.name-col {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        .branch-list tfoot td {
+            position: sticky;
+            bottom: 0;
+            font-weight: 700;
+            background: #f4f4f2;
+            border-top: 2px solid #14211d;
+        }
+
+        .branch-list .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+        .branch-list .actions {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .branch-list .btn-act {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 22px;
+            padding: 0;
+            border-radius: 4px;
+            background: #12664a;
+            border: 1px solid #12664a;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .branch-list .btn-act:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+            .branch-list .btn-green:focus-visible, .branch-list .btn-act:focus-visible {
+                outline: 2px solid #f59e0b;
+                outline-offset: 2px;
+            }
+
+    html[data-theme="dark"] .branch-list {
+        color: #daf1de;
+        background: #051f20;
+    }
+
+        html[data-theme="dark"] .branch-list .bar {
+            background: #123a32;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .branch-list .empty-row td {
+            color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .branch-list .list-scroll,
+        html[data-theme="dark"] .branch-list table,
+        html[data-theme="dark"] .branch-list tbody tr {
+            color: #daf1de;
+            background: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .branch-list th,
+        html[data-theme="dark"] .branch-list td {
+            color: #daf1de;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .branch-list thead th,
+        html[data-theme="dark"] .branch-list tfoot td,
+        html[data-theme="dark"] .branch-list tbody tr:hover {
+            background: #163b32;
+        }
+
+        html[data-theme="dark"] .branch-list td.name-col {
+            color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .branch-list .btn-green,
+        html[data-theme="dark"] .branch-list .btn-act {
+            color: #051f20;
+            background: #8eb69b;
+            border-color: #8eb69b;
+        }
+</style>
+
+<div class="container-fluid branch-list">
+
+    @if (TempData["SuccessMessage"] is string message)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @message
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="bar">
+        <div class="push">
+            <a asp-action="CreateBranch" class="btn-green">
+                <i class="bi bi-plus-lg"></i> Create Branch
+            </a>
+        </div>
+    </div>
+
+    <div class="list-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Branch</th>
+                    <th>Code</th>
+                    <th>Address</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow row in branches.Rows)
+                {
+                    sl++;
+                    <tr>
+                        <td>@sl</td>
+                        <td class="name-col">@row["Name"]</td>
+                        <td>@row["Code"]</td>
+                        <td>@row["Address"]</td>
+                        <td>
+                            <div class="actions">
+                                <a asp-action="EditBranch" asp-route-id="@row["Id"]"
+                                   class="btn-act" title="Edit"><i class="bi bi-pencil"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!hasRows)
+                {
+                    <tr class="empty-row">
+                        <td colspan="5"><i class="bi bi-inbox fs-4 d-block mb-1"></i>Create a branch before adding users.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="5">Total: @branches.Rows.Count</td></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (a) {
+            setTimeout(function () {
+                a.classList.remove("show");
+                setTimeout(function () { a.remove(); }, 150);
+            }, 3000);
+        });
+    });
+
+    (function () {
+        var el = document.querySelector(".branch-list");
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+    })();
+</script>

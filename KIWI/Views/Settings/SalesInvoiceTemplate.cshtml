@@ -1,0 +1,81 @@
+@model KIWI.Models.SalesInvoiceTemplateSettingsModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Invoice Settings";
+    ViewData["PageTitle"] = "Invoice Settings";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Invoice Settings</h1>
+            <p class="text-muted mb-0">Configure invoice templates and print options for everyone in your company.</p>
+        </div>
+        <a asp-controller="Settings" asp-action="Index" class="btn btn-outline-secondary">Back to Settings</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="status">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
+    }
+
+    <form asp-controller="Settings" asp-action="SalesInvoiceTemplate" method="post">
+        @Html.AntiForgeryToken()
+        <section class="dashboard-panel mb-4">
+            <div class="panel-heading">
+                <div>
+                    <h2 class="section-title">Sales Invoice</h2>
+                    <p class="section-caption">Sales invoice template and print options.</p>
+                </div>
+            </div>
+            <h3 class="h5 mb-3">Template</h3>
+            <div class="row g-3">
+            @foreach (var template in Model.Templates)
+            {
+                <div class="col-12 col-md-6 col-xl-4">
+                    <label class="card h-100 p-3">
+                        <div class="form-check">
+                            @Html.RadioButtonFor(model => model.SelectedTemplateId, template.Id, new { @class = "form-check-input", id = $"invoice-template-{template.Id}" })
+                            <label class="form-check-label fw-semibold" for="invoice-template-@template.Id">@template.TemplateName</label>
+                        </div>
+                        <div class="border rounded bg-light mt-3 p-3 text-center">
+                            <i class="bi bi-receipt display-5 text-success"></i>
+                            <div class="small text-muted mt-2">Sales invoice print layout</div>
+                        </div>
+                    </label>
+                </div>
+            }
+            </div>
+            <hr class="my-4" />
+            <h3 class="h5 mb-3">Print Options</h3>
+            <p class="section-caption mb-3">Choose which breakdown rows appear after the subtotal on printed invoices.</p>
+            <div class="d-flex flex-column gap-3">
+                <div class="form-check form-switch">
+                    @Html.CheckBoxFor(model => model.IncludeServiceCharges, new { @class = "form-check-input" })
+                    <label class="form-check-label" asp-for="IncludeServiceCharges">Include Service Charges</label>
+                </div>
+                <div class="form-check form-switch">
+                    @Html.CheckBoxFor(model => model.IncludeOtherServiceCharges, new { @class = "form-check-input" })
+                    <label class="form-check-label" asp-for="IncludeOtherServiceCharges">Include Other Service Charges</label>
+                </div>
+                <div class="form-check form-switch">
+                    @Html.CheckBoxFor(model => model.IncludeDiscount, new { @class = "form-check-input" })
+                    <label class="form-check-label" asp-for="IncludeDiscount">Include Discount</label>
+                </div>
+            </div>
+        </section>
+
+        @if (Model.Templates.Count == 0)
+        {
+            <div class="alert alert-warning mt-3">No invoice templates are currently available.</div>
+        }
+        else
+        {
+            <button type="submit" class="btn btn-primary mt-4">Save Settings</button>
+        }
+    </form>
+</div>

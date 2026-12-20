@@ -1,0 +1,421 @@
+﻿@using System.Data
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model DataTable
+@{
+    ViewData["Title"] = "Account Ledger";
+
+    DataTable ledgers = Model ?? new DataTable();
+    bool hasRows = ledgers.Rows.Count > 0;
+
+    // Dates picked by the user; on first load the range covers every record
+    var dates = ledgers.AsEnumerable()
+        .Where(r => r["created_date"] != DBNull.Value)
+        .Select(r => Convert.ToDateTime(r["created_date"]).Date)
+        .ToList();
+    DateTime today = DateTime.Today;
+    DateTime fromDate = (ViewBag.FromDate as DateTime?) ?? (dates.Count > 0 ? dates.Min() : new DateTime(today.Year, today.Month, 1));
+    DateTime toDate = (ViewBag.ToDate as DateTime?) ?? today;
+    int sl = 0;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
+
+<style>
+    :is(div, main, section, article):has(.account-ledger-list) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .account-ledger-list {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 12px !important;
+        height: calc(100vh - 56px);
+        overflow: hidden;
+    }
+
+        .account-ledger-list .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        .account-ledger-list .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .account-ledger-list .bar form {
+                display: contents;
+            }
+
+        .account-ledger-list .date-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .account-ledger-list .date-wrap label {
+                font-weight: 600;
+                color: #4a5753;
+                margin: 0;
+                cursor: pointer;
+            }
+
+        .account-ledger-list .date-input {
+            width: 140px;
+            min-height: 30px;
+            padding: 0 12px;
+            font: inherit;
+            font-size: 13px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            background: #fff;
+            color: #14211d;
+            cursor: pointer;
+        }
+
+        .account-ledger-list .btn-green {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 30px;
+            padding: 0 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            border-radius: 6px;
+            background: #12664a;
+            border: 1px solid #0b4532;
+            color: #fff;
+            cursor: pointer;
+        }
+
+            .account-ledger-list .btn-green:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+        .account-ledger-list .push {
+            margin-left: auto;
+        }
+
+        .account-ledger-list .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+        }
+
+        .account-ledger-list table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 700px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .account-ledger-list th, .account-ledger-list td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .account-ledger-list th:last-child, .account-ledger-list td:last-child {
+                text-align: center;
+            }
+
+        .account-ledger-list thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .account-ledger-list tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .account-ledger-list td.name-col {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        .account-ledger-list tfoot td {
+            position: sticky;
+            bottom: 0;
+            font-weight: 700;
+            background: #f4f4f2;
+            border-top: 2px solid #14211d;
+        }
+
+        .account-ledger-list .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+        .account-ledger-list .actions {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+            .account-ledger-list .actions form {
+                margin: 0;
+                display: inline-flex;
+            }
+
+        .account-ledger-list .btn-act {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 22px;
+            padding: 0;
+            border-radius: 4px;
+            background: #12664a;
+            border: 1px solid #12664a;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .account-ledger-list .btn-act:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+            .account-ledger-list .btn-act.danger {
+                background: #b42318;
+                border-color: #b42318;
+            }
+
+                .account-ledger-list .btn-act.danger:hover {
+                    background: #8a1a11;
+                }
+
+            .account-ledger-list .btn-green:focus-visible, .account-ledger-list .btn-act:focus-visible {
+                outline: 2px solid #f59e0b;
+                outline-offset: 2px;
+            }
+
+    .flatpickr-months, .flatpickr-months .flatpickr-month, .flatpickr-weekdays, span.flatpickr-weekday,
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+        background: #12664a;
+        color: #fff;
+        fill: #fff;
+    }
+
+        .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month,
+        .flatpickr-current-month input.cur-year {
+            color: #fff;
+            fill: #fff;
+        }
+
+    .flatpickr-day.selected, .flatpickr-day.selected:hover {
+        background: #12664a;
+        border-color: #12664a;
+    }
+
+    .flatpickr-day.today {
+        border-color: #12664a;
+    }
+
+    html[data-theme="dark"] .account-ledger-list {
+        color: #daf1de;
+        background: #051f20;
+    }
+
+        html[data-theme="dark"] .account-ledger-list .bar {
+            background: #123a32;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-ledger-list .date-wrap label,
+        html[data-theme="dark"] .account-ledger-list .empty-row td {
+            color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .account-ledger-list .date-input {
+            color: #daf1de;
+            background: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-ledger-list .list-scroll,
+        html[data-theme="dark"] .account-ledger-list table,
+        html[data-theme="dark"] .account-ledger-list tbody tr {
+            color: #daf1de;
+            background: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-ledger-list th,
+        html[data-theme="dark"] .account-ledger-list td {
+            color: #daf1de;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-ledger-list thead th,
+        html[data-theme="dark"] .account-ledger-list tfoot td,
+        html[data-theme="dark"] .account-ledger-list tbody tr:hover {
+            background: #163b32;
+        }
+
+        html[data-theme="dark"] .account-ledger-list td.name-col {
+            color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .account-ledger-list .btn-green,
+        html[data-theme="dark"] .account-ledger-list .btn-act:not(.danger) {
+            color: #051f20;
+            background: #8eb69b;
+            border-color: #8eb69b;
+        }
+</style>
+
+<div class="container-fluid account-ledger-list">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="bar">
+        <form asp-controller="Master" asp-action="AccountLedger" method="get">
+            <div class="date-wrap">
+                <label for="FromDate">From</label>
+                <input id="FromDate" name="fromDate" type="text" class="date-input" value="@fromDate.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="date-wrap">
+                <label for="ToDate">To</label>
+                <input id="ToDate" name="toDate" type="text" class="date-input" value="@toDate.ToString("yyyy-MM-dd")" />
+            </div>
+            <button type="submit" class="btn-green"><i class="bi bi-search"></i> Search</button>
+            <a asp-controller="Master" asp-action="AccountLedger" class="btn-green" title="Reset" aria-label="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+            <div class="push">
+                <a asp-controller="Master" asp-action="CreateAccountLedger" class="btn-green">
+                    <i class="bi bi-plus-lg"></i> Add Account Ledger
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="list-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Name</th>
+                    <th>Code</th>
+                    <th>Account Group</th>
+                    <th>Created Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow row in ledgers.Rows)
+                {
+                    DateTime? created = row["created_date"] == DBNull.Value ? null : Convert.ToDateTime(row["created_date"]);
+                    sl++;
+                    <tr>
+                        <td>@sl</td>
+                        <td class="name-col">@row["name"]</td>
+                        <td>@row["code"]</td>
+                        <td>@row["accountgroupname"]</td>
+                        <td>@created?.ToString("dd-MM-yyyy")</td>
+                        <td>
+                            <div class="actions">
+                                <a asp-controller="Master" asp-action="EditAccountLedger" asp-route-id="@row["id"]"
+                                   class="btn-act" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form asp-controller="Master" asp-action="DeleteAccountLedger" method="post"
+                                      onsubmit="return confirm('Delete this account ledger?');">
+                                    <input type="hidden" name="id" value="@row["id"]" />
+                                    <button type="submit" class="btn-act danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!hasRows)
+                {
+                    <tr class="empty-row">
+                        <td colspan="6"><i class="bi bi-inbox fs-4 d-block mb-1"></i>No account ledgers found for the selected dates.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="6">Total: @ledgers.Rows.Count</td></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (a) {
+            setTimeout(function () {
+                a.classList.remove("show");
+                setTimeout(function () { a.remove(); }, 150);
+            }, 3000);
+        });
+    });
+
+    (function () {
+        if (!window.flatpickr) return;
+        var fromEl = document.getElementById("FromDate");
+        var toEl = document.getElementById("ToDate");
+        var common = { dateFormat: "Y-m-d", altInput: true, altFormat: "d-m-Y", altInputClass: "date-input", disableMobile: true };
+        var toFp;
+        var fromFp = flatpickr(fromEl, Object.assign({}, common, {
+            maxDate: toEl.value,
+            onChange: function (s, str) { if (str) toFp.set("minDate", str); }
+        }));
+        toFp = flatpickr(toEl, Object.assign({}, common, {
+            minDate: fromEl.value,
+            maxDate: "today",
+            onChange: function (s, str) { if (str) fromFp.set("maxDate", str); }
+        }));
+    })();
+
+    (function () {
+        var el = document.querySelector(".account-ledger-list");
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+    })();
+</script>

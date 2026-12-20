@@ -1,0 +1,362 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model KIWI.Models.IpModels.Ip_AccountGroup
+
+@{
+    ViewData["Title"] = "Edit Account Group";
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    :is(div, main, section, article):has(.account-group-form) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .account-group-form {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 13px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 12px !important;
+    }
+
+        .account-group-form .alert {
+            margin: 0 0 8px !important;
+            border-radius: 6px;
+        }
+
+        .account-group-form .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .account-group-form .bar .title {
+                font-size: 15px;
+                font-weight: 700;
+                color: #12664a;
+                margin: 0;
+            }
+
+            .account-group-form .bar .sub {
+                font-size: 12px;
+                color: #4a5753;
+                margin: 0;
+            }
+
+        .account-group-form .push {
+            margin-left: auto;
+        }
+
+        .account-group-form .btn-green,
+        .account-group-form .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 30px;
+            padding: 0 14px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .account-group-form .btn-green {
+            background: #12664a;
+            border: 1px solid #0b4532;
+            color: #fff;
+        }
+
+            .account-group-form .btn-green:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+        .account-group-form .btn-outline {
+            background: #fff;
+            border: 1px solid #12664a;
+            color: #12664a;
+        }
+
+            .account-group-form .btn-outline:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+            .account-group-form .btn-green:focus-visible,
+            .account-group-form .btn-outline:focus-visible {
+                outline: 2px solid #f59e0b;
+                outline-offset: 2px;
+            }
+
+        .account-group-form .form-card {
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+
+        .account-group-form .form-card-header {
+            padding: 10px 16px;
+            background: #f4f4f2;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .account-group-form .form-card-header h5 {
+                margin: 0;
+                font-size: 14px;
+                font-weight: 600;
+                color: #14211d;
+            }
+
+            .account-group-form .form-card-header p {
+                margin: 2px 0 0;
+                color: #4a5753;
+                font-size: 12px;
+            }
+
+        .account-group-form .form-body {
+            padding: 20px 16px;
+        }
+
+        .account-group-form .form-label {
+            font-weight: 600;
+            color: #4a5753;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .account-group-form .form-control,
+        .account-group-form .form-select {
+            min-height: 34px;
+            padding: 4px 12px;
+            font: inherit;
+            font-size: 13px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            background-color: #fff;
+            color: #14211d;
+        }
+
+            .account-group-form .form-control:focus,
+            .account-group-form .form-select:focus {
+                border-color: #12664a;
+                box-shadow: 0 0 0 3px rgba(18, 102, 74, .18);
+            }
+
+        .account-group-form .form-actions {
+            border-top: 1px solid #e3e8e6;
+            margin-top: 22px;
+            padding-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+    html[data-theme="dark"] .account-group-form {
+        color: #daf1de;
+        background: #051f20;
+    }
+
+        html[data-theme="dark"] .account-group-form .bar {
+            background: #123a32;
+            border-color: #235347;
+        }
+
+            html[data-theme="dark"] .account-group-form .bar .title {
+                color: #8eb69b;
+            }
+
+            html[data-theme="dark"] .account-group-form .bar .sub,
+            html[data-theme="dark"] .account-group-form .form-label,
+            html[data-theme="dark"] .account-group-form .form-card-header p {
+                color: #8eb69b;
+            }
+
+        html[data-theme="dark"] .account-group-form .form-card {
+            background: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-group-form .form-card-header {
+            background: #163b32;
+            border-color: #235347;
+        }
+
+            html[data-theme="dark"] .account-group-form .form-card-header h5 {
+                color: #daf1de;
+            }
+
+        html[data-theme="dark"] .account-group-form .form-control,
+        html[data-theme="dark"] .account-group-form .form-select {
+            color: #daf1de;
+            background-color: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-group-form .form-actions {
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-group-form .btn-green {
+            color: #051f20;
+            background: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .account-group-form .btn-outline {
+            color: #8eb69b;
+            background: transparent;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .account-group-form .btn-outline:hover {
+                color: #051f20;
+                background: #8eb69b;
+            }
+</style>
+
+<div class="container-fluid account-group-form">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="bar">
+        <div>
+            <h2 class="title">Edit Account Group</h2>
+            <p class="sub">Update the account group details</p>
+        </div>
+        <div class="push">
+            <a asp-controller="Master" asp-action="AccountGroup" class="btn-green">
+                <i class="bi bi-arrow-left"></i> Back to Account Groups
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <h5>Account Group Information</h5>
+            <p>Modify the details and save your changes</p>
+        </div>
+
+        <div class="form-body">
+
+            <form asp-controller="Master" asp-action="EditAccountGroup" method="post" id="accountGroupForm">
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+
+                    <!-- NAME -->
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label">
+                            Account Group Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Enter account group name"
+                               required />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <!-- CODE -->
+                    <div class="col-md-6">
+                        <label asp-for="Code" class="form-label">
+                            Account Group Code <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Code"
+                               class="form-control"
+                               placeholder="Example: AG001"
+                               required />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ACCOUNT NATURE (fixed values) -->
+                    <div class="col-md-6">
+                        <label asp-for="AccountNatureId" class="form-label">
+                            Account Nature <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="AccountNatureId" class="form-select" required>
+                            <option value="">-- Select Nature --</option>
+                            <option value="1">Asset</option>
+                            <option value="2">Income</option>
+                            <option value="3">Liability</option>
+                            <option value="4">Expenses</option>
+                        </select>
+                        <span asp-validation-for="AccountNatureId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ACCOUNT GROUP MASTER -->
+                    <div class="col-md-6">
+                        <label asp-for="AccountGroupMasterId" class="form-label">
+                            Account Group Master <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="AccountGroupMasterId" class="form-select" required>
+                            <option value="">-- Select Account Group Master --</option>
+                            <option value="1">General AG</option>
+                            <option value="2">Customer AG</option>
+                            <option value="3">Supplier AG</option>
+                            <option value="4">Cash AG</option>
+                            <option value="5">Bank AG</option>
+                        </select>
+                        <span asp-validation-for="AccountGroupMasterId" class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a asp-controller="Master" asp-action="AccountGroup" class="btn-outline">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn-green">
+                        <i class="bi bi-check-lg"></i> Update Account Group
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (a) {
+            setTimeout(function () {
+                a.classList.remove("show");
+                setTimeout(function () { a.remove(); }, 150);
+            }, 3000);
+        });
+    });
+</script>

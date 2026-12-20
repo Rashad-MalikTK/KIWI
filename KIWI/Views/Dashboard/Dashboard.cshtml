@@ -1,0 +1,137 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model KIWI.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<style>
+    .demo-chart { display: flex; align-items: end; gap: 18px; height: 190px; padding: 22px 14px 0; border-bottom: 1px solid rgba(113,220,213,.14); background: repeating-linear-gradient(to bottom, transparent 0, transparent 46px, rgba(113,220,213,.08) 47px); }
+    .kpi-positive { color: #6be6b8; font-size: 11px; font-weight: 700; }
+    .demo-chart-bar { flex: 1; min-width: 24px; height: var(--bar-height); border-radius: 8px 8px 2px 2px; background: linear-gradient(180deg, #6be6b8, #19aeb3); box-shadow: 0 6px 15px rgba(25,174,179,.2); }
+    .demo-chart-labels { display: flex; justify-content: space-around; padding: 10px 5px 0; color: #82aeb0; font-size: 11px; }
+    .demo-donut { width: 142px; height: 142px; display: grid; place-items: center; margin: 8px auto 18px; border-radius: 50%; background: conic-gradient(#6be6b8 0 72%, #f2c879 72% 90%, #cf6c72 90% 100%); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+    .demo-donut::after { content: ""; width: 92px; height: 92px; border-radius: 50%; background: #0b2b26; }
+    .demo-payment-legend { display: grid; gap: 9px; }
+    .demo-payment-row { display: flex; justify-content: space-between; color: #b7d6d3; font-size: 12px; }
+    .demo-payment-row span:first-child::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--dot-color); }
+    .demo-invoice-row { display: grid; grid-template-columns: 1.1fr 1.5fr .9fr .8fr; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid rgba(113,220,213,.1); color: #cbe7e5; font-size: 12px; }
+    .demo-invoice-row:last-child { border-bottom: 0; }
+    .demo-invoice-row strong { color: #efffff; }
+    .demo-invoice-status { justify-self: end; padding: 5px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+    .demo-invoice-status.paid { color: #063b35; background: #6be6b8; }
+    .demo-invoice-status.pending { color: #5d4312; background: #f2c879; }
+    .demo-invoice-status.overdue { color: #fff; background: #cf6c72; }
+    .demo-outstanding { display: grid; gap: 14px; }
+    .demo-outstanding-item { padding: 14px; border: 1px solid rgba(113,220,213,.12); border-radius: 10px; background: rgba(4,35,42,.35); }
+    .demo-outstanding-item div { display: flex; justify-content: space-between; margin-bottom: 8px; color: #d9f6f3; font-size: 12px; }
+    .demo-progress { height: 6px; overflow: hidden; border-radius: 10px; background: rgba(113,220,213,.12); }
+    .demo-progress span { display: block; height: 100%; border-radius: inherit; background: #f2c879; }
+    .branch-selection-required { margin-top: 8px; color: #f2c879; font-size: 12px; }
+    @@media (max-width: 575px) { .demo-invoice-row { grid-template-columns: 1fr 1fr; } .demo-invoice-row span:nth-child(2) { display: none; } }
+</style>
+
+<div class="billing-dashboard">
+    <section class="dashboard-heading mb-4">
+        <div>
+            <div class="dashboard-kicker">BILLING WORKSPACE / OVERVIEW</div>
+            <h1 class="dashboard-title">Good morning, Admin</h1>
+            <p class="dashboard-subtitle">Track your billing performance and manage your business from one place.</p>
+        </div>
+        <div class="dashboard-heading-actions">
+            <button type="button" class="btn btn-light dashboard-date"><i class="bi bi-calendar3"></i> This month <i class="bi bi-chevron-down"></i></button>
+            <div class="dashboard-status"><span></span> All systems operational</div>
+        </div>
+
+    </section>
+
+    <section class="row g-3 mb-4" aria-label="Billing summary">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="billing-kpi">
+                <div class="kpi-top"><span>Total sales</span><span class="kpi-icon indigo"><i class="bi bi-graph-up-arrow"></i></span></div>
+                <strong class="kpi-value">$@Model.TotalSales.ToString("N0")</strong>
+                <div class="kpi-footer"><span class="kpi-positive"><i class="bi bi-arrow-up"></i> @Model.SalesChange%</span><small>vs. last month</small></div>
+            </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="billing-kpi">
+                <div class="kpi-top"><span>Total revenue</span><span class="kpi-icon emerald"><i class="bi bi-currency-dollar"></i></span></div>
+                <strong class="kpi-value">$@Model.TotalRevenue.ToString("N0")</strong>
+                <div class="kpi-footer"><span class="kpi-positive"><i class="bi bi-arrow-up"></i> @Model.RevenueChange%</span><small>vs. last month</small></div>
+            </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="billing-kpi">
+                <div class="kpi-top"><span>Outstanding payments</span><span class="kpi-icon amber"><i class="bi bi-clock-history"></i></span></div>
+                <strong class="kpi-value">$@Model.OutstandingPayments.ToString("N0")</strong>
+                <div class="kpi-footer"><span class="kpi-positive"><i class="bi bi-arrow-down"></i> @Math.Abs(Model.OutstandingChange)%</span><small>requires attention</small></div>
+            </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="billing-kpi">
+                <div class="kpi-top"><span>Total invoices</span><span class="kpi-icon violet"><i class="bi bi-file-earmark-text"></i></span></div>
+                <strong class="kpi-value">@Model.TotalInvoices</strong>
+                <div class="kpi-footer"><span class="kpi-positive"><i class="bi bi-arrow-up"></i> @Model.InvoiceChange%</span><small>this month</small></div>
+            </article>
+        </div>
+    </section>
+
+    <section class="dashboard-actions mb-4">
+        <div>
+            <h2 class="section-title">Quick actions</h2>
+            <p class="section-caption">Common tasks, one click away.</p>
+        </div>
+        <div class="quick-actions-list">
+            <a href="#" class="quick-action disabled-action coming-soon"><i class="bi bi-plus-lg"></i><span>Create invoice<small>Billing module</small></span></a>
+            <a href="#" class="quick-action disabled-action coming-soon"><i class="bi bi-person-plus"></i><span>Add customer<small>Billing module</small></span></a>
+            <a href="#" class="quick-action disabled-action coming-soon"><i class="bi bi-credit-card"></i><span>Record payment<small>Billing module</small></span></a>
+            <a asp-controller="Master" asp-action="CreateItem" class="quick-action"><i class="bi bi-box-seam"></i><span>Add inventory item<small>Available now</small></span></a>
+        </div>
+    </section>
+
+    <section class="row g-4 mb-4">
+        <div class="col-12 col-xl-8">
+            <article class="dashboard-panel chart-panel h-100">
+                <div class="panel-heading">
+                    <div><h2 class="section-title">Revenue overview</h2><p class="section-caption">Monthly sales and revenue performance</p></div>
+                    <span class="panel-menu"><i class="bi bi-three-dots"></i></span>
+                </div>
+                <div class="demo-chart">@foreach (int value in Model.MonthlyRevenue) { <span class="demo-chart-bar" style="--bar-height: @(value * 1.55)px" title="$@value,000"></span> }</div>
+                <div class="demo-chart-labels" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
+            </article>
+        </div>
+        <div class="col-12 col-xl-4">
+            <article class="dashboard-panel h-100">
+                <div class="panel-heading"><div><h2 class="section-title">Payment overview</h2><p class="section-caption">Collection status</p></div><i class="bi bi-pie-chart panel-accent"></i></div>
+                <div class="demo-donut" aria-label="72 percent collected"></div><div class="demo-payment-legend">@foreach (var payment in Model.PaymentSummary) { <div class="demo-payment-row" style="--dot-color: @payment.Color"><span>@payment.Label</span><strong>@payment.Percentage%</strong></div> }</div>
+            </article>
+        </div>
+    </section>
+
+    <section class="row g-4 mb-4">
+        <div class="col-12 col-xl-7">
+            <article class="dashboard-panel h-100">
+                <div class="panel-heading"><div><h2 class="section-title">Recent invoices</h2><p class="section-caption">Your latest billing activity</p></div><a href="#" class="panel-link coming-soon">View all <i class="bi bi-arrow-up-right"></i></a></div>
+                <div>@foreach (var invoice in Model.RecentInvoices) { <div class="demo-invoice-row"><strong>@invoice.Number</strong><span>@invoice.Customer</span><span>$@invoice.Amount.ToString("N0")</span><span class="demo-invoice-status @invoice.Status.ToLowerInvariant()">@invoice.Status</span></div> }</div>
+            </article>
+        </div>
+        <div class="col-12 col-xl-5">
+            <article class="dashboard-panel h-100">
+                <div class="panel-heading"><div><h2 class="section-title">Outstanding payments</h2><p class="section-caption">Invoices requiring follow-up</p></div><i class="bi bi-wallet2 panel-accent"></i></div>
+                <div class="demo-outstanding"><div class="demo-outstanding-item"><div><span>Bluebird Stores</span><strong>$5,280</strong></div><div class="demo-progress"><span style="width: 68%"></span></div></div><div class="demo-outstanding-item"><div><span>Greenline Market</span><strong>$2,140</strong></div><div class="demo-progress"><span style="width: 42%"></span></div></div></div>
+            </article>
+        </div>
+    </section>
+
+    <section class="row g-4">
+        <div class="col-12">
+            <article class="dashboard-panel operational-panel">
+                <div class="panel-heading"><div><h2 class="section-title">Workspace health</h2><p class="section-caption">Available master data in your account</p></div><span class="workspace-count">@Model.TotalMasterRecords records</span></div>
+                <div class="row g-3">
+                    <div class="col-6 col-md-3"><div class="health-item"><i class="bi bi-diagram-3"></i><div><strong>@Model.ItemGroupCount</strong><span>Item groups</span></div></div></div>
+                    <div class="col-6 col-md-3"><div class="health-item"><i class="bi bi-box-seam"></i><div><strong>@Model.StockItemCount</strong><span>Stock items</span></div></div></div>
+                    <div class="col-6 col-md-3"><div class="health-item"><i class="bi bi-collection"></i><div><strong>@Model.AccountGroupCount</strong><span>Account groups</span></div></div></div>
+                    <div class="col-6 col-md-3"><div class="health-item"><i class="bi bi-journal-text"></i><div><strong>@Model.AccountLedgerCount</strong><span>Account ledgers</span></div></div></div>
+                </div>
+            </article>
+        </div>
+    </section>
+</div>

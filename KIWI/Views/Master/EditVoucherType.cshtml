@@ -1,0 +1,569 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model KIWI.Models.IpModels.Ip_VoucherType
+
+@{
+    ViewData["Title"] = "Edit Voucher Type";
+
+    var voucherTypeMasters = ViewBag.VoucherTypeMasters as IEnumerable<SelectListItem>;
+    var salesLedgers = ViewBag.SalesLedgers as IEnumerable<SelectListItem>;
+    var serviceLedgers = ViewBag.ServiceLedgers as IEnumerable<SelectListItem>;
+    var otherServiceLedgers = ViewBag.OtherServiceLedgers as IEnumerable<SelectListItem>;
+    var discountLedgers = ViewBag.DiscountLedgers as IEnumerable<SelectListItem>;
+    var roundOffLedgers = ViewBag.RoundOffLedgers as IEnumerable<SelectListItem>;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    :is(div, main, section, article):has(.voucher-type-form) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .voucher-type-form {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 13px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 12px !important;
+    }
+
+        .voucher-type-form .alert {
+            margin: 0 0 8px !important;
+            border-radius: 6px;
+        }
+
+        .voucher-type-form .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .voucher-type-form .bar .title {
+                font-size: 15px;
+                font-weight: 700;
+                color: #12664a;
+                margin: 0;
+            }
+
+            .voucher-type-form .bar .sub {
+                font-size: 12px;
+                color: #4a5753;
+                margin: 0;
+            }
+
+        .voucher-type-form .push {
+            margin-left: auto;
+        }
+
+        .voucher-type-form .btn-green,
+        .voucher-type-form .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 30px;
+            padding: 0 14px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .voucher-type-form .btn-green {
+            background: #12664a;
+            border: 1px solid #0b4532;
+            color: #fff;
+        }
+
+            .voucher-type-form .btn-green:hover:not(:disabled) {
+                background: #0b4532;
+                color: #fff;
+            }
+
+            .voucher-type-form .btn-green:disabled {
+                opacity: .5;
+                cursor: not-allowed;
+            }
+
+        .voucher-type-form .btn-outline {
+            background: #fff;
+            border: 1px solid #12664a;
+            color: #12664a;
+        }
+
+            .voucher-type-form .btn-outline:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+            .voucher-type-form .btn-green:focus-visible,
+            .voucher-type-form .btn-outline:focus-visible {
+                outline: 2px solid #f59e0b;
+                outline-offset: 2px;
+            }
+
+        .voucher-type-form .form-card {
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+
+        .voucher-type-form .form-card-header {
+            padding: 10px 16px;
+            background: #f4f4f2;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .voucher-type-form .form-card-header h5 {
+                margin: 0;
+                font-size: 14px;
+                font-weight: 600;
+                color: #14211d;
+            }
+
+            .voucher-type-form .form-card-header p {
+                margin: 2px 0 0;
+                color: #4a5753;
+                font-size: 12px;
+            }
+
+        .voucher-type-form .form-body {
+            padding: 20px 16px;
+        }
+
+        .voucher-type-form .form-label,
+        .voucher-type-form .form-check-label {
+            font-weight: 600;
+            color: #4a5753;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .voucher-type-form .form-check-label {
+            margin-bottom: 0;
+        }
+
+        .voucher-type-form .form-control,
+        .voucher-type-form .form-select {
+            min-height: 34px;
+            padding: 4px 12px;
+            font: inherit;
+            font-size: 13px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            background-color: #fff;
+            color: #14211d;
+        }
+
+        .voucher-type-form .form-select {
+            padding-right: 36px; /* keeps long ledger names clear of the arrow */
+        }
+
+            .voucher-type-form .form-control:focus,
+            .voucher-type-form .form-select:focus {
+                border-color: #12664a;
+                box-shadow: 0 0 0 3px rgba(18, 102, 74, .18);
+            }
+
+            /* client-side validation states (set by the script below) */
+            .voucher-type-form .form-control.is-invalid,
+            .voucher-type-form .form-select.is-invalid {
+                border-color: #b42318;
+            }
+
+        .voucher-type-form .form-control.is-invalid {
+            background-image: none;
+        }
+
+            .voucher-type-form .form-control.is-invalid:focus,
+            .voucher-type-form .form-select.is-invalid:focus {
+                box-shadow: 0 0 0 3px rgba(180, 35, 24, .18);
+            }
+
+        .voucher-type-form .form-control.is-valid,
+        .voucher-type-form .form-select.is-valid {
+            border-color: #12664a;
+        }
+
+        .voucher-type-form .form-control.is-valid {
+            background-image: none;
+        }
+
+        /* keep the dropdown arrow, drop Bootstrap's validation icon */
+        .voucher-type-form .form-select.is-invalid,
+        .voucher-type-form .form-select.is-valid {
+            --bs-form-select-bg-icon: none;
+        }
+
+        .voucher-type-form .form-check-input:checked {
+            background-color: #12664a;
+            border-color: #12664a;
+        }
+
+        .voucher-type-form .form-check-input:focus {
+            border-color: #12664a;
+            box-shadow: 0 0 0 3px rgba(18, 102, 74, .18);
+        }
+
+        .voucher-type-form .form-actions {
+            border-top: 1px solid #e3e8e6;
+            margin-top: 22px;
+            padding-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+    html[data-theme="dark"] .voucher-type-form {
+        color: #daf1de;
+        background: #051f20;
+    }
+
+        html[data-theme="dark"] .voucher-type-form .bar {
+            background: #123a32;
+            border-color: #235347;
+        }
+
+            html[data-theme="dark"] .voucher-type-form .bar .title {
+                color: #8eb69b;
+            }
+
+            html[data-theme="dark"] .voucher-type-form .bar .sub,
+            html[data-theme="dark"] .voucher-type-form .form-label,
+            html[data-theme="dark"] .voucher-type-form .form-check-label,
+            html[data-theme="dark"] .voucher-type-form .form-card-header p {
+                color: #8eb69b;
+            }
+
+        html[data-theme="dark"] .voucher-type-form .form-card {
+            background: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .voucher-type-form .form-card-header {
+            background: #163b32;
+            border-color: #235347;
+        }
+
+            html[data-theme="dark"] .voucher-type-form .form-card-header h5 {
+                color: #daf1de;
+            }
+
+        html[data-theme="dark"] .voucher-type-form .form-control,
+        html[data-theme="dark"] .voucher-type-form .form-select {
+            color: #daf1de;
+            background-color: #0b2b26;
+            border-color: #235347;
+        }
+
+            html[data-theme="dark"] .voucher-type-form .form-control.is-invalid,
+            html[data-theme="dark"] .voucher-type-form .form-select.is-invalid {
+                border-color: #f97066;
+            }
+
+        html[data-theme="dark"] .voucher-type-form .form-check-input:checked {
+            background-color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .voucher-type-form .form-actions {
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .voucher-type-form .btn-green {
+            color: #051f20;
+            background: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .voucher-type-form .btn-outline {
+            color: #8eb69b;
+            background: transparent;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .voucher-type-form .btn-outline:hover {
+                color: #051f20;
+                background: #8eb69b;
+            }
+</style>
+
+<div class="container-fluid voucher-type-form">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="bar">
+        <div>
+            <h2 class="title">Edit Voucher Type</h2>
+            <p class="sub">Update the voucher type and its ledger mappings</p>
+        </div>
+        <div class="push">
+            <a asp-controller="Master" asp-action="VoucherType" class="btn-green">
+                <i class="bi bi-arrow-left"></i> Back to Voucher Types
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <h5>Voucher Type Information</h5>
+            <p>Modify the details and save your changes</p>
+        </div>
+
+        <div class="form-body">
+
+            @using (Html.BeginForm("EditVoucherType", "Master", FormMethod.Post,
+                new { id = "voucherTypeForm", novalidate = "novalidate", autocomplete = "off" }))
+            {
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+
+                    <!-- NAME -->
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label">
+                            Voucher Type Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Enter voucher type name" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <!-- CODE -->
+                    <div class="col-md-6">
+                        <label asp-for="Code" class="form-label">
+                            Voucher Type Code <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Code"
+                               class="form-control"
+                               placeholder="Example: VT001" />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+
+                    <!-- VOUCHER TYPE MASTER -->
+                    <div class="col-md-6">
+                        <label asp-for="VoucherTypeMasterId" class="form-label">
+                            Voucher Type Master <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="VoucherTypeMasterId"
+                                asp-items="voucherTypeMasters"
+                                class="form-select">
+                            <option value="">-- Select Voucher Type Master --</option>
+                        </select>
+                        <span asp-validation-for="VoucherTypeMasterId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- VOUCHER ACCOUNT LEDGER -->
+                    <div class="col-md-6">
+                        <label asp-for="VoucherAccountLedgerId" class="form-label">
+                            Voucher Account Ledger <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="VoucherAccountLedgerId"
+                                asp-items="salesLedgers"
+                                class="form-select">
+                            <option value="">-- Select Ledger --</option>
+                        </select>
+                        <span asp-validation-for="VoucherAccountLedgerId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- SERVICE ACCOUNT LEDGER -->
+                    <div class="col-md-6">
+                        <label asp-for="ServiceAccountLedgerId" class="form-label">
+                            Service Account Ledger <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="ServiceAccountLedgerId"
+                                asp-items="serviceLedgers"
+                                class="form-select">
+                            <option value="">-- Select Ledger --</option>
+                        </select>
+                        <span asp-validation-for="ServiceAccountLedgerId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- OTHER SERVICE ACCOUNT LEDGER -->
+                    <div class="col-md-6">
+                        <label asp-for="OtherServiceAccountLedgerId" class="form-label">
+                            Other Service Account Ledger <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="OtherServiceAccountLedgerId"
+                                asp-items="otherServiceLedgers"
+                                class="form-select">
+                            <option value="">-- Select Ledger --</option>
+                        </select>
+                        <span asp-validation-for="OtherServiceAccountLedgerId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- DISCOUNT LEDGER -->
+                    <div class="col-md-6">
+                        <label asp-for="DiscountLedgerId" class="form-label">
+                            Discount Ledger <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="DiscountLedgerId"
+                                asp-items="discountLedgers"
+                                class="form-select">
+                            <option value="">-- Select Ledger --</option>
+                        </select>
+                        <span asp-validation-for="DiscountLedgerId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ROUND OFF LEDGER -->
+                    <div class="col-md-6">
+                        <label asp-for="RoundOffLedgerId" class="form-label">
+                            Round Off Ledger <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="RoundOffLedgerId"
+                                asp-items="roundOffLedgers"
+                                class="form-select">
+                            <option value="">-- Select Ledger --</option>
+                        </select>
+                        <span asp-validation-for="RoundOffLedgerId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- IS ACTIVE -->
+                    <div class="col-md-12">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label">Active</label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a asp-controller="Master" asp-action="VoucherType" class="btn-outline">
+                        Cancel
+                    </a>
+
+                    <button type="submit" id="btnSave" class="btn-green" disabled>
+                        <i class="bi bi-check-lg"></i> Update Voucher Type
+                    </button>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (a) {
+            setTimeout(function () {
+                a.classList.remove("show");
+                setTimeout(function () { a.remove(); }, 150);
+            }, 3000);
+        });
+    });
+
+    (function () {
+        var form = document.getElementById("voucherTypeForm");
+        var btn = document.getElementById("btnSave");
+
+        var required = {
+            Name: "Voucher type name is required.",
+            Code: "Voucher type code is required.",
+            VoucherTypeMasterId: "Please select a voucher type master.",
+            VoucherAccountLedgerId: "Please select a voucher account ledger.",
+            ServiceAccountLedgerId: "Please select a service account ledger.",
+            OtherServiceAccountLedgerId: "Please select an other service account ledger.",
+            DiscountLedgerId: "Please select a discount ledger.",
+            RoundOffLedgerId: "Please select a round off ledger."
+        };
+
+        var touched = {};
+
+        function getValue(name) {
+            return document.getElementById(name).value.trim();
+        }
+
+        function showError(name, msg) {
+            var input = document.getElementById(name);
+            var span = form.querySelector('[data-valmsg-for="' + name + '"]');
+            input.classList.toggle("is-invalid", !!msg);
+            input.classList.toggle("is-valid", !msg);
+            if (span) {
+                span.textContent = msg;
+                span.className = "text-danger small";
+            }
+        }
+
+        function validateField(name, forceShow) {
+            var filled = getValue(name) !== "";
+            if (touched[name] || forceShow) {
+                showError(name, filled ? "" : required[name]);
+            }
+            return filled;
+        }
+
+        function validateAll(forceShow) {
+            var ok = true;
+            for (var name in required) {
+                if (!validateField(name, forceShow)) ok = false;
+            }
+            return ok;
+        }
+
+        function updateButton() {
+            btn.disabled = !validateAll(false);
+        }
+
+        Object.keys(required).forEach(function (name) {
+            var el = document.getElementById(name);
+            ["input", "change", "blur"].forEach(function (evt) {
+                el.addEventListener(evt, function () {
+                    touched[name] = true;
+                    validateField(name, false);
+                    updateButton();
+                });
+            });
+        });
+
+        form.addEventListener("submit", function (e) {
+            if (!validateAll(true)) {
+                e.preventDefault();
+                var firstBad = form.querySelector(".is-invalid");
+                if (firstBad) firstBad.focus();
+            }
+        });
+
+        updateButton();
+        setTimeout(updateButton, 300); // for browser autofill
+
+        window.addEventListener("pageshow", function (e) {
+            if (e.persisted) {
+                form.reset();
+                updateButton();
+            }
+        });
+    })();
+</script>

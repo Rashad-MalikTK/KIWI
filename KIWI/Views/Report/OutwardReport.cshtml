@@ -1,0 +1,465 @@
+@using KIWI.Models.IpModels
+@model IReadOnlyList<Ip_OutwardReport>
+
+@{
+    ViewData["Title"] = "Outward Report";
+    string fromDate = ViewBag.FromDate as string ?? DateTime.Today.AddMonths(-1).ToString("yyyy-MM-dd");
+    string toDate = ViewBag.ToDate as string ?? DateTime.Today.ToString("yyyy-MM-dd");
+    string invoiceNo = ViewBag.InvoiceNo as string ?? string.Empty;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    /* ===== Full-bleed: fill the page below the navbar ===== */
+    :is(div, main, section, article):has(.outward-report) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    /* ===== Page ===== */
+    .outward-report {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .outward-report .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        /* ===== Toolbar ===== */
+        .outward-report .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .outward-report .bar .title {
+                font-size: 13px;
+                font-weight: 600;
+                color: #4a5753;
+                margin: 0;
+            }
+
+            .outward-report .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+            .outward-report .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color .15s, border-color .15s;
+            }
+
+                .outward-report .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                }
+
+                .outward-report .bar .btn-green:focus-visible,
+                .outward-report .btn-details:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+        /* ===== Table ===== */
+        .outward-report .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+        }
+
+        .outward-report table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1100px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .outward-report th, .outward-report td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .outward-report th.num, .outward-report td.num {
+                text-align: right;
+            }
+
+        .outward-report thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .outward-report tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .outward-report tbody td.inv-no {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        /* Total row stays visible at the bottom while scrolling */
+        .outward-report tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            font-weight: 700;
+            background: #e8f1ed;
+            border-top: 1px solid #d3e0da;
+        }
+
+        .outward-report .btn-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 8px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            color: #12664a;
+            text-decoration: none;
+        }
+
+            .outward-report .btn-details:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+        .outward-report .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+    /* ===== Dark theme ===== */
+    html[data-theme="dark"] .outward-report {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .outward-report .bar {
+            background: #123a32 !important;
+            border-color: #235347 !important;
+        }
+
+            html[data-theme="dark"] .outward-report .bar .title,
+            html[data-theme="dark"] .outward-report .empty-row td {
+                color: #8eb69b !important;
+            }
+
+        html[data-theme="dark"] .outward-report .list-scroll {
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .outward-report table th,
+        html[data-theme="dark"] .outward-report table td {
+            color: #daf1de;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .outward-report thead th,
+        html[data-theme="dark"] .outward-report tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
+
+        html[data-theme="dark"] .outward-report tbody tr {
+            background: #0b2b26 !important;
+        }
+
+            html[data-theme="dark"] .outward-report tbody tr:hover {
+                background: #163b32 !important;
+            }
+
+        html[data-theme="dark"] .outward-report tbody td.inv-no {
+            color: #8eb69b !important;
+        }
+
+        html[data-theme="dark"] .outward-report .btn-details {
+            color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .outward-report .btn-details:hover {
+                background: #8eb69b;
+                color: #0b2b26;
+            }
+
+    /* ===== Ledger filter ===== */
+    .outward-report .bar form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .outward-report .bar form label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #4a5753;
+        margin: 0;
+    }
+
+    .outward-report .bar select.form-select {
+        width: 280px;
+        max-width: 100%;
+        min-height: 30px;
+        padding: 0 32px 0 12px;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 6px;
+        border: 1px solid #12664a;
+        background-color: #fff;
+        color: #14211d;
+    }
+
+    html[data-theme="dark"] .outward-report .bar form label {
+        color: #8eb69b;
+    }
+
+    html[data-theme="dark"] .outward-report .bar select.form-select {
+        color: #daf1de !important;
+        background-color: #0b2b26 !important;
+        border-color: #235347 !important;
+    }
+
+    /* ===== Filters ===== */
+    .outward-report .bar input.form-control {
+        width: 150px;
+        min-height: 30px;
+        padding: 0 10px;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 6px;
+        border: 1px solid #c9d2cf;
+        background-color: #fff;
+        color: #14211d;
+    }
+
+    .outward-report .bar input#invoiceNo {
+        width: 190px;
+        border-color: #12664a;
+    }
+
+    .outward-report .bar a.btn-green {
+        text-decoration: none;
+        color: #fff;
+    }
+
+    .outward-report .report-loading { display: none; }
+    .outward-report.is-loading .report-loading { display: inline-block; }
+    .outward-report.is-loading .report-submit-text { display: none; }
+
+    html[data-theme="dark"] .outward-report .bar input.form-control {
+        color-scheme: dark;
+        color: #daf1de !important;
+        background-color: #0b2b26 !important;
+        border-color: #235347 !important;
+    }
+
+    /* ===== Print: show the whole table, hide the toolbar and actions ===== */
+    @@media print {
+        .outward-report {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+        }
+
+            .outward-report .bar,
+            .outward-report [data-export-ignore] {
+                display: none !important;
+            }
+
+            .outward-report .list-scroll {
+                overflow: visible !important;
+                border: 0;
+            }
+
+            .outward-report table {
+                min-width: 0;
+            }
+
+            .outward-report thead th,
+            .outward-report tfoot td {
+                position: static;
+            }
+
+            /* Print the total once, not on every page */
+            .outward-report tfoot {
+                display: table-row-group;
+            }
+    }
+</style>
+
+<div class="container-fluid report-page outward-report" id="outwardReportPage">
+
+    @* ===== Messages ===== *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show mb-0" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* ===== Toolbar ===== *@
+    <div class="bar">
+        <h4 class="title" title="Barcode-wise sales tracking for purchased inventory"><i class="bi bi-box-arrow-up me-1"></i>Outward Report</h4>
+
+        <form asp-controller="Report" asp-action="OutwardReport" method="get" id="outwardReportFilter">
+            <label for="fromDate">From</label>
+            <input type="date" id="fromDate" name="fromDate" class="form-control" value="@fromDate" required />
+
+            <label for="toDate">To</label>
+            <input type="date" id="toDate" name="toDate" class="form-control" value="@toDate" required />
+
+            <label for="invoiceNo">Invoice No</label>
+            <input type="text" id="invoiceNo" name="invoiceNo" class="form-control" value="@invoiceNo" placeholder="Optional" />
+
+            <button type="submit" class="btn-green">
+                <span class="report-submit-text"><i class="bi bi-search me-1"></i>Search</span>
+                <span class="report-loading"><span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Loading...</span>
+            </button>
+            <a asp-controller="Report" asp-action="OutwardReport" class="btn-green">Reset</a>
+        </form>
+
+        <div class="push">
+            <button type="button" class="btn-green" data-export-table="outwardReportTable">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </button>
+            <button type="button" class="btn-green" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
+        </div>
+    </div>
+
+    @* ===== List ===== *@
+    <div class="list-scroll">
+        <table id="outwardReportTable">
+            <thead>
+                <tr>
+                    <th>Sl No</th>
+                    <th>Last Transaction Date</th>
+                    <th>Last Invoice Number</th>
+                    <th>Barcode</th>
+                    <th>Item Name</th>
+                    <th>Size</th>
+                    <th>Color</th>
+                    <th class="num">Purchase Net Amount</th>
+                    <th class="num">Selling Net Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || Model.Count == 0)
+                {
+                    <tr class="empty-row">
+                        <td colspan="9">
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>No outward transactions found for the selected filters.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var outward in Model)
+                    {
+                        <tr>
+                            <td>@outward.SlNo</td>
+                            <td>@(outward.LastTransactionDate == DateTime.MinValue ? "" : outward.LastTransactionDate.ToString("dd-MM-yyyy HH:mm"))</td>
+                            <td class="inv-no">@outward.LastInvoiceNumber</td>
+                            <td>@outward.Barcode</td>
+                            <td>@outward.ItemName</td>
+                            <td>@outward.SizeName</td>
+                            <td>@outward.ColorName</td>
+                            <td class="num">@outward.PurchaseNetAmount.ToString("N2")</td>
+                            <td class="num">@outward.SellingNetAmount.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="7">Total</td>
+                        <td class="num">@Model.Sum(x => x.PurchaseNetAmount).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.SellingNetAmount).ToString("N2")</td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+<script>
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".outward-report");
+        if (!el) return;
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () { el.style.height = "auto"; });
+        window.addEventListener("afterprint", fit);
+    })();
+</script>
+
+@section Scripts {
+    <script>
+        (function () {
+            const page = document.getElementById("outwardReportPage");
+            const form = document.getElementById("outwardReportFilter");
+            if (!page || !form) return;
+
+            form.addEventListener("submit", function () {
+                page.classList.add("is-loading");
+            });
+        })();
+    </script>
+}

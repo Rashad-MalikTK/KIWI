@@ -1,0 +1,561 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model KIWI.Models.IpModels.Ip_Ledger
+
+@{
+    ViewData["Title"] = "Create Account Ledger";
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    :is(div, main, section, article):has(.account-ledger-form) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .account-ledger-form {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 13px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 12px !important;
+    }
+
+        .account-ledger-form .alert {
+            margin: 0 0 8px !important;
+            border-radius: 6px;
+        }
+
+        .account-ledger-form .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .account-ledger-form .bar .title {
+                font-size: 15px;
+                font-weight: 700;
+                color: #12664a;
+                margin: 0;
+            }
+
+            .account-ledger-form .bar .sub {
+                font-size: 12px;
+                color: #4a5753;
+                margin: 0;
+            }
+
+        .account-ledger-form .push {
+            margin-left: auto;
+        }
+
+        .account-ledger-form .btn-green,
+        .account-ledger-form .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 30px;
+            padding: 0 14px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .account-ledger-form .btn-green {
+            background: #12664a;
+            border: 1px solid #0b4532;
+            color: #fff;
+        }
+
+            .account-ledger-form .btn-green:hover:not(:disabled) {
+                background: #0b4532;
+                color: #fff;
+            }
+
+            .account-ledger-form .btn-green:disabled {
+                opacity: .5;
+                cursor: not-allowed;
+            }
+
+        .account-ledger-form .btn-outline {
+            background: #fff;
+            border: 1px solid #12664a;
+            color: #12664a;
+        }
+
+            .account-ledger-form .btn-outline:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+            .account-ledger-form .btn-green:focus-visible,
+            .account-ledger-form .btn-outline:focus-visible {
+                outline: 2px solid #f59e0b;
+                outline-offset: 2px;
+            }
+
+        .account-ledger-form .form-card {
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+
+        .account-ledger-form .form-card-header {
+            padding: 10px 16px;
+            background: #f4f4f2;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .account-ledger-form .form-card-header h5 {
+                margin: 0;
+                font-size: 14px;
+                font-weight: 600;
+                color: #14211d;
+            }
+
+            .account-ledger-form .form-card-header p {
+                margin: 2px 0 0;
+                color: #4a5753;
+                font-size: 12px;
+            }
+
+        .account-ledger-form .form-body {
+            padding: 20px 16px;
+        }
+
+        .account-ledger-form .form-label,
+        .account-ledger-form .form-check-label {
+            font-weight: 600;
+            color: #4a5753;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .account-ledger-form .form-check-label {
+            margin-bottom: 0;
+        }
+
+        .account-ledger-form .form-control,
+        .account-ledger-form .form-select {
+            min-height: 34px;
+            padding: 4px 12px;
+            font: inherit;
+            font-size: 13px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            background-color: #fff;
+            color: #14211d;
+        }
+
+            .account-ledger-form .form-control:focus,
+            .account-ledger-form .form-select:focus {
+                border-color: #12664a;
+                box-shadow: 0 0 0 3px rgba(18, 102, 74, .18);
+            }
+
+            /* client-side validation states (set by the script below) */
+            .account-ledger-form .form-control.is-invalid,
+            .account-ledger-form .form-select.is-invalid {
+                border-color: #b42318;
+                background-image: none;
+            }
+
+                .account-ledger-form .form-control.is-invalid:focus,
+                .account-ledger-form .form-select.is-invalid:focus {
+                    box-shadow: 0 0 0 3px rgba(180, 35, 24, .18);
+                }
+
+            .account-ledger-form .form-control.is-valid,
+            .account-ledger-form .form-select.is-valid {
+                border-color: #12664a;
+                background-image: none;
+            }
+
+        .account-ledger-form .form-check-input:checked {
+            background-color: #12664a;
+            border-color: #12664a;
+        }
+
+        .account-ledger-form .form-check-input:focus {
+            border-color: #12664a;
+            box-shadow: 0 0 0 3px rgba(18, 102, 74, .18);
+        }
+
+        .account-ledger-form .form-actions {
+            border-top: 1px solid #e3e8e6;
+            margin-top: 22px;
+            padding-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+    html[data-theme="dark"] .account-ledger-form {
+        color: #daf1de;
+        background: #051f20;
+    }
+
+        html[data-theme="dark"] .account-ledger-form .bar {
+            background: #123a32;
+            border-color: #235347;
+        }
+
+            html[data-theme="dark"] .account-ledger-form .bar .title {
+                color: #8eb69b;
+            }
+
+            html[data-theme="dark"] .account-ledger-form .bar .sub,
+            html[data-theme="dark"] .account-ledger-form .form-label,
+            html[data-theme="dark"] .account-ledger-form .form-check-label,
+            html[data-theme="dark"] .account-ledger-form .form-card-header p {
+                color: #8eb69b;
+            }
+
+        html[data-theme="dark"] .account-ledger-form .form-card {
+            background: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-ledger-form .form-card-header {
+            background: #163b32;
+            border-color: #235347;
+        }
+
+            html[data-theme="dark"] .account-ledger-form .form-card-header h5 {
+                color: #daf1de;
+            }
+
+        html[data-theme="dark"] .account-ledger-form .form-control,
+        html[data-theme="dark"] .account-ledger-form .form-select {
+            color: #daf1de;
+            background-color: #0b2b26;
+            border-color: #235347;
+        }
+
+            html[data-theme="dark"] .account-ledger-form .form-control.is-invalid,
+            html[data-theme="dark"] .account-ledger-form .form-select.is-invalid {
+                border-color: #f97066;
+            }
+
+        html[data-theme="dark"] .account-ledger-form .form-check-input:checked {
+            background-color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .account-ledger-form .form-actions {
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .account-ledger-form .btn-green {
+            color: #051f20;
+            background: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .account-ledger-form .btn-outline {
+            color: #8eb69b;
+            background: transparent;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .account-ledger-form .btn-outline:hover {
+                color: #051f20;
+                background: #8eb69b;
+            }
+</style>
+
+<div class="container-fluid account-ledger-form">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="bar">
+        <div>
+            <h2 class="title">Create Account Ledger</h2>
+            <p class="sub">Add a new account ledger</p>
+        </div>
+        <div class="push">
+            <a asp-controller="Master" asp-action="AccountLedger" class="btn-green">
+                <i class="bi bi-arrow-left"></i> Back to Account Ledgers
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <h5>Account Ledger Information</h5>
+            <p>Enter the details for the new account ledger</p>
+        </div>
+
+        <div class="form-body">
+
+            @using (Html.BeginForm("CreateAccountLedger", "Master", FormMethod.Post,
+                new { id = "ledgerForm", novalidate = "novalidate", autocomplete = "off" }))
+            {
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+
+                    <!-- NAME -->
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label">
+                            Ledger Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Enter ledger name" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <!-- CODE -->
+                    <div class="col-md-6">
+                        <label asp-for="Code" class="form-label">
+                            Ledger Code <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Code"
+                               class="form-control"
+                               placeholder="Example: LD001" />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ACCOUNT GROUP (from ViewBag) -->
+                    <div class="col-md-6">
+                        <label asp-for="AccountGroupId" class="form-label">
+                            Account Group <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="AccountGroupId"
+                                asp-items="@((IEnumerable<SelectListItem>)ViewBag.AccountGroups)"
+                                class="form-select">
+                            <option value="">-- Select Account Group --</option>
+                        </select>
+                        <span asp-validation-for="AccountGroupId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- LEDGER KIND -->
+                    <div class="col-md-6">
+                        <label asp-for="LedgerKind" class="form-label">
+                            Ledger Kind <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="LedgerKind" class="form-select">
+                            <option value="">-- Select Ledger Kind --</option>
+                            <option value="Customer">Customer</option>
+                            <option value="Supplier">Supplier</option>
+                            <option value="General">General</option>
+                        </select>
+                        <span asp-validation-for="LedgerKind" class="text-danger small"></span>
+                    </div>
+
+                    <!-- PHONE -->
+                    <div class="col-md-6 ledger-detail-field">
+                        <label asp-for="Phone" class="form-label">Mobile Number</label>
+                        <input asp-for="Phone"
+                               class="form-control"
+                               placeholder="Enter phone number" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <!-- EMAIL -->
+                    <div class="col-md-6 ledger-detail-field">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email"
+                               class="form-control"
+                               placeholder="Enter email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ADDRESS -->
+                    <div class="col-md-12 ledger-detail-field">
+                        <label asp-for="Address" class="form-label">Address</label>
+                        <input asp-for="Address"
+                               class="form-control"
+                               placeholder="Enter address" />
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+
+                    <!-- STATE -->
+                    <div class="col-md-6 ledger-detail-field">
+                        <label asp-for="State" class="form-label">State</label>
+                        <input asp-for="State"
+                               class="form-control"
+                               placeholder="Enter state" />
+                        <span asp-validation-for="State" class="text-danger small"></span>
+                    </div>
+
+                    <!-- GST NUMBER -->
+                    <div class="col-md-6 ledger-detail-field">
+                        <label asp-for="GstNumber" class="form-label">GST Number</label>
+                        <input asp-for="GstNumber"
+                               class="form-control"
+                               placeholder="Enter GST number" />
+                        <span asp-validation-for="GstNumber" class="text-danger small"></span>
+                    </div>
+
+                    <!-- IS ACTIVE -->
+                    <div class="col-md-12">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label">Active</label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a asp-controller="Master" asp-action="AccountLedger" class="btn-outline">
+                        Cancel
+                    </a>
+
+                    <button type="submit" id="btnSave" class="btn-green" disabled>
+                        <i class="bi bi-check-lg"></i> Save Account Ledger
+                    </button>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (a) {
+            setTimeout(function () {
+                a.classList.remove("show");
+                setTimeout(function () { a.remove(); }, 150);
+            }, 3000);
+        });
+    });
+
+    (function () {
+        var form = document.getElementById("ledgerForm");
+        var btn = document.getElementById("btnSave");
+        var ledgerKind = document.getElementById("LedgerKind");
+
+        function toggleLedgerDetails() {
+            var showDetails = ledgerKind.value !== "General";
+            form.querySelectorAll(".ledger-detail-field").forEach(function (field) {
+                field.classList.toggle("d-none", !showDetails);
+            });
+        }
+
+        ledgerKind.addEventListener("change", toggleLedgerDetails);
+        toggleLedgerDetails();
+
+        // Required fields only (the rest are optional)
+        var required = {
+            Name: "Ledger name is required.",
+            Code: "Ledger code is required.",
+            AccountGroupId: "Please select an account group.",
+            LedgerKind: "Please select a ledger kind."
+        };
+
+        var touched = {};
+
+        function getValue(name) {
+            return document.getElementById(name).value.trim();
+        }
+
+        function showError(name, msg) {
+            var input = document.getElementById(name);
+            var span = form.querySelector('[data-valmsg-for="' + name + '"]');
+            if (msg) {
+                input.classList.add("is-invalid");
+                input.classList.remove("is-valid");
+            } else {
+                input.classList.remove("is-invalid");
+                input.classList.add("is-valid");
+            }
+            if (span) {
+                span.textContent = msg;
+                span.className = "text-danger small";
+            }
+        }
+
+        function validateField(name, forceShow) {
+            var filled = getValue(name) !== "";
+            if (touched[name] || forceShow) {
+                showError(name, filled ? "" : required[name]);
+            }
+            return filled;
+        }
+
+        function validateAll(forceShow) {
+            var ok = true;
+            for (var name in required) {
+                if (!validateField(name, forceShow)) ok = false;
+            }
+            return ok;
+        }
+
+        function updateButton() {
+            btn.disabled = !validateAll(false);
+        }
+
+        Object.keys(required).forEach(function (name) {
+            var el = document.getElementById(name);
+            el.addEventListener("input", function () {
+                touched[name] = true;
+                validateField(name, false);
+                updateButton();
+            });
+            el.addEventListener("change", function () {
+                touched[name] = true;
+                validateField(name, false);
+                updateButton();
+            });
+            el.addEventListener("blur", function () {
+                touched[name] = true;
+                validateField(name, false);
+                updateButton();
+            });
+        });
+
+        form.addEventListener("submit", function (e) {
+            if (!validateAll(true)) {
+                e.preventDefault();
+                var firstBad = form.querySelector(".is-invalid");
+                if (firstBad) firstBad.focus();
+            }
+        });
+
+        updateButton();
+        setTimeout(updateButton, 300); // for browser autofill
+
+        window.addEventListener("pageshow", function (e) {
+            if (e.persisted) {
+                form.reset();
+                toggleLedgerDetails();
+                updateButton();
+            }
+        });
+    })();
+</script>

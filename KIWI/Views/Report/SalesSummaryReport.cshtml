@@ -1,0 +1,451 @@
+@using KIWI.Models.IpModels
+@model IReadOnlyList<Ip_SalesSummaryReport>
+
+@{
+    ViewData["Title"] = "Sales Summary Report";
+    var fromDate = ViewBag.FromDate as DateTime?;
+    var toDate = ViewBag.ToDate as DateTime?;
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    /* ===== Full-bleed: fill the page below the navbar ===== */
+    :is(div, main, section, article):has(.sales-summary) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    /* ===== Page ===== */
+    .sales-summary {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .sales-summary .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        /* ===== Toolbar ===== */
+        .sales-summary .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .sales-summary .bar .title {
+                font-size: 13px;
+                font-weight: 600;
+                color: #4a5753;
+                margin: 0;
+            }
+
+            .sales-summary .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+            .sales-summary .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color .15s, border-color .15s;
+            }
+
+                .sales-summary .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                }
+
+                .sales-summary .bar .btn-green:focus-visible,
+                .sales-summary .btn-details:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+        /* ===== Table ===== */
+        .sales-summary .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+        }
+
+        .sales-summary table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1100px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sales-summary th, .sales-summary td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .sales-summary th.num, .sales-summary td.num {
+                text-align: right;
+            }
+
+        .sales-summary thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .sales-summary tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .sales-summary tbody td.inv-no {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        /* Total row stays visible at the bottom while scrolling */
+        .sales-summary tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            font-weight: 700;
+            background: #e8f1ed;
+            border-top: 1px solid #d3e0da;
+        }
+
+        .sales-summary .btn-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 8px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            color: #12664a;
+            text-decoration: none;
+        }
+
+            .sales-summary .btn-details:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+        .sales-summary .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+    /* ===== Dark theme ===== */
+    html[data-theme="dark"] .sales-summary {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .sales-summary .bar {
+            background: #123a32 !important;
+            border-color: #235347 !important;
+        }
+
+            html[data-theme="dark"] .sales-summary .bar .title,
+            html[data-theme="dark"] .sales-summary .empty-row td {
+                color: #8eb69b !important;
+            }
+
+        html[data-theme="dark"] .sales-summary .list-scroll {
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .sales-summary table th,
+        html[data-theme="dark"] .sales-summary table td {
+            color: #daf1de;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .sales-summary thead th,
+        html[data-theme="dark"] .sales-summary tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
+
+        html[data-theme="dark"] .sales-summary tbody tr {
+            background: #0b2b26 !important;
+        }
+
+            html[data-theme="dark"] .sales-summary tbody tr:hover {
+                background: #163b32 !important;
+            }
+
+        html[data-theme="dark"] .sales-summary tbody td.inv-no {
+            color: #8eb69b !important;
+        }
+
+        html[data-theme="dark"] .sales-summary .btn-details {
+            color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .sales-summary .btn-details:hover {
+                background: #8eb69b;
+                color: #0b2b26;
+            }
+
+    /* ===== Ledger filter ===== */
+    .sales-summary .bar form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+        .sales-summary .bar form label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            margin: 0;
+        }
+
+    .sales-summary .bar select.form-select {
+        width: 280px;
+        max-width: 100%;
+        min-height: 30px;
+        padding: 0 32px 0 12px;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 6px;
+        border: 1px solid #12664a;
+        background-color: #fff;
+        color: #14211d;
+    }
+
+    html[data-theme="dark"] .sales-summary .bar form label {
+        color: #8eb69b;
+    }
+
+    html[data-theme="dark"] .sales-summary .bar select.form-select {
+        color: #daf1de !important;
+        background-color: #0b2b26 !important;
+        border-color: #235347 !important;
+    }
+
+    /* ===== Filters ===== */
+    .sales-summary .bar input.form-control {
+        width: 150px;
+        min-height: 30px;
+        padding: 0 10px;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 6px;
+        border: 1px solid #c9d2cf;
+        background-color: #fff;
+        color: #14211d;
+    }
+
+    .sales-summary .bar a.btn-green {
+        text-decoration: none;
+        color: #fff;
+    }
+
+
+    html[data-theme="dark"] .sales-summary .bar input.form-control {
+        color-scheme: dark;
+        color: #daf1de !important;
+        background-color: #0b2b26 !important;
+        border-color: #235347 !important;
+    }
+
+    /* ===== Print: show the whole table, hide the toolbar and actions ===== */
+    @@media print {
+        .sales-summary {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+        }
+
+            .sales-summary .bar,
+            .sales-summary [data-export-ignore] {
+                display: none !important;
+            }
+
+            .sales-summary .list-scroll {
+                overflow: visible !important;
+                border: 0;
+            }
+
+            .sales-summary table {
+                min-width: 0;
+            }
+
+            .sales-summary thead th,
+            .sales-summary tfoot td {
+                position: static;
+            }
+            /* Print the total once, not on every page */
+            .sales-summary tfoot {
+                display: table-row-group;
+            }
+    }
+</style>
+
+<div class="container-fluid report-page sales-summary">
+
+    @* ===== Messages ===== *@
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-warning alert-dismissible fade show mb-0" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* ===== Toolbar ===== *@
+    <div class="bar">
+        <h4 class="title"><i class="bi bi-receipt me-1"></i>Sales Summary Report</h4>
+
+        <form asp-controller="Report" asp-action="SalesSummaryReport" method="post">
+            <label for="fromDate">From</label>
+            <input type="date" class="form-control" id="fromDate" name="fromDate" value="@(fromDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" required />
+
+            <label for="toDate">To</label>
+            <input type="date" class="form-control" id="toDate" name="toDate" value="@(toDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))" required />
+
+            <button type="submit" class="btn-green"><i class="bi bi-search"></i> Generate Report</button>
+        </form>
+
+        @if (Model != null && Model.Count > 0)
+        {
+            <span class="title">@Model.Count invoices</span>
+        }
+
+        <div class="push">
+            <button type="button" class="btn-green" data-export-table="salesSummaryReportTable">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </button>
+            <button type="button" class="btn-green" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
+        </div>
+    </div>
+
+    @* ===== List ===== *@
+    <div class="list-scroll">
+        <table id="salesSummaryReportTable">
+            <thead>
+                <tr>
+                    <th>SL No</th>
+                    <th>Invoice Number</th>
+                    <th>Transaction Date</th>
+                    <th>Created User</th>
+                    <th class="num">Total Amount</th>
+                    <th class="num">Net Amount</th>
+                    <th class="num">Service Charge</th>
+                    <th class="num">Other Service Charge</th>
+                    <th class="num">Discount</th>
+                    <th data-export-ignore>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var sale in Model)
+                    {
+                        <tr>
+                            <td>@sale.SlNo</td>
+                            <td class="inv-no">@sale.InvoiceNumber</td>
+                            <td>@(sale.TransactionDate == DateTime.MinValue ? "" : sale.TransactionDate.ToString("dd-MM-yyyy HH:mm"))</td>
+                            <td>@sale.CreatedUser</td>
+                            <td class="num">@sale.TotalAmount.ToString("N2")</td>
+                            <td class="num">@sale.NetAmount.ToString("N2")</td>
+                            <td class="num">@sale.ServiceCharge.ToString("N2")</td>
+                            <td class="num">@sale.OtherServiceCharge.ToString("N2")</td>
+                            <td class="num">@sale.Discount.ToString("N2")</td>
+                            <td data-export-ignore>
+                                <a asp-controller="Report" asp-action="SalesInvoiceDetails" asp-route-id="@sale.SalesInvoiceMasterId" class="btn-details" title="View Details">
+                                    <i class="bi bi-eye"></i> Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else if (string.IsNullOrEmpty(errorMessage))
+                {
+                    <tr class="empty-row">
+                        <td colspan="10">
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                            Select dates and click "Generate Report" to view sales data.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="num">Total</td>
+                        <td class="num">@Model.Sum(x => x.TotalAmount).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.NetAmount).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.ServiceCharge).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.OtherServiceCharge).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.Discount).ToString("N2")</td>
+                        <td data-export-ignore></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+<script>
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".sales-summary");
+        if (!el) return;
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () { el.style.height = "auto"; });
+        window.addEventListener("afterprint", fit);
+    })();
+</script>

@@ -1,0 +1,157 @@
+@model KIWI.Models.SalesInvoicePrintModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = null;
+    ViewData["Title"] = "Sales Invoice " + Model.InvoiceNumber;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    <style>
+        :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #202b27; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #edf1ef; }
+        .toolbar { max-width: 900px; margin: 20px auto 12px; text-align: right; }
+        .toolbar button { border: 0; border-radius: 5px; background: #176b4a; color: white; padding: 10px 18px; font-size: 14px; cursor: pointer; }
+        .invoice { max-width: 900px; min-height: 1050px; margin: 0 auto 24px; padding: 48px 56px; background: #fff; box-shadow: 0 2px 14px #00000014; }
+        .business { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; }
+        .logo { width: 150px; max-height: 105px; object-fit: contain; object-position: left top; }
+        .business-info { margin-left: auto; text-align: right; }
+        .business-info h1 { margin: 0 0 8px; color: #176b4a; font-size: 23px; }
+        .business-info p { margin: 3px 0; color: #62706b; font-size: 13px; white-space: pre-line; }
+        .invoice-title { margin: 34px 0 22px; color: #176b4a; text-align: center; font-size: 26px; letter-spacing: 3px; }
+        .summary { display: flex; justify-content: space-between; gap: 28px; padding: 18px 0; border-top: 1px solid #dce5e0; border-bottom: 1px solid #dce5e0; }
+        .customer h2, .invoice-meta h2 { margin: 0 0 8px; color: #7a8983; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+        .customer strong { display: block; margin-bottom: 5px; font-size: 14px; }
+        .customer address { margin: 0; color: #62706b; font-size: 13px; font-style: normal; white-space: pre-line; }
+        .invoice-meta { min-width: 220px; text-align: right; }
+        .invoice-meta p { display: flex; justify-content: space-between; gap: 20px; margin: 5px 0; font-size: 13px; }
+        .invoice-meta span { color: #62706b; }
+        table { width: 100%; margin-top: 28px; border-collapse: collapse; }
+        thead { background: #176b4a; color: #fff; }
+        th { padding: 12px 10px; font-size: 12px; font-weight: 600; text-align: left; }
+        td { padding: 13px 10px; border-bottom: 1px solid #e3e9e6; font-size: 13px; vertical-align: top; }
+        .right { text-align: right; white-space: nowrap; }
+        .item-name { display: block; font-weight: 600; }
+        .item-details { display: block; margin-top: 4px; color: #718079; font-size: 11px; }
+        .totals { width: 310px; margin: 24px 0 0 auto; }
+        .totals p { display: flex; justify-content: space-between; gap: 24px; margin: 0; padding: 7px 0; color: #586760; font-size: 13px; }
+        .totals .grand-total { margin-top: 5px; padding-top: 12px; border-top: 1px solid #b9c9c1; color: #176b4a; font-size: 16px; font-weight: 700; }
+        .footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #dce5e0; color: #718079; text-align: center; font-size: 12px; }
+        @@media print {
+            @@page { size: A4; margin: 12mm; }
+            body { background: #fff; }
+            .toolbar { display: none; }
+            .invoice { width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+            thead { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        }
+        @@media screen and (max-width: 640px) {
+            .invoice { min-height: 0; padding: 28px 20px; }
+            .business { gap: 14px; }
+            .logo { width: 95px; }
+            .business-info h1 { font-size: 18px; }
+            .summary { gap: 14px; }
+            .invoice-meta { min-width: 170px; }
+            table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar"><button type="button" onclick="window.print()">Print Invoice</button></div>
+    <main class="invoice">
+        <header class="business">
+            @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+            {
+                <img class="logo" src="@Model.LogoPath" alt="@Model.CompanyName logo" />
+            }
+            <div class="business-info">
+                <h1>@Model.CompanyName</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.BranchAddress))
+                {
+                    <p>@Model.BranchAddress</p>
+                }
+            </div>
+        </header>
+
+        <h2 class="invoice-title">INVOICE</h2>
+
+        <section class="summary">
+            <div class="customer">
+                @if (!string.IsNullOrWhiteSpace(Model.CustomerName) || !string.IsNullOrWhiteSpace(Model.CustomerAddress))
+                {
+                    <h2>Bill To</h2>
+                    @if (!string.IsNullOrWhiteSpace(Model.CustomerName))
+                    {
+                        <strong>@Model.CustomerName</strong>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.CustomerAddress))
+                    {
+                        <address>@Model.CustomerAddress</address>
+                    }
+                }
+            </div>
+            <div class="invoice-meta">
+                <h2>Invoice Details</h2>
+                <p><span>Invoice No.</span><strong>@Model.InvoiceNumber</strong></p>
+                <p><span>Invoice Date</span><strong>@Model.InvoiceDate.ToString("dd MMM yyyy")</strong></p>
+            </div>
+        </section>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 46px">#</th>
+                    <th>Item &amp; Description</th>
+                    <th class="right">Qty</th>
+                    <th class="right">Rate</th>
+                    <th class="right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Lines.Count; i++)
+                {
+                    var line = Model.Lines[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>
+                            <span class="item-name">@line.Description</span>
+                            @if (!string.IsNullOrWhiteSpace(line.Details))
+                            {
+                                <span class="item-details">@line.Details</span>
+                            }
+                        </td>
+                        <td class="right">@line.Quantity.ToString("0.##")</td>
+                        <td class="right">@line.Rate.ToString("N2")</td>
+                        <td class="right">@line.Amount.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <section class="totals">
+            <p><span>Subtotal</span><strong>@Model.Subtotal.ToString("N2")</strong></p>
+            @if (Model.IncludeServiceCharges && Model.TotalServiceCharge != 0)
+            {
+                <p><span>Service Charges</span><strong>@Model.TotalServiceCharge.ToString("N2")</strong></p>
+            }
+            @if (Model.IncludeOtherServiceCharges && Model.TotalOtherServiceCharge != 0)
+            {
+                <p><span>Other Service Charges</span><strong>@Model.TotalOtherServiceCharge.ToString("N2")</strong></p>
+            }
+            @if (Model.IncludeDiscount && Model.TotalDiscount != 0)
+            {
+                <p><span>Discount</span><strong>-@Model.TotalDiscount.ToString("N2")</strong></p>
+            }
+            @if (Model.IncludeServiceCharges || Model.IncludeOtherServiceCharges || Model.IncludeDiscount)
+            {
+                <p class="grand-total"><span>Total</span><strong>@Model.Total.ToString("N2")</strong></p>
+            }
+        </section>
+
+        <footer class="footer">Thank you for your business.</footer>
+    </main>
+</body>
+</html>

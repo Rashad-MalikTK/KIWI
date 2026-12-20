@@ -1,0 +1,974 @@
+@using KIWI.Models.IpModels
+@using Microsoft.AspNetCore.Mvc.Rendering
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model Ip_SalesReturn
+@{
+    ViewData["Title"] = "Edit Sales Return";
+
+    // Same customer list the Create page uses (set ViewBag.Ledger in the EditSalesReturn action).
+    var ledgers = ViewBag.Ledger as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<style>
+    /* ===== theme tokens: follow Bootstrap light / dark automatically ===== */
+    :root {
+        --pi-ink: var(--bs-body-color);
+        --pi-muted: var(--bs-secondary-color);
+        --pi-line: var(--bs-border-color);
+        --pi-surface: var(--bs-body-bg);
+        --pi-soft: var(--bs-tertiary-bg);
+        --pi-brand: #4f46e5;
+        --pi-accent: #f59e0b;
+        --pi-danger: #dc2626;
+        --pi-ctl-h: 32px;
+    }
+
+    .container-fluid {
+        padding: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    .pi-page {
+        background: transparent;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sheet {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 56px);
+        min-height: 0;
+        margin-top: 0;
+        background: var(--pi-surface);
+        color: var(--pi-ink);
+        border: 0;
+        border-left: 1px solid var(--pi-line);
+        border-radius: 0;
+        box-shadow: none;
+        overflow: hidden;
+    }
+
+    .sheet-title, .sheet-fields, .sheet-toolbar, .sheet-footer {
+        flex-shrink: 0;
+    }
+
+    /* ===== title ===== */
+    .sheet-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: .3rem 1rem;
+        color: #fff;
+        background: linear-gradient(120deg, #0f172a 0%, #134e4a 55%, #0f766e 100%);
+        border-bottom: 2px solid var(--pi-accent);
+    }
+
+        .sheet-title .t-wrap {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .sheet-title .t-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            font-size: .95rem;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.22);
+        }
+
+        .sheet-title h4 {
+            margin: 0;
+            color: #fff !important;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .sheet-title small {
+            color: #c7d2fe;
+            font-size: .65rem;
+            line-height: 1;
+        }
+
+        .sheet-title .btn-back {
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.35);
+            background: rgba(255,255,255,.08);
+            border-radius: 7px;
+            padding: .15rem .65rem;
+            font-size: .8rem;
+            line-height: 1.4;
+        }
+
+            .sheet-title .btn-back:hover {
+                background: #fff;
+                color: #3730a3;
+            }
+
+    /* ===== invoice fields ===== */
+    .sheet-fields {
+        padding: .45rem 1rem .55rem;
+        background: var(--pi-soft);
+        border-bottom: 1px solid var(--pi-line);
+    }
+
+    .fields-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: .5rem .75rem;
+    }
+
+    .fld-sm {
+        width: 150px;
+    }
+
+    .fld-md {
+        width: 180px;
+    }
+
+    .fld-lg {
+        width: 240px;
+    }
+
+    .pi-label {
+        font-size: .68rem;
+        font-weight: 600;
+        margin-bottom: .25rem;
+        line-height: 1.2;
+        letter-spacing: .2px;
+        color: var(--pi-muted);
+        white-space: nowrap;
+    }
+
+        .pi-label.req::after {
+            content: " *";
+            color: var(--pi-danger);
+        }
+
+    .sheet-fields .form-control,
+    .sheet-fields .form-select {
+        font-size: .85rem !important;
+        height: var(--pi-ctl-h) !important;
+        min-height: 0 !important;
+        line-height: 1.2 !important;
+        padding: 0 .55rem !important;
+        border-radius: 6px;
+    }
+
+    .sheet-fields .form-select {
+        padding-right: 1.75rem !important;
+        background-position: right .45rem center;
+        background-size: 12px 10px;
+    }
+
+    /* validation: only the red border is shown, no text message */
+    .sheet-fields .invalid-feedback {
+        display: none !important;
+    }
+
+    /* ===== thin hover / focus border ===== */
+    .sheet .form-control, .sheet .form-select {
+        transition: border-color .12s ease, box-shadow .12s ease;
+    }
+
+        .sheet .form-control:hover:not([readonly]):not(:disabled),
+        .sheet .form-select:hover:not(:disabled) {
+            border-color: #94a3b8;
+        }
+
+        .sheet .form-control:focus, .sheet .form-select:focus {
+            outline: 0 !important;
+            border-color: var(--pi-brand) !important;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, .18) !important;
+        }
+
+        .sheet .form-control[readonly]:focus {
+            border-color: var(--pi-line) !important;
+            box-shadow: none !important;
+        }
+
+        .sheet .form-control.is-invalid:focus, .sheet .form-select.is-invalid:focus {
+            border-color: var(--pi-danger) !important;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, .15) !important;
+        }
+
+    .sheet .btn:focus, .sheet .btn:focus-visible {
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, .25) !important;
+        outline: 0;
+    }
+
+    /* ===== items toolbar ===== */
+    .sheet-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+        padding: .25rem 1rem;
+        border-bottom: 1px solid var(--pi-line);
+    }
+
+        .sheet-toolbar .tb-title {
+            font-size: .9rem;
+            font-weight: 600;
+        }
+
+        .sheet-toolbar .tb-actions {
+            display: flex;
+            gap: .35rem;
+            margin-left: auto;
+        }
+
+        .sheet-toolbar .btn {
+            padding: .15rem .6rem;
+            font-size: .8rem;
+            line-height: 1.4;
+        }
+
+    /* remove the page's own vertical scrollbar on this screen */
+    html, body {
+        overflow-y: hidden !important;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+        html::-webkit-scrollbar, body::-webkit-scrollbar {
+            width: 0 !important;
+            display: none;
+        }
+
+    /* ===== items region ===== */
+    .items-wrap {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+        .items-wrap::-webkit-scrollbar {
+            width: 8px;
+            height: 0;
+        }
+
+        .items-wrap::-webkit-scrollbar-thumb {
+            background: var(--pi-line);
+            border-radius: 10px;
+        }
+
+    .items-table {
+        width: 100%;
+        table-layout: fixed;
+        margin-bottom: 0;
+        border-color: var(--pi-line);
+        font-size: .78rem;
+    }
+
+        .items-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #f4fbf6 !important;
+            color: #064e3b !important;
+            font-size: .72rem;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: 0;
+            white-space: normal;
+            line-height: 1.15;
+            padding: .35rem .3rem;
+            border-color: #dcefe2;
+            text-align: center;
+            vertical-align: middle;
+            box-shadow: inset 0 -2px 0 #c5e6d0;
+        }
+
+            .items-table thead th.th-left {
+                text-align: left;
+            }
+
+        .items-table td {
+            padding: .2rem .25rem;
+            vertical-align: middle;
+            border-color: var(--pi-line);
+        }
+
+        .items-table .form-control,
+        .items-table .form-select {
+            width: 100%;
+            font-size: .78rem !important;
+            height: 28px !important;
+            min-height: 0 !important;
+            line-height: 1.2 !important;
+            padding: 0 .45rem !important;
+            border-radius: 6px;
+            text-overflow: ellipsis;
+        }
+
+            .items-table .form-control.is-invalid {
+                border-color: var(--pi-danger);
+                background-image: none;
+            }
+
+        .items-table td.si {
+            text-align: center;
+            font-weight: 700;
+            color: var(--pi-brand);
+        }
+
+        .items-table td.act {
+            text-align: center;
+        }
+
+        .items-table input[type=number]::-webkit-outer-spin-button,
+        .items-table input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .items-table input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .items-table tbody tr {
+            cursor: pointer;
+        }
+
+        .items-table tr.row-selected > td {
+            background-color: var(--bs-primary-bg-subtle);
+        }
+
+    .btn-row-remove {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        line-height: 1;
+        font-size: .8rem;
+        display: inline-grid;
+        place-items: center;
+        color: var(--pi-danger);
+        background: transparent;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        transition: all .15s;
+    }
+
+        .btn-row-remove:hover:not(:disabled) {
+            background: var(--pi-danger);
+            color: #fff;
+            border-color: var(--pi-danger);
+        }
+
+        .btn-row-remove:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+    /* ===== fixed footer ===== */
+    .sheet-footer {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: .4rem;
+        padding: .3rem 1rem;
+        background: var(--pi-soft);
+        border-top: 1px solid var(--pi-line);
+    }
+
+    .stat {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: .12rem .55rem .18rem;
+        border-radius: 8px;
+        background: var(--pi-surface);
+        border: 1px solid var(--pi-line);
+        border-left: 3px solid var(--pi-brand);
+    }
+
+        .stat .pi-label {
+            font-size: .6rem;
+            margin-bottom: 0;
+        }
+
+        .stat .form-control {
+            font-size: .95rem !important;
+            line-height: 1.2 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent;
+            color: var(--pi-ink);
+            box-shadow: none !important;
+            font-weight: 600;
+        }
+
+        .stat.net {
+            flex: 1.3 1 0;
+            border-left-color: var(--pi-accent);
+        }
+
+            .stat.net .form-control {
+                font-size: 1.1rem !important;
+            }
+
+    .footer-action {
+        margin-left: .25rem;
+    }
+
+    .btn-save {
+        padding: .35rem 1.1rem;
+        font-size: .88rem;
+        line-height: 1.4;
+        border-radius: 8px;
+        color: #fff;
+        background: #d97706;
+        border: 0;
+        box-shadow: 0 3px 8px rgba(217, 119, 6, .3);
+    }
+
+        .btn-save:hover:not(:disabled) {
+            color: #fff;
+            background: #b45309;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(217, 119, 6, .45);
+        }
+
+        .btn-save:disabled {
+            opacity: .75;
+        }
+
+    /* ===== small screens ===== */
+    @@media (max-width: 991.98px) {
+        .sheet {
+            height: auto;
+        }
+
+        .items-wrap {
+            flex: 0 0 auto;
+            max-height: 55vh;
+            overflow-x: auto;
+        }
+
+        .items-table {
+            min-width: 1000px;
+        }
+
+        .sheet-footer {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="pi-page">
+
+        <div id="formAlert"></div>
+
+        <form asp-action="EditSalesReturn" method="post" id="salesReturnForm" novalidate autocomplete="off">
+            @Html.AntiForgeryToken()
+            <input asp-for="SalesReturnMasterId" type="hidden" />
+            <input asp-for="VoucherMasterId" type="hidden" />
+            <input asp-for="VoucherTypeId" type="hidden" />
+            <input asp-for="BranchId" type="hidden" />
+
+            <div class="sheet">
+
+                <!-- ===== FIXED TOP ===== -->
+                <div class="sheet-title">
+                    <div class="t-wrap">
+                        <div class="t-icon"><i class="bi bi-receipt-cutoff"></i></div>
+                        <div>
+                            <h4>Sales Return</h4>
+                            <small>Edit entry</small>
+                        </div>
+                    </div>
+                    <a asp-action="SalesReturn" class="btn btn-back">
+                        <i class="bi bi-arrow-left me-1"></i> Back to list
+                    </a>
+                </div>
+
+                <div class="sheet-fields">
+                    <div class="fields-row">
+                        <div class="fld-sm">
+                            <div class="pi-label"><i class="bi bi-hash me-1"></i>Return Invoice</div>
+                            <input asp-for="InvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
+                        </div>
+
+                        <div class="fld-md">
+                            <div class="pi-label"><i class="bi bi-receipt me-1"></i>Original Sales Invoice</div>
+                            <input asp-for="OriginalSalesInvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
+                        </div>
+
+                        <div class="fld-lg">
+                            <div class="pi-label req"><i class="bi bi-shop me-1"></i>Customer</div>
+                            @if (ledgers.Any())
+                            {
+                                <select asp-for="LedgerId" asp-items="ledgers" class="form-select form-select-sm" required>
+                                    <option value="">-- Select Customer --</option>
+                                </select>
+                            }
+                            else
+                            {
+                                <input asp-for="LedgerId" class="form-control form-control-sm" required />
+                            }
+                            <div class="invalid-feedback">Select a customer.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== Items toolbar (fixed) ===== -->
+                <div class="sheet-toolbar">
+                    <span class="tb-title"><i class="bi bi-box-seam me-1"></i>Items</span>
+                    <div class="tb-actions">
+                        <button type="button" class="btn btn-sm btn-primary" id="openBarcodeLookup">
+                            <i class="bi bi-upc-scan me-1"></i>Scan barcode
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ===== MIDDLE: all columns fit the width ===== -->
+                <div class="items-wrap">
+                    <table class="table table-bordered items-table" id="itemsTable">
+                        <colgroup>
+                            <col style="width: 4%" />   @* Action *@
+                            <col style="width: 3%" />   @* SI *@
+                            <col style="width: 19%" />  @* Stock Item *@
+                            <col style="width: 9%" />   @* Size *@
+                            <col style="width: 9%" />   @* Colour *@
+                            <col style="width: 8%" />   @* Rate *@
+                            <col style="width: 8%" />   @* Service Rate *@
+                            <col style="width: 8%" />   @* Other Service *@
+                            <col style="width: 7%" />   @* Discount *@
+                            <col style="width: 8%" />   @* Total Amount *@
+                            <col style="width: 8%" />   @* Net Amount *@
+                            <col style="width: 9%" />   @* Barcode *@
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>SI</th>
+                                <th class="th-left">Stock Item *</th>
+                                <th class="th-left">Size *</th>
+                                <th class="th-left">Colour *</th>
+                                <th>Rate *</th>
+                                <th>Service Rate</th>
+                                <th>Other Service</th>
+                                <th>Discount</th>
+                                <th>Total Amount</th>
+                                <th>Net Amount</th>
+                                <th>Barcode</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsBody">
+                            @for (var i = 0; i < Model.SalesReturnDetails.Count; i++)
+                            {
+                                <tr>
+                                    <td class="act">
+                                        <button type="button" class="btn-row-remove" title="Remove this row">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                    <td class="si"></td>
+                                    <td>
+                                        <input asp-for="SalesReturnDetails[i].SalesReturnDetailsId" type="hidden" data-field="SalesReturnDetailsId" />
+                                        <input asp-for="SalesReturnDetails[i].StockItemId" type="hidden" data-field="StockItemId" />
+                                        <input asp-for="SalesReturnDetails[i].StockItemName" class="form-control form-control-sm" data-field="StockItemName" readonly />
+                                    </td>
+                                    <td>
+                                        <input asp-for="SalesReturnDetails[i].SizeId" type="hidden" data-field="SizeId" />
+                                        <input asp-for="SalesReturnDetails[i].SizeName" class="form-control form-control-sm" data-field="SizeName" readonly />
+                                    </td>
+                                    <td>
+                                        <input asp-for="SalesReturnDetails[i].ColorId" type="hidden" data-field="ColorId" />
+                                        <input asp-for="SalesReturnDetails[i].ColorName" class="form-control form-control-sm" data-field="ColorName" readonly />
+                                    </td>
+                                    <td><input asp-for="SalesReturnDetails[i].Rate" asp-format="{0:0.00}" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Rate" /></td>
+                                    <td><input asp-for="SalesReturnDetails[i].ServiceRate" asp-format="{0:0.00}" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="ServiceRate" /></td>
+                                    <td><input asp-for="SalesReturnDetails[i].OtherServiceRate" asp-format="{0:0.00}" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="OtherServiceRate" /></td>
+                                    <td><input asp-for="SalesReturnDetails[i].Discount" asp-format="{0:0.00}" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Discount" /></td>
+                                    <td><input asp-for="SalesReturnDetails[i].TotalAmount" asp-format="{0:0.00}" type="text" class="form-control form-control-sm text-end calc-out" data-field="TotalAmount" readonly tabindex="-1" /></td>
+                                    <td><input asp-for="SalesReturnDetails[i].NetAmount" asp-format="{0:0.00}" type="text" class="form-control form-control-sm text-end calc-out" data-field="NetAmount" readonly tabindex="-1" /></td>
+                                    <td>
+                                        <input asp-for="SalesReturnDetails[i].BarcodeDetailsId" type="hidden" data-field="BarcodeDetailsId" />
+                                        <input asp-for="SalesReturnDetails[i].Barcode" class="form-control form-control-sm" data-field="Barcode" readonly />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ===== FIXED BOTTOM: Totals bar ===== -->
+                <div class="sheet-footer">
+                    <div class="stat">
+                        <div class="pi-label">Total Service Rate</div>
+                        <input asp-for="TotalServiceCharge" asp-format="{0:0.00}" type="text" id="totalServiceCharge" class="form-control" readonly />
+                    </div>
+                    <div class="stat">
+                        <div class="pi-label">Total Other Service</div>
+                        <input asp-for="TotalOtherServiceCharge" asp-format="{0:0.00}" type="text" id="totalOtherServiceCharge" class="form-control" readonly />
+                    </div>
+                    <div class="stat">
+                        <div class="pi-label">Total Discount</div>
+                        <input asp-for="TotalDiscount" asp-format="{0:0.00}" type="text" id="totalDiscount" class="form-control" readonly />
+                    </div>
+                    <div class="stat">
+                        <div class="pi-label">Total Amount</div>
+                        <input asp-for="TotalAmount" asp-format="{0:0.00}" type="text" id="totalAmount" class="form-control" readonly />
+                    </div>
+                    <div class="stat net">
+                        <div class="pi-label">Total Net Amount</div>
+                        <input asp-for="NetAmount" asp-format="{0:0.00}" type="text" id="netAmount" class="form-control" readonly />
+                    </div>
+                    <div class="footer-action">
+                        <button type="submit" id="submitBtn" class="btn btn-save">
+                            <i class="bi bi-check2-circle me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================= ROW TEMPLATE (rows added by barcode scan) ================= -->
+<template id="rowTemplate">
+    <tr>
+        <td class="act">
+            <button type="button" class="btn-row-remove" title="Remove this row">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+        <td class="si"></td>
+        <td>
+            <input type="hidden" data-field="SalesReturnDetailsId" value="0" />
+            <input type="hidden" data-field="StockItemId" />
+            <input type="text" class="form-control form-control-sm" data-field="StockItemName" readonly />
+        </td>
+        <td>
+            <input type="hidden" data-field="SizeId" />
+            <input type="text" class="form-control form-control-sm" data-field="SizeName" readonly />
+        </td>
+        <td>
+            <input type="hidden" data-field="ColorId" />
+            <input type="text" class="form-control form-control-sm" data-field="ColorName" readonly />
+        </td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Rate" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="ServiceRate" value="0" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="OtherServiceRate" value="0" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Discount" value="0" /></td>
+        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-field="TotalAmount" value="0.00" readonly tabindex="-1" /></td>
+        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-field="NetAmount" value="0.00" readonly tabindex="-1" /></td>
+        <td>
+            <input type="hidden" data-field="BarcodeDetailsId" />
+            <input type="text" class="form-control form-control-sm" data-field="Barcode" readonly />
+        </td>
+    </tr>
+</template>
+
+<!-- ================= MODAL (outside the form / sheet) ================= -->
+<div class="modal fade" id="barcodeLookupModal" tabindex="-1" aria-labelledby="barcodeLookupTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="barcodeLookupTitle"><i class="bi bi-upc-scan me-2"></i>Scan return barcode</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label for="barcodeLookupInput" class="form-label">Barcode number</label>
+                <input type="text" class="form-control" id="barcodeLookupInput" autocomplete="off" placeholder="Scan or enter barcode" />
+                <div id="barcodeLookupMessage" class="small mt-2" role="status"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="findBarcodeButton"><i class="bi bi-search me-1"></i>Add item</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("salesReturnForm");
+            const body = document.getElementById("itemsBody");
+            const tpl = document.getElementById("rowTemplate");
+            const submitBtn = document.getElementById("submitBtn");
+            const alertBox = document.getElementById("formAlert");
+
+            let submitting = false;
+            let selectedRow = null;
+
+            const num = v => parseFloat(v) || 0;
+            const rows = () => Array.from(body.querySelectorAll("tr"));
+            const ctl = (tr, f) => tr.querySelector('[data-field="' + f + '"]');
+            const val = (tr, f) => ctl(tr, f).value;
+
+            const barcodeModal = new bootstrap.Modal(document.getElementById("barcodeLookupModal"));
+            const barcodeInput = document.getElementById("barcodeLookupInput");
+            const barcodeMessage = document.getElementById("barcodeLookupMessage");
+
+            function setBarcodeMessage(message, type) {
+                barcodeMessage.className = "small mt-2 text-" + (type || "muted");
+                barcodeMessage.textContent = message || "";
+            }
+
+            function showAlert(msg, type) {
+                alertBox.innerHTML =
+                    '<div class="alert alert-' + (type || "danger") + ' alert-dismissible fade show" role="alert">' +
+                    '<i class="bi bi-exclamation-triangle me-2"></i>' + msg +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+            function clearAlert() { alertBox.innerHTML = ""; }
+
+            // ---- numbering + model-binding names ---------------------------
+            function renumber() {
+                rows().forEach((tr, i) => tr.querySelector(".si").textContent = i + 1);
+            }
+
+            function reindexRows() {
+                rows().forEach((tr, index) => {
+                    tr.querySelectorAll("[data-field]").forEach(el => {
+                        el.name = "SalesReturnDetails[" + index + "]." + el.dataset.field;
+                    });
+                });
+            }
+
+            // ---- calculations ----------------------------------------------
+            function recalc() {
+                let sService = 0, sOther = 0, sDiscount = 0, sTotal = 0, sNet = 0;
+
+                rows().forEach(tr => {
+                    const rate = num(val(tr, "Rate"));
+                    const service = num(val(tr, "ServiceRate"));
+                    const other = num(val(tr, "OtherServiceRate"));
+                    const discount = num(val(tr, "Discount"));
+
+                    const total = rate;                              // Total Amount = Rate
+                    const net = rate + service + other - discount;   // Net = Rate + services - discount
+
+                    ctl(tr, "TotalAmount").value = total.toFixed(2);
+                    ctl(tr, "NetAmount").value = net.toFixed(2);
+
+                    sService += service; sOther += other; sDiscount += discount;
+                    sTotal += total; sNet += net;
+                });
+
+                document.getElementById("totalServiceCharge").value = sService.toFixed(2);
+                document.getElementById("totalOtherServiceCharge").value = sOther.toFixed(2);
+                document.getElementById("totalDiscount").value = sDiscount.toFixed(2);
+                document.getElementById("totalAmount").value = sTotal.toFixed(2);
+                document.getElementById("netAmount").value = sNet.toFixed(2);
+            }
+
+            // ---- add row from barcode --------------------------------------
+            function addBarcodeRow(result) {
+                if (rows().some(row => val(row, "BarcodeDetailsId") === String(result.barcodeDetailsId))) {
+                    setBarcodeMessage("This barcode is already in the return.", "danger");
+                    return;
+                }
+
+                body.appendChild(tpl.content.cloneNode(true));
+                const row = rows().at(-1);
+
+                ctl(row, "StockItemId").value = result.stockItemId;
+                ctl(row, "SizeId").value = result.sizeId;
+                ctl(row, "ColorId").value = result.colorId;
+                ctl(row, "BarcodeDetailsId").value = result.barcodeDetailsId;
+                ctl(row, "Barcode").value = result.barcode || "";
+                ctl(row, "StockItemName").value = result.stockItemName || "";
+                ctl(row, "SizeName").value = result.sizeName || "";
+                ctl(row, "ColorName").value = result.colorName || "";
+                ctl(row, "Rate").value = Number(result.sellingRate || 0).toFixed(2);
+                ctl(row, "ServiceRate").value = Number(result.sellingServiceRate || 0).toFixed(2);
+                ctl(row, "OtherServiceRate").value = Number(result.sellingOtherServiceRate || 0).toFixed(2);
+                ctl(row, "Discount").value = Number(result.sellingDiscount || 0).toFixed(2);
+
+                reindexRows();
+                renumber();
+                recalc();
+                row.scrollIntoView({ block: "nearest" });
+                barcodeModal.hide();
+            }
+
+            async function lookupBarcode() {
+                const barcode = barcodeInput.value.trim();
+                if (!barcode) {
+                    setBarcodeMessage("Scan or enter a barcode.", "danger");
+                    barcodeInput.focus();
+                    return;
+                }
+                setBarcodeMessage("Searching…", "secondary");
+                const response = await fetch('@Url.Action("LookupBarcodeForSalesReturn", "Voucher")?barcode=' + encodeURIComponent(barcode), { headers: { "Accept": "application/json" } });
+                const result = await response.json();
+                if (!response.ok) {
+                    setBarcodeMessage(result.message || "Barcode was not found.", "danger");
+                    return;
+                }
+                addBarcodeRow(result);
+            }
+
+            document.getElementById("openBarcodeLookup").addEventListener("click", function () {
+                barcodeInput.value = "";
+                setBarcodeMessage("", "muted");
+                barcodeModal.show();
+                setTimeout(() => barcodeInput.focus(), 250);
+            });
+            document.getElementById("findBarcodeButton").addEventListener("click", lookupBarcode);
+            barcodeInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    lookupBarcode();
+                }
+            });
+
+            // ---- selection + per-row remove --------------------------------
+            body.addEventListener("click", e => {
+                const tr = e.target.closest("tr");
+                if (!tr) return;
+
+                if (e.target.closest(".btn-row-remove")) {
+                    if (tr === selectedRow) selectedRow = null;
+                    tr.remove();
+                    reindexRows();
+                    renumber();
+                    recalc();
+                    return;
+                }
+
+                rows().forEach(r => r.classList.remove("row-selected"));
+                tr.classList.add("row-selected");
+                selectedRow = tr;
+            });
+
+            // ---- change handling -------------------------------------------
+            function onChange(e) {
+                if (e.target.classList.contains("is-invalid")) e.target.classList.remove("is-invalid");
+                recalc();
+            }
+            body.addEventListener("input", onChange);
+            body.addEventListener("change", onChange);
+
+            // ---- validation ------------------------------------------------
+            function validateRows() {
+                const list = rows();
+                if (!list.length) {
+                    showAlert("Add at least one item row.");
+                    return false;
+                }
+
+                for (let i = 0; i < list.length; i++) {
+                    const tr = list[i];
+                    tr.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
+
+                    const rate = num(val(tr, "Rate"));
+                    const gross = rate + num(val(tr, "ServiceRate")) + num(val(tr, "OtherServiceRate"));
+
+                    if (rate <= 0) {
+                        ctl(tr, "Rate").classList.add("is-invalid");
+                        showAlert("Row " + (i + 1) + ": Rate is required.");
+                        tr.scrollIntoView({ block: "center", behavior: "smooth" });
+                        return false;
+                    }
+                    if (num(val(tr, "Discount")) > gross) {
+                        ctl(tr, "Discount").classList.add("is-invalid");
+                        showAlert("Row " + (i + 1) + ": Discount cannot exceed the amount.");
+                        tr.scrollIntoView({ block: "center", behavior: "smooth" });
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            // ---- submit (double-click protected) ---------------------------
+            form.addEventListener("submit", function (e) {
+                if (submitting) { e.preventDefault(); return; }
+
+                clearAlert();
+
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    form.classList.add("was-validated");
+                    showAlert("Please fill in all required details.");
+                    return;
+                }
+                if (!validateRows()) { e.preventDefault(); return; }
+
+                reindexRows();
+                recalc();
+
+                submitting = true;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+            });
+
+            window.addEventListener("pageshow", function (ev) {
+                if (ev.persisted) {
+                    submitting = false;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Save Changes';
+                }
+            });
+
+            // ---- fit the sheet flush under the navbar and to the space left ----
+            const sheet = document.querySelector(".sheet");
+
+            function removeTopSpacing() {
+                let el = sheet.parentElement;
+                while (el && el !== document.documentElement) {
+                    el.style.paddingTop = "0px";
+                    el.style.marginTop = "0px";
+                    el = el.parentElement;
+                }
+                el = sheet;
+                while (el && el !== document.documentElement) {
+                    const prev = el.previousElementSibling;
+                    if (prev) prev.style.marginBottom = "0px";
+                    el = el.parentElement;
+                }
+                document.querySelectorAll("header, nav, .navbar").forEach(n => { n.style.marginBottom = "0px"; });
+            }
+
+            function headerBottom() {
+                let bottom = 0;
+                document.querySelectorAll("header, nav, .navbar").forEach(n => {
+                    if (sheet.closest("header, nav, .navbar") === n) return;
+                    const r = n.getBoundingClientRect();
+                    if (r.height > 0 && r.top < 150 && r.bottom > bottom) bottom = r.bottom;
+                });
+                return bottom;
+            }
+
+            function fitSheet() {
+                if (window.innerWidth < 992) { sheet.style.height = ""; sheet.style.marginTop = ""; return; }
+
+                removeTopSpacing();
+                sheet.style.marginTop = "0px";
+
+                const gap = sheet.getBoundingClientRect().top - headerBottom();
+                if (gap > 0) sheet.style.marginTop = (-gap) + "px";
+
+                const top = sheet.getBoundingClientRect().top;
+                sheet.style.height = Math.max(300, window.innerHeight - top) + "px";
+            }
+            fitSheet();
+            window.addEventListener("resize", fitSheet);
+            window.addEventListener("load", fitSheet);
+            setTimeout(fitSheet, 150);
+
+            // ---- init ------------------------------------------------------
+            reindexRows();
+            renumber();
+        })();
+    </script>
+}

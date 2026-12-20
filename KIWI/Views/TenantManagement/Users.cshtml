@@ -1,0 +1,342 @@
+@using System.Data
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model DataTable
+@{
+    ViewData["Title"] = "Users";
+
+    DataTable users = Model ?? new DataTable();
+    bool hasRows = users.Rows.Count > 0;
+    int sl = 0;
+
+    int userLimit = (int)(ViewBag.UserLimit ?? 0);
+    int userCount = (int)(ViewBag.UserCount ?? 0);
+    bool limitReached = (bool)(ViewBag.LimitReached ?? false);
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    :is(div, main, section, article):has(.user-list) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .user-list {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 12px !important;
+        height: calc(100vh - 56px);
+        overflow: hidden;
+    }
+
+        .user-list .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        .user-list .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .user-list .seat-info {
+            font-weight: 600;
+            color: #4a5753;
+            font-size: 13px;
+        }
+
+        .user-list .btn-green {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 30px;
+            padding: 0 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            border-radius: 6px;
+            background: #12664a;
+            border: 1px solid #0b4532;
+            color: #fff;
+            cursor: pointer;
+        }
+
+            .user-list .btn-green:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+        .user-list .push {
+            margin-left: auto;
+        }
+
+        .user-list .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+        }
+
+        .user-list table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 700px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .user-list th, .user-list td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .user-list th:last-child, .user-list td:last-child {
+                text-align: center;
+            }
+
+        .user-list thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .user-list tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .user-list td.name-col {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        .user-list tfoot td {
+            position: sticky;
+            bottom: 0;
+            font-weight: 700;
+            background: #f4f4f2;
+            border-top: 2px solid #14211d;
+        }
+
+        .user-list .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+        .user-list .actions {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .user-list .btn-act {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 22px;
+            padding: 0;
+            border-radius: 4px;
+            background: #12664a;
+            border: 1px solid #12664a;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .user-list .btn-act:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+            .user-list .btn-green:focus-visible, .user-list .btn-act:focus-visible {
+                outline: 2px solid #f59e0b;
+                outline-offset: 2px;
+            }
+
+    html[data-theme="dark"] .user-list {
+        color: #daf1de;
+        background: #051f20;
+    }
+
+        html[data-theme="dark"] .user-list .bar {
+            background: #123a32;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .user-list .seat-info,
+        html[data-theme="dark"] .user-list .empty-row td {
+            color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .user-list .list-scroll,
+        html[data-theme="dark"] .user-list table,
+        html[data-theme="dark"] .user-list tbody tr {
+            color: #daf1de;
+            background: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .user-list th,
+        html[data-theme="dark"] .user-list td {
+            color: #daf1de;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .user-list thead th,
+        html[data-theme="dark"] .user-list tfoot td,
+        html[data-theme="dark"] .user-list tbody tr:hover {
+            background: #163b32;
+        }
+
+        html[data-theme="dark"] .user-list td.name-col {
+            color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .user-list .btn-green,
+        html[data-theme="dark"] .user-list .btn-act {
+            color: #051f20;
+            background: #8eb69b;
+            border-color: #8eb69b;
+        }
+</style>
+
+<div class="container-fluid user-list">
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="bar">
+        <span class="seat-info">@userCount of @userLimit plan seats used</span>
+        <div class="push">
+            @if (userCount < userLimit)
+            {
+                <a asp-action="CreateUser" class="btn-green">
+                    <i class="bi bi-plus-lg"></i> Create User
+                </a>
+            }
+            else
+            {
+                <button type="button" class="btn-green" data-show-plan-limit="true">
+                    <i class="bi bi-plus-lg"></i> Create User
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="list-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Branch</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow row in users.Rows)
+                {
+                    var isCompanyAdmin = Convert.ToBoolean(row["IsAdmin"]);
+                    sl++;
+                    <tr>
+                        <td>@sl</td>
+                        <td class="name-col">@row["Username"]</td>
+                        <td>@row["Email"]</td>
+                        <td>@row["BranchName"]</td>
+                        <td>@(isCompanyAdmin ? "Admin" : "User")</td>
+                        <td>
+                            @if (!isCompanyAdmin)
+                            {
+                                <div class="actions">
+                                    <a asp-action="EditUser" asp-route-id="@row["UserId"]"
+                                       class="btn-act" title="Edit"><i class="bi bi-pencil"></i></a>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!hasRows)
+                {
+                    <tr class="empty-row">
+                        <td colspan="6"><i class="bi bi-inbox fs-4 d-block mb-1"></i>No users found.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="6">Total: @users.Rows.Count</td></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="planLimitModal" data-auto-show="@(limitReached ? "true" : "false")" tabindex="-1" aria-labelledby="planLimitTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="planLimitTitle">Plan user limit reached</h5>
+                <button type="button" class="btn-close" data-close-plan-limit="true" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @((string?)TempData["LimitReached"] ?? "Your current plan has no available user seats. Contact your super administrator to update the company's plan before creating another user.")
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-plan-limit="true">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (a) {
+            setTimeout(function () {
+                a.classList.remove("show");
+                setTimeout(function () { a.remove(); }, 150);
+            }, 3000);
+        });
+    });
+
+    (function () {
+        var el = document.querySelector(".user-list");
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+    })();
+</script>

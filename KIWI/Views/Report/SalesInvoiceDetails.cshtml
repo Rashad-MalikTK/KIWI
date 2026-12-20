@@ -1,0 +1,386 @@
+@using KIWI.Models.IpModels
+@model IReadOnlyList<Ip_SalesInvoiceDetailReport>
+
+@{
+    ViewData["Title"] = "Sales Invoice Details";
+    var invoiceId = ViewBag.SalesInvoiceMasterId;
+    var errorMessage = TempData["ErrorMessage"]?.ToString();
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    /* ===== Full-bleed: fill the page below the navbar ===== */
+    :is(div, main, section, article):has(.invoice-detail) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    /* ===== Page ===== */
+    .invoice-detail {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .invoice-detail .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        /* ===== Toolbar ===== */
+        .invoice-detail .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .invoice-detail .bar .title {
+                font-size: 13px;
+                font-weight: 600;
+                color: #4a5753;
+                margin: 0;
+            }
+
+            .invoice-detail .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+            .invoice-detail .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color .15s, border-color .15s;
+            }
+
+                .invoice-detail .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                }
+
+                .invoice-detail .bar .btn-green:focus-visible,
+                .invoice-detail .btn-details:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+        /* ===== Table ===== */
+        .invoice-detail .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+        }
+
+        .invoice-detail table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1100px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .invoice-detail th, .invoice-detail td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .invoice-detail th.num, .invoice-detail td.num {
+                text-align: right;
+            }
+
+        .invoice-detail thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .invoice-detail tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .invoice-detail tbody td.barcode {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        /* Total row stays visible at the bottom while scrolling */
+        .invoice-detail tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            font-weight: 700;
+            background: #e8f1ed;
+            border-top: 1px solid #d3e0da;
+        }
+
+        .invoice-detail .btn-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 8px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            color: #12664a;
+            text-decoration: none;
+        }
+
+            .invoice-detail .btn-details:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+        .invoice-detail .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+    /* ===== Dark theme ===== */
+    html[data-theme="dark"] .invoice-detail {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .invoice-detail .bar {
+            background: #123a32 !important;
+            border-color: #235347 !important;
+        }
+
+            html[data-theme="dark"] .invoice-detail .bar .title,
+            html[data-theme="dark"] .invoice-detail .empty-row td {
+                color: #8eb69b !important;
+            }
+
+        html[data-theme="dark"] .invoice-detail .list-scroll {
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .invoice-detail table th,
+        html[data-theme="dark"] .invoice-detail table td {
+            color: #daf1de;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .invoice-detail thead th,
+        html[data-theme="dark"] .invoice-detail tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
+
+        html[data-theme="dark"] .invoice-detail tbody tr {
+            background: #0b2b26 !important;
+        }
+
+            html[data-theme="dark"] .invoice-detail tbody tr:hover {
+                background: #163b32 !important;
+            }
+
+        html[data-theme="dark"] .invoice-detail tbody td.barcode {
+            color: #8eb69b !important;
+        }
+
+        html[data-theme="dark"] .invoice-detail .btn-details {
+            color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .invoice-detail .btn-details:hover {
+                background: #8eb69b;
+                color: #0b2b26;
+            }
+
+    .invoice-detail .bar a.btn-green {
+        text-decoration: none;
+        color: #fff;
+    }
+
+    .invoice-detail .bar .count {
+        font-weight: 600;
+        color: #12664a;
+    }
+
+    html[data-theme="dark"] .invoice-detail .bar .count {
+        color: #8eb69b;
+    }
+
+    /* ===== Print: show the whole table, hide the toolbar and actions ===== */
+    @@media print {
+        .invoice-detail {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+        }
+
+            .invoice-detail .bar,
+            .invoice-detail [data-export-ignore] {
+                display: none !important;
+            }
+
+            .invoice-detail .list-scroll {
+                overflow: visible !important;
+                border: 0;
+            }
+
+            .invoice-detail table {
+                min-width: 0;
+            }
+
+            .invoice-detail thead th,
+            .invoice-detail tfoot td {
+                position: static;
+            }
+            /* Print the total once, not on every page */
+            .invoice-detail tfoot {
+                display: table-row-group;
+            }
+    }
+</style>
+
+<div class="container-fluid report-page invoice-detail">
+
+    @* ===== Messages ===== *@
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-warning alert-dismissible fade show mb-0" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* ===== Toolbar ===== *@
+    <div class="bar">
+        <a asp-controller="Report" asp-action="SalesSummaryReport" class="btn-green">
+            <i class="bi bi-arrow-left"></i> Back to Summary
+        </a>
+        <h4 class="title"><i class="bi bi-list-ul me-1"></i>Sales Invoice Details</h4>
+        <span class="title">Invoice ID: @invoiceId</span>
+        <span class="count">@(Model?.Count ?? 0) items</span>
+
+        <div class="push">
+            <button type="button" class="btn-green" data-export-table="salesInvoiceDetailsTable">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </button>
+            <button type="button" class="btn-green" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
+        </div>
+    </div>
+
+    @* ===== List ===== *@
+    <div class="list-scroll">
+        <table id="salesInvoiceDetailsTable">
+            <thead>
+                <tr>
+                    <th>SL No</th>
+                    <th>Barcode</th>
+                    <th>Stock Item Name</th>
+                    <th>Size</th>
+                    <th>Color</th>
+                    <th class="num">Rate</th>
+                    <th class="num">Service Rate</th>
+                    <th class="num">Other Service Rate</th>
+                    <th class="num">Discount</th>
+                    <th class="num">Total Amount</th>
+                    <th class="num">Net Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var detail in Model)
+                    {
+                        <tr>
+                            <td>@detail.SlNo</td>
+                            <td class="barcode">@detail.Barcode</td>
+                            <td>@detail.StockItemName</td>
+                            <td>@detail.SizeName</td>
+                            <td>@detail.ColorName</td>
+                            <td class="num">@detail.Rate.ToString("N2")</td>
+                            <td class="num">@detail.ServiceRate.ToString("N2")</td>
+                            <td class="num">@detail.OtherServiceRate.ToString("N2")</td>
+                            <td class="num">@detail.Discount.ToString("N2")</td>
+                            <td class="num">@detail.TotalAmount.ToString("N2")</td>
+                            <td class="num">@detail.NetAmount.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+                else if (string.IsNullOrEmpty(errorMessage))
+                {
+                    <tr class="empty-row">
+                        <td colspan="11">
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>No barcode details found for this invoice.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="num">Total</td>
+                        <td class="num">@Model.Sum(x => x.Rate).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.ServiceRate).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.OtherServiceRate).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.Discount).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.TotalAmount).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.NetAmount).ToString("N2")</td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+<script>
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".invoice-detail");
+        if (!el) return;
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () { el.style.height = "auto"; });
+        window.addEventListener("afterprint", fit);
+    })();
+</script>

@@ -1,0 +1,302 @@
+@using System.Data
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model DataTable
+@{
+    ViewData["Title"] = "Companies";
+
+    DataTable companies = Model ?? new DataTable();
+    bool hasRows = companies.Rows.Count > 0;
+    int sl = 0;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    :is(div, main, section, article):has(.company-list) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .company-list {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 12px !important;
+        height: calc(100vh - 56px);
+        overflow: hidden;
+    }
+
+        .company-list .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        .company-list .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .company-list .btn-green {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 30px;
+            padding: 0 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            border-radius: 6px;
+            background: #12664a;
+            border: 1px solid #0b4532;
+            color: #fff;
+            cursor: pointer;
+        }
+
+            .company-list .btn-green:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+        .company-list .push {
+            margin-left: auto;
+        }
+
+        .company-list .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+        }
+
+        .company-list table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 800px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .company-list th, .company-list td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .company-list th:last-child, .company-list td:last-child {
+                text-align: center;
+            }
+
+        .company-list thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .company-list tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .company-list td.name-col {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        .company-list tfoot td {
+            position: sticky;
+            bottom: 0;
+            font-weight: 700;
+            background: #f4f4f2;
+            border-top: 2px solid #14211d;
+        }
+
+        .company-list .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+        .company-list .actions {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .company-list .btn-act {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 22px;
+            padding: 0;
+            border-radius: 4px;
+            background: #12664a;
+            border: 1px solid #12664a;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .company-list .btn-act:hover {
+                background: #0b4532;
+                color: #fff;
+            }
+
+            .company-list .btn-green:focus-visible, .company-list .btn-act:focus-visible {
+                outline: 2px solid #f59e0b;
+                outline-offset: 2px;
+            }
+
+    html[data-theme="dark"] .company-list {
+        color: #daf1de;
+        background: #051f20;
+    }
+
+        html[data-theme="dark"] .company-list .bar {
+            background: #123a32;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .company-list .empty-row td {
+            color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .company-list .list-scroll,
+        html[data-theme="dark"] .company-list table,
+        html[data-theme="dark"] .company-list tbody tr {
+            color: #daf1de;
+            background: #0b2b26;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .company-list th,
+        html[data-theme="dark"] .company-list td {
+            color: #daf1de;
+            border-color: #235347;
+        }
+
+        html[data-theme="dark"] .company-list thead th,
+        html[data-theme="dark"] .company-list tfoot td,
+        html[data-theme="dark"] .company-list tbody tr:hover {
+            background: #163b32;
+        }
+
+        html[data-theme="dark"] .company-list td.name-col {
+            color: #8eb69b;
+        }
+
+        html[data-theme="dark"] .company-list .btn-green,
+        html[data-theme="dark"] .company-list .btn-act {
+            color: #051f20;
+            background: #8eb69b;
+            border-color: #8eb69b;
+        }
+</style>
+
+<div class="container-fluid company-list">
+
+    @if (TempData["SuccessMessage"] is string message)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @message
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert" role="alert">
+            @error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="bar">
+        <div class="push">
+            <a asp-action="CreateCompany" class="btn-green">
+                <i class="bi bi-plus-lg"></i> Add Company
+            </a>
+        </div>
+    </div>
+
+    <div class="list-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Company</th>
+                    <th>Plan</th>
+                    <th>Database</th>
+                    <th>Email</th>
+                    <th>GST Number</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (DataRow row in companies.Rows)
+                {
+                    sl++;
+                    <tr>
+                        <td>@sl</td>
+                        <td class="name-col">@row["CompanyName"]</td>
+                        <td>@row["PlanName"]</td>
+                        <td>@row["DbName"]</td>
+                        <td>@row["Mail"]</td>
+                        <td>@row["GstNumber"]</td>
+                        <td>
+                            <div class="actions">
+                                <a asp-action="EditCompany" asp-route-id="@row["Id"]"
+                                   class="btn-act" title="Edit"><i class="bi bi-pencil"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!hasRows)
+                {
+                    <tr class="empty-row">
+                        <td colspan="7"><i class="bi bi-inbox fs-4 d-block mb-1"></i>No companies have been created.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="7">Total: @companies.Rows.Count</td></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (a) {
+            setTimeout(function () {
+                a.classList.remove("show");
+                setTimeout(function () { a.remove(); }, 150);
+            }, 3000);
+        });
+    });
+
+    (function () {
+        var el = document.querySelector(".company-list");
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+    })();
+</script>

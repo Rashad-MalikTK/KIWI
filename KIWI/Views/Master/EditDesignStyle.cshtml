@@ -1,0 +1,159 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model KIWI.Models.IpModels.Ip_DesignStyle
+
+@{
+    ViewData["Title"] = "Edit Design Style";
+}
+
+<style>
+    .form-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        overflow: hidden;
+    }
+
+        .form-card .form-card-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+            .form-card .form-card-header h5 {
+                margin: 0;
+                font-size: 17px;
+                font-weight: 600;
+            }
+
+            .form-card .form-card-header p {
+                margin: 3px 0 0;
+                color: #9ca3af;
+                font-size: 13px;
+            }
+
+        .form-card .form-body {
+            padding: 30px;
+        }
+
+        .form-card .form-label,
+        .form-card .form-check-label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            min-height: 45px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-card .form-actions {
+            border-top: 1px solid #e5e7eb;
+            margin-top: 25px;
+            padding-top: 22px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Edit Design Style</h2>
+            <p class="text-muted mb-0">Update design style details</p>
+        </div>
+
+        <a asp-controller="Master"
+           asp-action="DesignStyle"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Design Styles
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <h5>Design Style Information</h5>
+            <p>Update the selected design style</p>
+        </div>
+
+        <div class="form-body">
+
+            @using (Html.BeginForm("EditDesignStyle", "Master", FormMethod.Post, new { id = "designStyleForm" }))
+            {
+                <input asp-for="Id" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-4">
+
+                    <!-- NAME -->
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label">
+                            Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Name"
+                               class="form-control"
+                               placeholder="Enter design style name"
+                               maxlength="50"
+                               autocomplete="off"
+                               required />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <!-- CODE -->
+                    <div class="col-md-6">
+                        <label asp-for="Code" class="form-label">
+                            Code <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Code"
+                               class="form-control"
+                               placeholder="Example: DS001"
+                               maxlength="20"
+                               autocomplete="off"
+                               required />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a asp-controller="Master"
+                       asp-action="DesignStyle"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Update Design Style
+                    </button>
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</div>

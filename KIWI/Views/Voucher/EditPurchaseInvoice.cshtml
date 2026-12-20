@@ -1,0 +1,1059 @@
+﻿@model KIWI.Models.IpModels.Ip_PurchaseInvoice
+@using KIWI.Models.IpModels
+@using Microsoft.AspNetCore.Mvc.Rendering
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@functions {
+    static string Dec(decimal v) => v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+    static string NameOf(List<SelectListItem> list, long id) =>
+        list.FirstOrDefault(x => x.Value == id.ToString())?.Text ?? ("#" + id);
+}
+@{
+    ViewData["Title"] = "Edit Purchase Invoice";
+
+    var voucherTypes = ViewBag.VoucherType as List<SelectListItem> ?? new List<SelectListItem>();
+    var stockItems = ViewBag.StockItem as List<SelectListItem> ?? new List<SelectListItem>();
+    var sizes = ViewBag.Size as List<SelectListItem> ?? new List<SelectListItem>();
+    var colours = ViewBag.Colour as List<SelectListItem> ?? new List<SelectListItem>();
+    var ledgers = ViewBag.Ledger as List<SelectListItem> ?? new List<SelectListItem>();
+    var items = Model.purchaseInvoiceDetails ?? new List<Ip_PurchaseInvoiceDetails>();
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
+
+<style>
+    /* ===== theme tokens: follow Bootstrap light / dark automatically ===== */
+    :root {
+        --pi-ink: var(--bs-body-color);
+        --pi-muted: var(--bs-secondary-color);
+        --pi-line: var(--bs-border-color);
+        --pi-surface: var(--bs-body-bg);
+        --pi-soft: var(--bs-tertiary-bg);
+        --pi-brand: #4f46e5;
+        --pi-accent: #f59e0b;
+        --pi-danger: #dc2626;
+        --pi-ctl-h: 32px;
+    }
+
+    .container-fluid {
+        padding: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    .pi-page {
+        background: transparent;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sheet {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 56px);
+        min-height: 0;
+        margin-top: 0;
+        background: var(--pi-surface);
+        color: var(--pi-ink);
+        border: 0;
+        border-left: 1px solid var(--pi-line);
+        border-radius: 0;
+        box-shadow: none;
+        overflow: hidden;
+    }
+
+    .sheet-title, .sheet-fields, .sheet-toolbar, .sheet-footer {
+        flex-shrink: 0;
+    }
+
+    /* ===== title ===== */
+    .sheet-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: .3rem 1rem;
+        color: #fff;
+        background: linear-gradient(120deg, #0f172a 0%, #134e4a 55%, #0f766e 100%);
+        border-bottom: 2px solid var(--pi-accent);
+    }
+
+        .sheet-title .t-wrap {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .sheet-title .t-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            font-size: .95rem;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.22);
+        }
+
+        .sheet-title h4 {
+            margin: 0;
+            color: #fff !important;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .sheet-title small {
+            color: #c7d2fe;
+            font-size: .65rem;
+            line-height: 1;
+        }
+
+        .sheet-title .btn-back {
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.35);
+            background: rgba(255,255,255,.08);
+            border-radius: 7px;
+            padding: .15rem .65rem;
+            font-size: .8rem;
+            line-height: 1.4;
+        }
+
+            .sheet-title .btn-back:hover {
+                background: #fff;
+                color: #3730a3;
+            }
+
+    /* ===== invoice fields ===== */
+    .sheet-fields {
+        padding: .45rem 1rem .55rem;
+        background: var(--pi-soft);
+        border-bottom: 1px solid var(--pi-line);
+    }
+
+    .fields-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: .5rem .75rem;
+    }
+
+    .fld-sm {
+        width: 150px;
+    }
+
+    .fld-md {
+        width: 180px;
+    }
+
+    .fld-lg {
+        width: 240px;
+    }
+
+    .pi-label {
+        font-size: .68rem;
+        font-weight: 600;
+        margin-bottom: .25rem;
+        line-height: 1.2;
+        letter-spacing: .2px;
+        color: var(--pi-muted);
+        white-space: nowrap;
+    }
+
+    .sheet-fields .form-control,
+    .sheet-fields .form-select {
+        font-size: .85rem !important;
+        height: var(--pi-ctl-h) !important;
+        min-height: 0 !important;
+        line-height: 1.2 !important;
+        padding: 0 .55rem !important;
+        border-radius: 6px;
+    }
+
+    .sheet-fields .form-select {
+        padding-right: 1.75rem !important;
+        background-position: right .45rem center;
+        background-size: 12px 10px;
+    }
+
+    .sheet-fields input.date-input {
+        cursor: pointer;
+        background: var(--pi-surface);
+    }
+
+    /* ===== thin hover / focus border ===== */
+    .sheet .form-control, .sheet .form-select {
+        transition: border-color .12s ease, box-shadow .12s ease;
+    }
+
+        .sheet .form-control:hover:not([readonly]):not(:disabled),
+        .sheet .form-select:hover:not(:disabled) {
+            border-color: #94a3b8;
+        }
+
+        .sheet .form-control:focus, .sheet .form-select:focus {
+            outline: 0 !important;
+            border-color: var(--pi-brand) !important;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, .18) !important;
+        }
+
+        .sheet .form-control[readonly]:focus {
+            border-color: var(--pi-line) !important;
+            box-shadow: none !important;
+        }
+
+        .sheet .form-control.is-invalid:focus, .sheet .form-select.is-invalid:focus {
+            border-color: var(--pi-danger) !important;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, .15) !important;
+        }
+
+    .sheet .btn:focus, .sheet .btn:focus-visible {
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, .25) !important;
+        outline: 0;
+    }
+
+    /* ===== items toolbar ===== */
+    .sheet-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+        padding: .25rem 1rem;
+        border-bottom: 1px solid var(--pi-line);
+    }
+
+        .sheet-toolbar .tb-title {
+            font-size: .9rem;
+            font-weight: 600;
+        }
+
+        .sheet-toolbar .tb-hint {
+            font-size: .7rem;
+            color: var(--pi-muted);
+            margin-left: .75rem;
+        }
+
+        .sheet-toolbar .btn {
+            padding: .15rem .6rem;
+            font-size: .8rem;
+            line-height: 1.4;
+        }
+
+    html, body {
+        overflow-y: hidden !important;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+        html::-webkit-scrollbar, body::-webkit-scrollbar {
+            width: 0 !important;
+            display: none;
+        }
+
+    /* ===== items region ===== */
+    .items-wrap {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+        .items-wrap::-webkit-scrollbar {
+            width: 8px;
+            height: 0;
+        }
+
+        .items-wrap::-webkit-scrollbar-thumb {
+            background: var(--pi-line);
+            border-radius: 10px;
+        }
+
+    .items-table {
+        width: 100%;
+        table-layout: fixed;
+        margin-bottom: 0;
+        border-color: var(--pi-line);
+        font-size: .78rem;
+    }
+
+        .items-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #f4fbf6 !important;
+            color: #064e3b !important;
+            font-size: .72rem;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: 0;
+            white-space: normal;
+            line-height: 1.15;
+            padding: .35rem .3rem;
+            border-color: #dcefe2;
+            text-align: center;
+            vertical-align: middle;
+            box-shadow: inset 0 -2px 0 #c5e6d0;
+        }
+
+            .items-table thead th.th-left {
+                text-align: left;
+            }
+
+            .items-table thead th.group-selling {
+                background: #fef3c7 !important;
+                color: #78350f !important;
+                border-color: #fde68a;
+                box-shadow: inset 0 -2px 0 #fcd34d;
+            }
+
+        .items-table td {
+            padding: .2rem .25rem;
+            vertical-align: middle;
+            border-color: var(--pi-line);
+        }
+
+            .items-table td.sell-col {
+                background-color: rgba(245, 158, 11, .07);
+            }
+
+        .items-table .form-control,
+        .items-table .form-select {
+            width: 100%;
+            font-size: .78rem !important;
+            height: 28px !important;
+            min-height: 0 !important;
+            line-height: 1.2 !important;
+            padding: 0 .45rem !important;
+            border-radius: 6px;
+            text-overflow: ellipsis;
+        }
+
+        .items-table .form-select {
+            padding-right: 1.5rem !important;
+            background-position: right .4rem center;
+            background-size: 11px 9px;
+        }
+
+            .items-table .form-control.is-invalid,
+            .items-table .form-select.is-invalid {
+                border-color: var(--pi-danger);
+                background-image: none;
+            }
+
+        .items-table td.si {
+            text-align: center;
+            font-weight: 700;
+            color: var(--pi-brand);
+        }
+
+        .items-table td.act {
+            text-align: center;
+        }
+
+        .items-table input[type=number]::-webkit-outer-spin-button,
+        .items-table input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .items-table input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+    .btn-row-remove {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        line-height: 1;
+        font-size: .8rem;
+        display: inline-grid;
+        place-items: center;
+        color: var(--pi-danger);
+        background: transparent;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        transition: all .15s;
+    }
+
+        .btn-row-remove:hover:not(:disabled) {
+            background: var(--pi-danger);
+            color: #fff;
+            border-color: var(--pi-danger);
+        }
+
+        .btn-row-remove:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+    /* ===== fixed footer ===== */
+    .sheet-footer {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: .4rem;
+        padding: .3rem 1rem;
+        background: var(--pi-soft);
+        border-top: 1px solid var(--pi-line);
+    }
+
+    .stat {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: .12rem .55rem .18rem;
+        border-radius: 8px;
+        background: var(--pi-surface);
+        border: 1px solid var(--pi-line);
+        border-left: 3px solid var(--pi-brand);
+    }
+
+        .stat .pi-label {
+            font-size: .6rem;
+            margin-bottom: 0;
+        }
+
+        .stat .form-control {
+            font-size: .95rem !important;
+            line-height: 1.2 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent;
+            color: var(--pi-ink);
+            box-shadow: none !important;
+            font-weight: 600;
+        }
+
+        .stat.net {
+            flex: 1.3 1 0;
+            border-left-color: var(--pi-accent);
+        }
+
+            .stat.net .form-control {
+                font-size: 1.1rem !important;
+            }
+
+    .footer-action {
+        margin-left: .25rem;
+    }
+
+    .btn-save {
+        padding: .35rem 1.1rem;
+        font-size: .88rem;
+        line-height: 1.4;
+        border-radius: 8px;
+        color: #fff;
+        background: #d97706;
+        border: 0;
+        box-shadow: 0 3px 8px rgba(217, 119, 6, .3);
+    }
+
+        .btn-save:hover:not(:disabled) {
+            color: #fff;
+            background: #b45309;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(217, 119, 6, .45);
+        }
+
+        .btn-save:disabled {
+            opacity: .75;
+        }
+
+    /* ===== Flatpickr (green theme + year dropdown) ===== */
+    .flatpickr-months, .flatpickr-months .flatpickr-month, .flatpickr-weekdays, span.flatpickr-weekday,
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+        background: #12664a;
+        color: #fff;
+        fill: #fff;
+    }
+
+        .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month, .flatpickr-current-month input.cur-year {
+            color: #fff;
+            fill: #fff;
+        }
+
+    .flatpickr-months {
+        border-radius: 5px 5px 0 0;
+    }
+
+    .flatpickr-day.selected, .flatpickr-day.selected:hover {
+        background: #12664a;
+        border-color: #12664a;
+        color: #fff;
+    }
+
+    .flatpickr-day.today {
+        border-color: #12664a;
+    }
+
+    .flatpickr-calendar {
+        width: 238px;
+        font-size: 12px;
+    }
+
+    .flatpickr-days, .dayContainer {
+        width: 238px;
+        min-width: 238px;
+        max-width: 238px;
+    }
+
+    .flatpickr-day {
+        max-width: 34px;
+        height: 28px;
+        line-height: 28px;
+    }
+
+    .fp-year {
+        border: 0;
+        background: #12664a;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month, .fp-year option {
+            background-color: #12664a !important;
+            color: #fff;
+        }
+
+    /* ===== small screens ===== */
+    @@media (max-width: 991.98px) {
+        .sheet {
+            height: auto;
+        }
+
+        .items-wrap {
+            flex: 0 0 auto;
+            max-height: 55vh;
+            overflow-x: auto;
+        }
+
+        .items-table {
+            min-width: 1300px;
+        }
+
+        .sheet-footer {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="pi-page">
+
+        <div id="formAlert"></div>
+
+        <form asp-controller="Voucher" asp-action="EditPurchaseInvoice" method="post"
+              id="invoiceForm" novalidate autocomplete="off">
+
+            <input type="hidden" name="VoucherMasterId" value="@Model.VoucherMasterId" />
+            <input type="hidden" name="PurchaseInvoiceMasterId" value="@Model.PurchaseInvoiceMasterId" />
+            <input type="hidden" name="VoucherTypeId" value="@Model.VoucherTypeId" />
+            <input type="hidden" name="InvoiceNumber" value="@Model.InvoiceNumber" />
+
+            <div class="sheet">
+
+                <div class="sheet-title">
+                    <div class="t-wrap">
+                        <div class="t-icon"><i class="bi bi-pencil-square"></i></div>
+                        <div>
+                            <h4>Purchase Invoice</h4>
+                            <small>Edit entry</small>
+                        </div>
+                    </div>
+                    <a asp-controller="Voucher" asp-action="PurchaseInvoice" class="btn btn-back">
+                        <i class="bi bi-arrow-left me-1"></i> Back to list
+                    </a>
+                </div>
+
+                <div class="sheet-fields">
+                    <div class="fields-row">
+                        <div class="fld-md">
+                            <div class="pi-label"><i class="bi bi-tag me-1"></i>Voucher Type</div>
+                            <input type="text" class="form-control form-control-sm" value="@NameOf(voucherTypes, Model.VoucherTypeId)" disabled />
+                        </div>
+
+                        <div class="fld-sm">
+                            <div class="pi-label"><i class="bi bi-hash me-1"></i>Invoice Number</div>
+                            <input type="text" class="form-control form-control-sm" value="@Model.InvoiceNumber" readonly tabindex="-1" />
+                        </div>
+
+                        <div class="fld-sm">
+                            <div class="pi-label"><i class="bi bi-calendar-event me-1"></i>Transaction Date</div>
+                            <input type="text" id="VoucherDate" name="VoucherDate" class="form-control form-control-sm"
+                                   value="@Model.VoucherDate.ToString("yyyy-MM-dd")" required />
+                        </div>
+
+                        <div class="fld-lg">
+                            <div class="pi-label"><i class="bi bi-shop me-1"></i>Supplier</div>
+                            <select name="LedgerId" class="form-select form-select-sm" required>
+                                @foreach (var l in ledgers)
+                                {
+                                    <option value="@l.Value" selected="@(l.Value == Model.LedgerId.ToString())">@l.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sheet-toolbar">
+                    <div>
+                        <span class="tb-title"><i class="bi bi-box-seam me-1"></i>Items</span>
+                        <span class="tb-hint d-none d-xl-inline">
+                            <i class="bi bi-info-circle"></i>
+                            Add a new item or change Rate, Service Rate, Other Service and Discount. Totals update automatically.
+                        </span>
+                    </div>
+                    <button type="button" id="addItemBtn" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Add Item
+                    </button>
+                </div>
+
+                <div class="items-wrap">
+                    <table class="table table-bordered items-table" id="itemsTable">
+                        <colgroup>
+                            <col style="width: 4%" />    @* Action *@
+                            <col style="width: 3%" />    @* SI *@
+                            <col style="width: 13%" />   @* Stock Item *@
+                            <col style="width: 7%" />    @* Size *@
+                            <col style="width: 7%" />    @* Colour *@
+                            <col style="width: 6.5%" />  @* Rate *@
+                            <col style="width: 6.5%" />  @* Service Rate *@
+                            <col style="width: 6.5%" />  @* Other Service *@
+                            <col style="width: 6%" />    @* Discount *@
+                            <col style="width: 6.5%" />  @* Selling Rate *@
+                            <col style="width: 6.5%" />  @* Selling Service *@
+                            <col style="width: 6.5%" />  @* Selling Other *@
+                            <col style="width: 7%" />    @* Total *@
+                            <col style="width: 7%" />    @* Net *@
+                            <col style="width: 7%" />    @* Barcode *@
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>SI</th>
+                                <th class="th-left">Stock Item</th>
+                                <th class="th-left">Size</th>
+                                <th class="th-left">Colour</th>
+                                <th>Rate *</th>
+                                <th>Service Rate</th>
+                                <th>Other Service</th>
+                                <th>Discount</th>
+                                <th class="group-selling">Selling Rate</th>
+                                <th class="group-selling">Selling Service</th>
+                                <th class="group-selling">Selling Other Service</th>
+                                <th>Total Amount</th>
+                                <th>Net Amount</th>
+                                <th>Barcode</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsBody">
+                            @for (int i = 0; i < items.Count; i++)
+                            {
+                                var d = items[i];
+                                <tr>
+                                    <td class="act">
+                                        <button type="button" class="btn-row-remove" title="Remove this row">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                    <td class="si">
+                                        @(i + 1)
+                                        <input type="hidden" name="purchaseInvoiceDetails[@i].PurchaseInvoiceDetailsId" value="@d.PurchaseInvoiceDetailsId" />
+                                        <input type="hidden" name="purchaseInvoiceDetails[@i].BarcodeDetailsId" value="@d.BarcodeDetailsId" />
+                                        <input type="hidden" name="purchaseInvoiceDetails[@i].StockItemId" value="@d.StockItemId" />
+                                        <input type="hidden" name="purchaseInvoiceDetails[@i].SizeId" value="@d.SizeId" />
+                                        <input type="hidden" name="purchaseInvoiceDetails[@i].ColorId" value="@d.ColorId" />
+                                        <input type="hidden" name="purchaseInvoiceDetails[@i].Barcode" value="@d.Barcode" />
+                                        <input type="hidden" name="purchaseInvoiceDetails[@i].PurchaseDiscount" data-field="PurchaseDiscount" value="@Dec(d.Discount)" />
+                                    </td>
+                                    <td><input type="text" class="form-control form-control-sm" value="@NameOf(stockItems, d.StockItemId)" disabled /></td>
+                                    <td><input type="text" class="form-control form-control-sm" value="@NameOf(sizes, d.SizeId)" disabled /></td>
+                                    <td><input type="text" class="form-control form-control-sm" value="@NameOf(colours, d.ColorId)" disabled /></td>
+
+                                    <td>
+                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end"
+                                               data-field="Rate" name="purchaseInvoiceDetails[@i].PurchaseRate" value="@Dec(d.PurchaseRate)" />
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end"
+                                               data-field="ServiceRate" name="purchaseInvoiceDetails[@i].PurchaseServiceRate" value="@Dec(d.PurchaseServiceRate)" />
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end"
+                                               data-field="OtherServiceRate" name="purchaseInvoiceDetails[@i].PurchaseOtherServiceRate" value="@Dec(d.PurchaseOtherServiceRate)" />
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end"
+                                               data-field="Discount" name="purchaseInvoiceDetails[@i].Discount" value="@Dec(d.Discount)" />
+                                    </td>
+
+                                    <td class="sell-col">
+                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end"
+                                               data-field="SellingRate" name="purchaseInvoiceDetails[@i].SellingRate" value="@Dec(d.SellingRate)" />
+                                    </td>
+                                    <td class="sell-col">
+                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end"
+                                               data-field="SellingServiceRate" name="purchaseInvoiceDetails[@i].SellingServiceRate" value="@Dec(d.SellingServiceRate)" />
+                                    </td>
+                                    <td class="sell-col">
+                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end"
+                                               data-field="SellingOtherServiceRate" name="purchaseInvoiceDetails[@i].SellingOtherServiceRate" value="@Dec(d.SellingOtherServiceRate)" />
+                                    </td>
+
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm text-end calc-out" data-field="TotalAmount"
+                                               name="purchaseInvoiceDetails[@i].TotalAmount" value="@Dec(d.TotalAmount)" readonly tabindex="-1" />
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm text-end calc-out" data-field="NetAmount"
+                                               name="purchaseInvoiceDetails[@i].NetAmount" value="@Dec(d.NetAmount)" readonly tabindex="-1" />
+                                    </td>
+                                    <td><input type="text" class="form-control form-control-sm" value="@d.Barcode" disabled /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="sheet-footer">
+                    <div class="stat">
+                        <div class="pi-label">Total Service Rate</div>
+                        <input type="text" name="TotalServiceCharge" id="totalServiceCharge" class="form-control" value="@Dec(Model.TotalServiceCharge)" readonly />
+                    </div>
+                    <div class="stat">
+                        <div class="pi-label">Total Other Service</div>
+                        <input type="text" name="TotalOtherServiceCharge" id="totalOtherServiceCharge" class="form-control" value="@Dec(Model.TotalOtherServiceCharge)" readonly />
+                    </div>
+                    <div class="stat">
+                        <div class="pi-label">Total Discount</div>
+                        <input type="text" name="TotalDiscount" id="totalDiscount" class="form-control" value="@Dec(Model.TotalDiscount)" readonly />
+                    </div>
+                    <div class="stat">
+                        <div class="pi-label">Total Amount</div>
+                        <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="@Dec(Model.TotalAmount)" readonly />
+                    </div>
+                    <div class="stat net">
+                        <div class="pi-label">Total Net Amount</div>
+                        <input type="text" name="NetAmount" id="netAmount" class="form-control" value="@Dec(Model.NetAmount)" readonly />
+                    </div>
+                    <div class="footer-action">
+                        <button type="submit" id="submitBtn" class="btn btn-save">
+                            <i class="bi bi-check2-circle me-1"></i> Update
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<template id="newItemTemplate">
+    <tr>
+        <td class="act">
+            <button type="button" class="btn-row-remove" title="Remove this row">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+        <td class="si"></td>
+        <td>
+            <select class="form-select form-select-sm" data-field="StockItemId" required>
+                <option value="">-- Item --</option>
+                @foreach (var s in stockItems)
+                {
+                    <option value="@s.Value">@s.Text</option>
+                }
+            </select>
+        </td>
+        <td>
+            <select class="form-select form-select-sm" data-field="SizeId" required>
+                <option value="">-- Size --</option>
+                @foreach (var s in sizes)
+                {
+                    <option value="@s.Value">@s.Text</option>
+                }
+            </select>
+        </td>
+        <td>
+            <select class="form-select form-select-sm" data-field="ColorId" required>
+                <option value="">-- Colour --</option>
+                @foreach (var c in colours)
+                {
+                    <option value="@c.Value">@c.Text</option>
+                }
+            </select>
+        </td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Rate" required /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="ServiceRate" value="0" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="OtherServiceRate" value="0" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Discount" value="0" /></td>
+        <td class="sell-col"><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="SellingRate" value="0" /></td>
+        <td class="sell-col"><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="SellingServiceRate" value="0" /></td>
+        <td class="sell-col"><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="SellingOtherServiceRate" value="0" /></td>
+        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-field="TotalAmount" value="0.00" readonly tabindex="-1" /></td>
+        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-field="NetAmount" value="0.00" readonly tabindex="-1" /></td>
+        <td>
+            <input type="hidden" data-field="PurchaseInvoiceDetailsId" value="0" />
+            <input type="hidden" data-field="BarcodeDetailsId" value="0" />
+            <input type="hidden" data-field="Barcode" value="" />
+            <input type="hidden" data-field="PurchaseDiscount" value="0" />
+            <input type="text" class="form-control form-control-sm" value="" placeholder="On save" readonly />
+        </td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+
+    <script>
+        // ---- Transaction Date picker (green header + year dropdown) ----
+        (function () {
+            if (!window.flatpickr) return;
+
+            var el = document.getElementById("VoucherDate");
+            if (!el) return;
+
+            var earliest = new Date(new Date().getFullYear() - 10, 0, 1);
+            var latest = new Date(); latest.setHours(0, 0, 0, 0);
+
+            // keep an older / later existing invoice date valid
+            var existing = el.value ? new Date(el.value + "T00:00:00") : null;
+            if (existing && existing < earliest) earliest = new Date(existing.getFullYear(), 0, 1);
+            if (existing && existing > latest) latest = existing;
+
+            function yearList(fp) {
+                var box = fp.currentYearElement.parentNode;
+                var sel = box.parentNode.querySelector(".fp-year");
+                if (!sel) {
+                    sel = document.createElement("select");
+                    sel.className = "fp-year";
+                    sel.setAttribute("aria-label", "Year");
+                    sel.onchange = function () { fp.changeYear(Number(sel.value)); };
+                    box.style.display = "none";
+                    box.parentNode.appendChild(sel);
+                }
+                var min = fp.config.minDate ? fp.config.minDate.getFullYear() : earliest.getFullYear();
+                var max = fp.config.maxDate ? fp.config.maxDate.getFullYear() : latest.getFullYear();
+                sel.innerHTML = "";
+                for (var y = max; y >= min; y--) sel.add(new Option(y, y));
+                sel.value = fp.currentYear;
+            }
+            var refresh = function (d, str, fp) { yearList(fp); };
+
+            flatpickr(el, {
+                dateFormat: "Y-m-d",      // value posted to the server
+                altInput: true,           // what the user sees
+                altFormat: "d-m-Y",
+                altInputClass: "form-control form-control-sm date-input",
+                minDate: earliest,
+                maxDate: latest,
+                disableMobile: true,
+                allowInput: false,
+                onReady: refresh, onOpen: refresh, onMonthChange: refresh, onYearChange: refresh
+            });
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const form = document.getElementById("invoiceForm");
+            const body = document.getElementById("itemsBody");
+            const template = document.getElementById("newItemTemplate");
+            const addItemBtn = document.getElementById("addItemBtn");
+            const submitBtn = document.getElementById("submitBtn");
+            const alertBox = document.getElementById("formAlert");
+            let submitting = false;
+
+            const num = v => parseFloat(v) || 0;
+            const rows = () => Array.from(body.querySelectorAll("tr"));
+            const ctl = (tr, f) => tr.querySelector('[data-field="' + f + '"]:not([type="hidden"])') || tr.querySelector('[data-field="' + f + '"]');
+            const hiddenCtl = (tr, f) => tr.querySelector('[data-field="' + f + '"][type="hidden"]');
+            const val = (tr, f) => ctl(tr, f)?.value || "";
+
+            function renumber() {
+                rows().forEach((tr, index) => {
+                    const si = tr.querySelector(".si");
+                    if (si.firstChild && si.firstChild.nodeType === Node.TEXT_NODE) {
+                        si.firstChild.textContent = (index + 1) + " ";
+                    } else {
+                        si.insertBefore(document.createTextNode((index + 1) + " "), si.firstChild);
+                    }
+                    tr.querySelectorAll("[data-field]").forEach(control => {
+                        const field = control.dataset.field;
+                        const postedField = field === "Rate" ? "PurchaseRate" :
+                            field === "ServiceRate" ? "PurchaseServiceRate" :
+                                field === "OtherServiceRate" ? "PurchaseOtherServiceRate" : field;
+                        control.name = "purchaseInvoiceDetails[" + index + "]." + postedField;
+                    });
+                });
+            }
+
+            function addRow() {
+                body.appendChild(template.content.cloneNode(true));
+                renumber();
+                const newRow = rows().pop();
+                newRow.scrollIntoView({ block: "nearest" });
+                newRow.querySelector("select").focus();
+            }
+
+            function showAlert(msg) {
+                alertBox.innerHTML =
+                    '<div class="alert alert-danger alert-dismissible fade show" role="alert">' +
+                    '<i class="bi bi-exclamation-triangle me-2"></i>' + msg +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            function recalc() {
+                let sService = 0, sOther = 0, sDiscount = 0, sTotal = 0, sNet = 0;
+
+                rows().forEach(tr => {
+                    const rate = num(val(tr, "Rate"));
+                    const service = num(val(tr, "ServiceRate"));
+                    const other = num(val(tr, "OtherServiceRate"));
+                    const discount = num(val(tr, "Discount"));
+
+                    const total = rate;                              // Total Amount = Rate
+                    const net = rate + service + other - discount;   // Net = Rate + services - discount
+
+                    ctl(tr, "TotalAmount").value = total.toFixed(2);
+                    ctl(tr, "NetAmount").value = net.toFixed(2);
+                    ctl(tr, "PurchaseDiscount").value = discount.toFixed(2);   // mirror
+
+                    sService += service; sOther += other; sDiscount += discount;
+                    sTotal += total; sNet += net;
+                });
+
+                document.getElementById("totalServiceCharge").value = sService.toFixed(2);
+                document.getElementById("totalOtherServiceCharge").value = sOther.toFixed(2);
+                document.getElementById("totalDiscount").value = sDiscount.toFixed(2);
+                document.getElementById("totalAmount").value = sTotal.toFixed(2);
+                document.getElementById("netAmount").value = sNet.toFixed(2);
+            }
+
+            body.addEventListener("input", e => {
+                e.target.classList.remove("is-invalid");
+                recalc();
+            });
+
+            body.addEventListener("change", e => {
+                e.target.classList.remove("is-invalid");
+                recalc();
+            });
+
+            body.addEventListener("click", e => {
+                const removeButton = e.target.closest(".btn-row-remove");
+                if (!removeButton) return;
+
+                if (rows().length === 1) {
+                    showAlert("At least one item row is required.");
+                    return;
+                }
+
+                removeButton.closest("tr").remove();
+                renumber();
+                recalc();
+            });
+
+            addItemBtn.addEventListener("click", addRow);
+
+            function validateRows() {
+                let ok = true, firstBad = null;
+                rows().forEach((tr, i) => {
+                    tr.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
+                    const gross = num(val(tr, "Rate")) + num(val(tr, "ServiceRate")) + num(val(tr, "OtherServiceRate"));
+
+                    if (num(val(tr, "Rate")) <= 0) {
+                        ctl(tr, "Rate").classList.add("is-invalid");
+                        ok = false; firstBad = firstBad || { tr, i, msg: "Rate must be greater than zero." };
+                    } else if (num(val(tr, "Discount")) > gross) {
+                        ctl(tr, "Discount").classList.add("is-invalid");
+                        ok = false; firstBad = firstBad || { tr, i, msg: "Discount cannot exceed the amount." };
+                    }
+                });
+                if (!ok) {
+                    showAlert("Row " + (firstBad.i + 1) + ": " + firstBad.msg);
+                    firstBad.tr.scrollIntoView({ block: "center", behavior: "smooth" });
+                }
+                return ok;
+            }
+
+            form.addEventListener("submit", function (e) {
+                if (submitting) { e.preventDefault(); return; }
+                alertBox.innerHTML = "";
+
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    showAlert("Please fill in all required invoice details.");
+                    return;
+                }
+                if (!validateRows()) { e.preventDefault(); return; }
+
+                recalc();
+                renumber();
+                submitting = true;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+            });
+
+            window.addEventListener("pageshow", function (ev) {
+                if (ev.persisted) {
+                    submitting = false;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Update';
+                }
+            });
+
+            // ---- fit the sheet flush under the navbar and to the space left ----
+            const sheet = document.querySelector(".sheet");
+
+            function removeTopSpacing() {
+                let el = sheet.parentElement;
+                while (el && el !== document.documentElement) {
+                    el.style.paddingTop = "0px";
+                    el.style.marginTop = "0px";
+                    el = el.parentElement;
+                }
+                el = sheet;
+                while (el && el !== document.documentElement) {
+                    const prev = el.previousElementSibling;
+                    if (prev) prev.style.marginBottom = "0px";
+                    el = el.parentElement;
+                }
+                document.querySelectorAll("header, nav, .navbar").forEach(n => { n.style.marginBottom = "0px"; });
+            }
+
+            function headerBottom() {
+                let bottom = 0;
+                document.querySelectorAll("header, nav, .navbar").forEach(n => {
+                    if (sheet.closest("header, nav, .navbar") === n) return;
+                    const r = n.getBoundingClientRect();
+                    if (r.height > 0 && r.top < 150 && r.bottom > bottom) bottom = r.bottom;
+                });
+                return bottom;
+            }
+
+            function fitSheet() {
+                if (window.innerWidth < 992) { sheet.style.height = ""; sheet.style.marginTop = ""; return; }
+
+                removeTopSpacing();
+                sheet.style.marginTop = "0px";
+
+                const gap = sheet.getBoundingClientRect().top - headerBottom();
+                if (gap > 0) sheet.style.marginTop = (-gap) + "px";
+
+                const top = sheet.getBoundingClientRect().top;
+                sheet.style.height = Math.max(300, window.innerHeight - top) + "px";
+            }
+            fitSheet();
+            window.addEventListener("resize", fitSheet);
+            window.addEventListener("load", fitSheet);
+            setTimeout(fitSheet, 150);
+
+            renumber();
+            recalc();
+        })();
+    </script>
+}

@@ -1,0 +1,71 @@
+@model KIWI.Models.ThemeSettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+    ViewData["PageTitle"] = "Settings";
+}
+
+<div class="settings-page">
+    <div class="dashboard-heading mb-4">
+        <div>
+            <div class="dashboard-kicker">PREFERENCES</div>
+            <h1 class="dashboard-title">Appearance</h1>
+            <p class="dashboard-subtitle mb-0">Choose a theme for your KIWI workspace.</p>
+        </div>
+    </div>
+
+    <section class="dashboard-panel theme-settings-panel" aria-labelledby="theme-heading">
+        <div class="panel-heading">
+            <div>
+                <h2 class="section-title" id="theme-heading">Theme</h2>
+                <p class="section-caption">Your selection is saved to your account and used across the application.</p>
+            </div>
+            <i class="bi bi-palette panel-accent" aria-hidden="true"></i>
+        </div>
+
+        <form id="themeSettingsForm" asp-controller="Settings" asp-action="SaveTheme" method="post">
+            @Html.AntiForgeryToken()
+            <div class="theme-options" role="radiogroup" aria-label="Application theme">
+                <label class="theme-option">
+                    <input type="radio" name="modeType" value="1" checked="@(Model.ModeType == 1 ? "checked" : null)" />
+                    <span class="theme-option-preview theme-preview-light" aria-hidden="true">
+                        <span class="preview-sidebar"></span>
+                        <span class="preview-page"><span></span><span></span><span></span></span>
+                    </span>
+                    <span class="theme-option-copy">
+                        <strong>Light Mode</strong>
+                        <small>Warm, light surfaces</small>
+                    </span>
+                    <i class="bi bi-check-circle-fill theme-option-check" aria-hidden="true"></i>
+                </label>
+                <label class="theme-option">
+                    <input type="radio" name="modeType" value="2" checked="@(Model.ModeType == 2 ? "checked" : null)" />
+                    <span class="theme-option-preview theme-preview-dark" aria-hidden="true">
+                        <span class="preview-sidebar"></span>
+                        <span class="preview-page"><span></span><span></span><span></span></span>
+                    </span>
+                    <span class="theme-option-copy">
+                        <strong>Dark Mode</strong>
+                        <small>Deep green surfaces</small>
+                    </span>
+                    <i class="bi bi-check-circle-fill theme-option-check" aria-hidden="true"></i>
+                </label>
+            </div>
+            <p id="themeSaveStatus" class="theme-save-status" role="status" aria-live="polite"></p>
+        </form>
+    </section>
+
+    @if (Context.Session.GetInt32("IsAdmin") == 1 && Context.Session.GetInt32("IsSuperAdmin") != 1)
+    {
+        <section class="dashboard-panel mt-4">
+            <div class="panel-heading">
+                <div>
+                    <h2 class="section-title">Invoice Settings</h2>
+                    <p class="section-caption">Configure invoice templates and print options for your company.</p>
+                </div>
+                <a asp-controller="Settings" asp-action="SalesInvoiceTemplate" class="btn btn-outline-primary">
+                    <i class="bi bi-receipt me-1"></i> Configure
+                </a>
+            </div>
+        </section>
+    }
+</div>

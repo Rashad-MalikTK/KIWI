@@ -1,0 +1,691 @@
+@using System.Data
+@using KIWI.Models.IpModels
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model IP_SalesReturnFilterModel
+@{
+    ViewData["Title"] = "Sales Returns";
+
+    // ---------- Data ----------
+    DataTable returns = Model?.Data ?? new DataTable();
+    bool hasRows = returns.Rows.Count > 0;
+
+    // ---------- Safe filter defaults ----------
+    var today = DateTime.Today;
+    var minValid = new DateTime(2000, 1, 1);
+    DateTime fromDate = (Model != null && Model.FromDate > minValid) ? Model.FromDate : today;
+    DateTime toDate = (Model != null && Model.ToDate > minValid) ? Model.ToDate : today;
+
+    // ---------- Safe readers ----------
+    Func<DataRow, string, decimal> Dec = (r, c) =>
+        r.Table.Columns.Contains(c) && r[c] != DBNull.Value ? Convert.ToDecimal(r[c]) : 0m;
+    Func<DataRow, string, string> Txt = (r, c) =>
+        r.Table.Columns.Contains(c) && r[c] != DBNull.Value ? Convert.ToString(r[c]) : "";
+    Func<DataRow, string, string> Dt = (r, c) =>
+        r.Table.Columns.Contains(c) && r[c] != DBNull.Value ? Convert.ToDateTime(r[c]).ToString("dd-MM-yyyy") : "";
+
+    // ---------- Footer totals ----------
+    decimal tNet = 0;
+    int sl = 0;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
+
+<style>
+    /* ===== Page ===== */
+    .sales-return-list {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+        /* ===== Toolbar (joined to the table card) ===== */
+        .sales-return-list .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+            border-radius: 12px 12px 0 0;
+            margin-bottom: -12px;
+        }
+
+            .sales-return-list .bar form {
+                display: contents;
+            }
+
+            .sales-return-list .bar input.form-control,
+            .sales-return-list .bar .date-input {
+                font: inherit;
+                font-size: 13px;
+                min-height: 30px;
+                border-radius: 6px;
+                border: 1px solid #c9d2cf;
+                background: #fff;
+                color: #14211d;
+                padding: 0 12px;
+                box-sizing: border-box;
+            }
+
+            .sales-return-list .bar .date-wrap {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+                .sales-return-list .bar .date-wrap label {
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #4a5753;
+                    margin: 0;
+                    cursor: pointer;
+                }
+
+                .sales-return-list .bar .date-wrap input {
+                    width: 140px;
+                    border-color: #12664a !important;
+                    cursor: pointer;
+                    background: #fff !important;
+                }
+
+            .sales-return-list .bar .invoice-box {
+                width: 180px;
+            }
+
+            .sales-return-list .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                text-decoration: none;
+                transition: background-color .15s, border-color .15s;
+                white-space: nowrap;
+            }
+
+                .sales-return-list .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                    color: #fff;
+                }
+
+                .sales-return-list .bar .btn-green:focus-visible, .sales-return-list .btn-act:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+            .sales-return-list .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+        .sales-return-list #dateError {
+            color: #b42318;
+            font-size: 12px;
+        }
+
+        /* ===== Table card ===== */
+        .sales-return-list .list-scroll {
+            overflow: auto;
+            max-height: calc(100vh - 210px);
+            min-height: 160px;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .sales-return-list table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 760px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sales-return-list th, .sales-return-list td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: right;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .sales-return-list th:nth-child(-n+4), .sales-return-list td:nth-child(-n+4) {
+                text-align: left;
+            }
+
+            .sales-return-list th:last-child, .sales-return-list td:last-child {
+                text-align: center;
+            }
+
+        .sales-return-list thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .sales-return-list tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .sales-return-list tbody td.inv-no {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        .sales-return-list tbody td.net-col {
+            font-weight: 700;
+        }
+
+        .sales-return-list tfoot td {
+            position: sticky;
+            bottom: 0;
+            font-weight: 700;
+            background: #f4f4f2;
+            border-top: 2px solid #14211d;
+            border-bottom: 0;
+        }
+
+        .sales-return-list .empty-row td {
+            text-align: center !important;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+        /* ===== Row action buttons ===== */
+        .sales-return-list .actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sales-return-list .btn-act {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            min-height: 22px;
+            height: 22px;
+            padding: 0;
+            font-size: 12px;
+            border-radius: 4px;
+            background: #12664a;
+            border: 1px solid #12664a;
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color .15s, border-color .15s;
+        }
+
+            .sales-return-list .btn-act:hover {
+                background: #0b4532;
+                border-color: #041f16;
+                color: #fff;
+            }
+
+    /* ===== Date validation ===== */
+    .date-input.is-invalid {
+        border-color: #b42318 !important;
+        box-shadow: 0 0 0 2px rgba(180,35,24,.18);
+    }
+
+    /* ===== Flatpickr (green theme + year dropdown) ===== */
+    .flatpickr-months, .flatpickr-months .flatpickr-month, .flatpickr-weekdays, span.flatpickr-weekday,
+    .flatpickr-current-month .flatpickr-monthDropdown-months {
+        background: #12664a;
+        color: #fff;
+        fill: #fff;
+    }
+
+        .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month, .flatpickr-current-month input.cur-year {
+            color: #fff;
+            fill: #fff;
+        }
+
+    .flatpickr-months {
+        border-radius: 5px 5px 0 0;
+    }
+
+    .flatpickr-day.selected, .flatpickr-day.selected:hover {
+        background: #12664a;
+        border-color: #12664a;
+        color: #fff;
+    }
+
+    .flatpickr-day.today {
+        border-color: #12664a;
+    }
+
+    .flatpickr-calendar {
+        width: 238px;
+        font-size: 12px;
+    }
+
+    .flatpickr-days, .dayContainer {
+        width: 238px;
+        min-width: 238px;
+        max-width: 238px;
+    }
+
+    .flatpickr-day {
+        max-width: 34px;
+        height: 28px;
+        line-height: 28px;
+    }
+
+    .fp-year {
+        border: 0;
+        background: #12664a;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month, .fp-year option {
+            background-color: #12664a !important;
+            color: #fff;
+        }
+
+    /* ===== Dark theme ===== */
+    html[data-theme="dark"] .sales-return-list {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .sales-return-list .bar,
+        html[data-theme="dark"] .sales-return-list .list-scroll {
+            color: #daf1de;
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
+
+            html[data-theme="dark"] .sales-return-list .bar .date-wrap label,
+            html[data-theme="dark"] .sales-return-list .empty-row td {
+                color: #8eb69b !important;
+            }
+
+            html[data-theme="dark"] .sales-return-list .bar input.form-control,
+            html[data-theme="dark"] .sales-return-list .bar .date-input {
+                color: #daf1de !important;
+                background: #0b2b26 !important;
+                border-color: #235347 !important;
+            }
+
+        html[data-theme="dark"] .sales-return-list table th,
+        html[data-theme="dark"] .sales-return-list table td {
+            color: #daf1de;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .sales-return-list thead th,
+        html[data-theme="dark"] .sales-return-list tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
+
+        html[data-theme="dark"] .sales-return-list tbody tr,
+        html[data-theme="dark"] .sales-return-list tbody tr:nth-child(even) {
+            color: #daf1de;
+            background: #0b2b26 !important;
+        }
+
+            html[data-theme="dark"] .sales-return-list tbody tr:hover {
+                background: #163b32 !important;
+            }
+
+        html[data-theme="dark"] .sales-return-list tbody td.inv-no {
+            color: #8eb69b !important;
+        }
+
+    .flatpickr-calendar {
+        z-index: 2000 !important;
+    }
+
+    html[data-theme="dark"] .flatpickr-calendar {
+        color: #daf1de;
+        background: #0b2b26;
+        border-color: #235347;
+        box-shadow: 0 3px 13px #051f20;
+    }
+
+    html[data-theme="dark"] .flatpickr-day {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .flatpickr-day:hover {
+            color: #daf1de;
+            background: #163b32;
+            border-color: #235347;
+        }
+
+    /* ===== Full-bleed: fill the page below the navbar, no gap on any side ===== */
+    :is(div, main, section, article):has(.sales-return-list) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .sales-return-list {
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .sales-return-list .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        .sales-return-list .bar {
+            margin-bottom: 0;
+            border-radius: 8px 8px 0 0;
+            background: #e8f1ed; /* slightly different from the table */
+            border-color: #d3e0da;
+        }
+
+        .sales-return-list .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: none;
+            border-radius: 0;
+            border-bottom: 0;
+        }
+
+    html[data-theme="dark"] .sales-return-list .bar {
+        background: #123a32 !important;
+    }
+</style>
+
+<div class="container-fluid sales-return-list">
+
+    @* ===== Messages ===== *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show auto-dismiss-alert mb-0" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show auto-dismiss-alert mb-0" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+            <div asp-validation-summary="ModelOnly" class="mb-0"></div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @* ===== Toolbar ===== *@
+    <div class="bar">
+        <form id="invoiceFilterForm" asp-controller="Voucher" asp-action="SalesReturn" method="post" novalidate>
+
+            <div class="date-wrap">
+                <label for="FromDate">From</label>
+                <input asp-for="FromDate" id="FromDate" type="text" class="date-input"
+                       value="@fromDate.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="date-wrap">
+                <label for="ToDate">To</label>
+                <input asp-for="ToDate" id="ToDate" type="text" class="date-input"
+                       value="@toDate.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <input asp-for="InvoiceNo" class="form-control invoice-box"
+                   placeholder="Return Invoice No" autocomplete="off" maxlength="50" />
+
+            <button type="submit" class="btn-green"><i class="bi bi-search"></i> Search</button>
+            <a asp-controller="Voucher" asp-action="SalesReturn" class="btn-green" title="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+            <span id="dateError" class="d-none">To Date cannot be before From Date.</span>
+
+            <div class="push">
+                <a asp-controller="Voucher" asp-action="CreateSalesReturn" class="btn-green">
+                    <i class="bi bi-plus-lg"></i> Add Sales Return
+                </a>
+            </div>
+        </form>
+    </div>
+
+    @* ===== List ===== *@
+    <div class="list-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Return Invoice No</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Net Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!hasRows)
+                {
+                    <tr class="empty-row">
+                        <td colspan="6">
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>No sales returns found for the selected filter.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (DataRow row in returns.Rows)
+                    {
+                        var id = Txt(row, "id");
+                        sl++;
+                        var net = Dec(row, "net_amount");
+                        tNet += net;
+
+                        <tr>
+                            <td>@sl</td>
+                            <td class="inv-no">@Txt(row, "invoice_number")</td>
+                            <td style="font-weight:500">@Txt(row, "ledgername")</td>
+                            <td>@Dt(row, "voucher_date")</td>
+                            <td class="net-col">@net.ToString("N2")</td>
+                            <td>
+                                <div class="actions">
+                                    <a asp-controller="Voucher" asp-action="EditSalesReturn" asp-route-id="@id"
+                                       class="btn-act" title="Edit"><i class="bi bi-pencil"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            @if (hasRows)
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="4">Total</td>
+                        <td>@tNet.ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+@* ===== Scripts ===== *@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+<script>
+    // Auto-dismiss success / error alerts
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".auto-dismiss-alert").forEach(function (alertEl) {
+            setTimeout(function () {
+                alertEl.classList.remove("show");
+                setTimeout(function () { alertEl.remove(); }, 150);
+            }, 3000);
+        });
+    });
+
+    // Date pickers (green header + year dropdown)
+    (function () {
+        if (!window.flatpickr) return;
+
+        var form = document.getElementById("invoiceFilterForm");
+        var fromEl = document.getElementById("FromDate");
+        var toEl = document.getElementById("ToDate");
+        var err = document.getElementById("dateError");
+
+        var thisYear = new Date().getFullYear();
+        var earliest = new Date(thisYear - 10, 0, 1);
+        var latest = new Date(); latest.setHours(0, 0, 0, 0);   // no future dates
+
+        // Replace the year number box with a dropdown of years
+        function yearList(fp) {
+            var box = fp.currentYearElement.parentNode;
+            var sel = box.parentNode.querySelector(".fp-year");
+            if (!sel) {
+                sel = document.createElement("select");
+                sel.className = "fp-year";
+                sel.setAttribute("aria-label", "Year");
+                sel.onchange = function () { fp.changeYear(Number(sel.value)); };
+                box.style.display = "none";
+                box.parentNode.appendChild(sel);
+            }
+            var min = fp.config.minDate ? fp.config.minDate.getFullYear() : earliest.getFullYear();
+            var max = fp.config.maxDate ? fp.config.maxDate.getFullYear() : latest.getFullYear();
+            sel.innerHTML = "";
+            for (var y = max; y >= min; y--) sel.add(new Option(y, y));
+            sel.value = fp.currentYear;
+        }
+        var refresh = function (d, str, fp) { yearList(fp); };
+
+        // ---------- Validation ----------
+        function mark(el, bad) {
+            var fp = el._flatpickr;
+            (fp ? fp.altInput : el).classList.toggle("is-invalid", !!bad);
+        }
+        function validate() {
+            var f = fromEl.value, t = toEl.value, iso = /^\d{4}-\d{2}-\d{2}$/;
+            var fBad = false, tBad = false, msg = "";
+
+            if (!iso.test(f) || !iso.test(t)) {
+                fBad = !iso.test(f); tBad = !iso.test(t);
+                msg = (fBad && tBad) ? "Please select both dates."
+                    : fBad ? "Please select From Date." : "Please select To Date.";
+            } else {
+                var fd = new Date(f + "T00:00:00"), td = new Date(t + "T00:00:00");
+                if (isNaN(fd) || isNaN(td)) {
+                    fBad = isNaN(fd); tBad = isNaN(td);
+                    msg = "Invalid date selected.";
+                } else if (fd < earliest || td < earliest) {
+                    fBad = fd < earliest; tBad = td < earliest;
+                    msg = "Date cannot be older than " + earliest.getFullYear() + ".";
+                } else if (fd > latest || td > latest) {
+                    fBad = fd > latest; tBad = td > latest;
+                    msg = "Future dates are not allowed.";
+                } else if (td < fd) {
+                    tBad = true;
+                    msg = "To Date cannot be before From Date.";
+                }
+            }
+
+            mark(fromEl, fBad);
+            mark(toEl, tBad);
+            err.textContent = msg;
+            err.classList.toggle("d-none", !msg);
+            return !msg;
+        }
+
+        var toFp, fromFp;
+        var common = {
+            dateFormat: "Y-m-d",      // value posted to the server
+            altInput: true,           // what the user sees
+            altFormat: "d-m-Y",
+            altInputClass: "date-input",
+            disableMobile: true,
+            allowInput: false,
+            clickOpens: false,
+            appendTo: document.body,
+            onReady: refresh, onOpen: refresh, onMonthChange: refresh, onYearChange: refresh
+        };
+
+        fromFp = flatpickr(fromEl, Object.assign({}, common, {
+            minDate: earliest,
+            maxDate: toEl.value || latest,
+            onChange: function (sel, str) {
+                if (!str) return;
+                toFp.set("minDate", str);                       // To cannot be before From
+                if (toEl.value && toEl.value < str) toFp.setDate(str, true);
+                validate();
+            }
+        }));
+
+        toFp = flatpickr(toEl, Object.assign({}, common, {
+            minDate: fromEl.value || earliest,
+            maxDate: latest,
+            onChange: function (sel, str) {
+                if (str) fromFp.set("maxDate", str);            // From cannot be after To
+                validate();
+            }
+        }));
+
+        function toggleDatePicker(instance, event) {
+            event.preventDefault();
+            if (instance.isOpen) {
+                instance.close();
+                return;
+            }
+            if (fromFp !== instance) fromFp.close();
+            if (toFp !== instance) toFp.close();
+            instance.open();
+        }
+
+        fromFp.altInput.addEventListener("click", function (e) { toggleDatePicker(fromFp, e); });
+        toFp.altInput.addEventListener("click", function (e) { toggleDatePicker(toFp, e); });
+        document.querySelectorAll(".date-wrap label").forEach(function (label) {
+            label.addEventListener("click", function (e) {
+                toggleDatePicker(label.getAttribute("for") === "FromDate" ? fromFp : toFp, e);
+            });
+        });
+
+        form.addEventListener("submit", function (e) {
+            if (!validate()) e.preventDefault();
+        });
+    })();
+</script>
+
+<script>
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".sales-return-list");
+        if (!el) return;
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+    })();
+</script>

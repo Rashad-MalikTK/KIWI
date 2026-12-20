@@ -1,0 +1,485 @@
+@using KIWI.Models.IpModels
+@model Ip_ProfitLossReport
+
+@{
+    ViewData["Title"] = "Profit and Loss Report";
+    var selectedRange = ViewBag.Range as string ?? "month";
+    var fromDate = Model?.FromDate ?? DateTime.Today.AddDays(1 - DateTime.Today.Day);
+    var toDate = Model?.ToDate ?? DateTime.Today;
+    var isProfit = (Model?.NetProfit ?? 0) >= 0;
+    var resultLabel = isProfit ? "Net Profit" : "Net Loss";
+    var resultClass = isProfit ? "profit" : "loss";
+    var dateClass = selectedRange == "custom" ? "" : "d-none";
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    /* ===== Full-bleed: fill the page below the navbar ===== */
+    :is(div, main, section, article):has(.pl-report) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    /* ===== Page ===== */
+    .pl-report {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .pl-report .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        /* ===== Toolbar ===== */
+        .pl-report .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .pl-report .bar .title {
+                font-size: 13px;
+                font-weight: 600;
+                color: #4a5753;
+                margin: 0;
+            }
+
+            .pl-report .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+            .pl-report .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color .15s, border-color .15s;
+            }
+
+                .pl-report .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                }
+
+                .pl-report .bar .btn-green:focus-visible,
+                .pl-report .btn-details:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+        /* ===== Table ===== */
+        .pl-report .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+        }
+
+        .pl-report table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 700px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pl-report th, .pl-report td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .pl-report th.num, .pl-report td.num {
+                text-align: right;
+            }
+
+        .pl-report thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .pl-report tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .pl-report tbody td.inv-no {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        /* Total row stays visible at the bottom while scrolling */
+        .pl-report tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            font-weight: 700;
+            background: #e8f1ed;
+            border-top: 1px solid #d3e0da;
+        }
+
+        .pl-report .btn-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 8px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            color: #12664a;
+            text-decoration: none;
+        }
+
+            .pl-report .btn-details:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+        .pl-report .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+    /* ===== Dark theme ===== */
+    html[data-theme="dark"] .pl-report {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .pl-report .bar {
+            background: #123a32 !important;
+            border-color: #235347 !important;
+        }
+
+            html[data-theme="dark"] .pl-report .bar .title,
+            html[data-theme="dark"] .pl-report .empty-row td {
+                color: #8eb69b !important;
+            }
+
+        html[data-theme="dark"] .pl-report .list-scroll {
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .pl-report table th,
+        html[data-theme="dark"] .pl-report table td {
+            color: #daf1de;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .pl-report thead th,
+        html[data-theme="dark"] .pl-report tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
+
+        html[data-theme="dark"] .pl-report tbody tr {
+            background: #0b2b26 !important;
+        }
+
+            html[data-theme="dark"] .pl-report tbody tr:hover {
+                background: #163b32 !important;
+            }
+
+        html[data-theme="dark"] .pl-report tbody td.inv-no {
+            color: #8eb69b !important;
+        }
+
+        html[data-theme="dark"] .pl-report .btn-details {
+            color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .pl-report .btn-details:hover {
+                background: #8eb69b;
+                color: #0b2b26;
+            }
+
+    /* ===== Period filter ===== */
+    .pl-report .bar form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+        .pl-report .bar form label {
+            margin: 0;
+            font-weight: 600;
+            color: #4a5753;
+        }
+
+    .pl-report .bar .form-select, .pl-report .bar .form-control {
+        width: 170px;
+        min-height: 30px;
+        padding-top: 0;
+        padding-bottom: 0;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 6px;
+        border: 1px solid #12664a;
+        background-color: #fff;
+        color: #14211d;
+    }
+
+    /* ===== Summary strip ===== */
+    .pl-report .summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        background: #fff;
+        border: 1px solid #e3e8e6;
+        border-bottom: 0;
+    }
+
+    .pl-report .stat {
+        padding: 8px 12px;
+        border-right: 1px solid #e3e8e6;
+    }
+
+        .pl-report .stat span, .pl-report .stat small {
+            display: block;
+            color: #4a5753;
+        }
+
+        .pl-report .stat strong {
+            display: block;
+            font-size: 18px;
+            font-variant-numeric: tabular-nums;
+        }
+
+    .pl-report .profit strong, .pl-report .pl-income {
+        color: #12664a;
+    }
+
+    .pl-report .loss strong {
+        color: #b91c1c;
+    }
+
+    .pl-report .pl-expense {
+        color: #b45309;
+    }
+
+    .pl-report td.pl-income, .pl-report td.pl-expense {
+        font-weight: 600;
+    }
+
+    .pl-report td.wrap {
+        white-space: normal;
+    }
+
+    html[data-theme="dark"] .pl-report .summary,
+    html[data-theme="dark"] .pl-report .stat {
+        background: #0b2b26;
+        border-color: #235347;
+    }
+
+        html[data-theme="dark"] .pl-report .stat span,
+        html[data-theme="dark"] .pl-report .stat small,
+        html[data-theme="dark"] .pl-report .bar form label {
+            color: #8eb69b;
+        }
+
+    html[data-theme="dark"] .pl-report .profit strong,
+    html[data-theme="dark"] .pl-report table td.pl-income {
+        color: #8eb69b;
+    }
+
+    html[data-theme="dark"] .pl-report .loss strong {
+        color: #fca5a5;
+    }
+
+    html[data-theme="dark"] .pl-report table td.pl-expense {
+        color: #fbbf24;
+    }
+
+    html[data-theme="dark"] .pl-report .bar .form-select,
+    html[data-theme="dark"] .pl-report .bar .form-control {
+        color-scheme: dark;
+        color: #daf1de !important;
+        background-color: #0b2b26 !important;
+        border-color: #235347 !important;
+    }
+
+    /* Small screens: let the page scroll normally */
+    @@media (max-width: 768px) {
+        .pl-report {
+            overflow: visible;
+        }
+
+            .pl-report .list-scroll {
+                flex: none;
+            }
+    }
+
+    /* ===== Print: show the whole table, hide the toolbar and actions ===== */
+    @@media print {
+        .pl-report {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+        }
+
+            .pl-report .bar,
+            .pl-report [data-export-ignore] {
+                display: none !important;
+            }
+
+            .pl-report .list-scroll {
+                overflow: visible !important;
+                border: 0;
+            }
+
+            .pl-report table {
+                min-width: 0;
+            }
+
+            .pl-report thead th,
+            .pl-report tfoot td {
+                position: static;
+            }
+            /* Print the total once, not on every page */
+            .pl-report tfoot {
+                display: table-row-group;
+            }
+    }
+</style>
+
+<div class="container-fluid report-page pl-report">
+    <div class="bar">
+        <h4 class="title"><i class="bi bi-pie-chart me-1"></i>Profit and Loss Report</h4>
+
+        <form asp-controller="Report" asp-action="ProfitLossReport" method="get">
+            <label for="range">Period</label>
+            <select class="form-select" id="range" name="range" onchange="toggleCustomDates(this.value)">
+                <option value="today" selected="@(selectedRange == "today" ? "selected" : null)">Today</option>
+                <option value="week" selected="@(selectedRange == "week" ? "selected" : null)">This Week</option>
+                <option value="month" selected="@(selectedRange == "month" ? "selected" : null)">This Month</option>
+                <option value="year" selected="@(selectedRange == "year" ? "selected" : null)">This Year</option>
+                <option value="custom" selected="@(selectedRange == "custom" ? "selected" : null)">Custom Date Range</option>
+            </select>
+
+            <label class="custom-date-field @dateClass" for="fromDate">From</label>
+            <input class="form-control custom-date-field @dateClass" type="date" id="fromDate" name="fromDate" value="@fromDate.ToString("yyyy-MM-dd")" />
+
+            <label class="custom-date-field @dateClass" for="toDate">To</label>
+            <input class="form-control custom-date-field @dateClass" type="date" id="toDate" name="toDate" value="@toDate.ToString("yyyy-MM-dd")" />
+
+            <button type="submit" class="btn-green"><i class="bi bi-arrow-repeat"></i> Update Report</button>
+        </form>
+
+        <div class="push">
+            <button type="button" class="btn-green" data-export-table="profitLossReportTable">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </button>
+            <button type="button" class="btn-green" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
+        </div>
+    </div>
+
+    <div class="summary">
+        <div class="stat"><span>Total Income</span><strong>@((Model?.TotalIncome ?? 0).ToString("N2"))</strong><small>Money earned from sales</small></div>
+        <div class="stat"><span>Total Expenses</span><strong>@((Model?.TotalExpenses ?? 0).ToString("N2"))</strong><small>Money spent on purchases</small></div>
+        <div class="stat @resultClass"><span>Gross Profit</span><strong>@Math.Abs(Model?.GrossProfit ?? 0).ToString("N2")</strong><small>Income minus expenses</small></div>
+        <div class="stat @resultClass"><span>@resultLabel</span><strong>@Math.Abs(Model?.NetProfit ?? 0).ToString("N2")</strong><small>@((Model?.ProfitLossPercentage ?? 0).ToString("N2"))% of income</small></div>
+        <div class="stat"><span>Period</span><strong>@fromDate.ToString("dd MMM yyyy")</strong><small>to @toDate.ToString("dd MMM yyyy")</small></div>
+    </div>
+
+    <div class="list-scroll">
+        <table id="profitLossReportTable">
+            <thead>
+                <tr>
+                    <th>Sl No</th>
+                    <th>Date</th>
+                    <th>Invoice</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th class="num">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model?.Details == null || Model.Details.Count == 0)
+                {
+                    <tr class="empty-row">
+                        <td colspan="6"><i class="bi bi-inbox fs-4 d-block mb-1"></i>No transactions found for this period.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var detail in Model.Details)
+                    {
+                        var income = detail.TransactionType.Equals("Sales", StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td>@detail.SlNo</td>
+                            <td>@(detail.TransactionDate == DateTime.MinValue ? "" : detail.TransactionDate.ToString("dd-MM-yyyy"))</td>
+                            <td class="inv-no">@detail.InvoiceNumber</td>
+                            <td class="@(income ? "pl-income" : "pl-expense")">@detail.TransactionType</td>
+                            <td class="wrap">@detail.Description</td>
+                            <td class="num">@detail.Amount.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function toggleCustomDates(value) {
+        document.querySelectorAll('.custom-date-field').forEach(function (element) {
+            element.classList.toggle('d-none', value !== 'custom');
+        });
+    }
+
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".pl-report");
+        if (!el) return;
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = window.innerWidth <= 768 ? "auto" : Math.max(360, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () { el.style.height = "auto"; });
+        window.addEventListener("afterprint", fit);
+    })();
+</script>

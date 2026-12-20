@@ -1,0 +1,323 @@
+﻿@using KIWI.Models.IpModels;
+@model Ip_Register
+@{
+    ViewData["Title"] = "Register";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+                background: linear-gradient(135deg, #0f766e, #0369a1);
+                padding: 24px 0;
+            }
+
+            .form-control:focus {
+                background: #ffffff;
+                border-color: #0d9488;
+                box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+            }
+
+            .btn-login {
+                width: 100%;
+                padding: 12px;
+                margin-top: 6px;
+                font-size: 16px;
+                font-weight: 600;
+                color: #ffffff;
+                background: #0d9488;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: background 0.2s, transform 0.1s;
+            }
+
+                .btn-login:hover {
+                    background: #0f766e;
+                }
+
+                .btn-login:active {
+                    transform: scale(0.98);
+                }
+
+                .btn-login:disabled {
+                    background: #9ca3af;
+                    cursor: not-allowed;
+                    transform: none;
+                }
+
+            .login-card {
+                width: 100%;
+                max-width: 460px;
+                margin: 16px;
+                padding: 36px 32px;
+                background: #ffffff;
+                border-radius: 14px;
+                box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            }
+
+                .login-card h2 {
+                    margin: 0 0 6px;
+                    text-align: center;
+                    color: #1f2937;
+                    font-size: 26px;
+                }
+
+                .login-card .subtitle {
+                    margin: 0 0 26px;
+                    text-align: center;
+                    color: #6b7280;
+                    font-size: 14px;
+                }
+
+            .form-row {
+                display: flex;
+                gap: 14px;
+            }
+
+                .form-row .form-group {
+                    flex: 1;
+                }
+
+            .form-group {
+                margin-bottom: 18px;
+            }
+
+                .form-group label {
+                    display: block;
+                    margin-bottom: 6px;
+                    color: #374151;
+                    font-size: 14px;
+                    font-weight: 600;
+                }
+
+            .form-control {
+                width: 100%;
+                padding: 11px 14px;
+                font-size: 15px;
+                color: #111827;
+                background: #f9fafb;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                outline: none;
+                transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            }
+
+            .field-validation-error,
+            .validation-summary-errors {
+                display: block;
+                margin-top: 5px;
+                color: #dc2626;
+                font-size: 13px;
+            }
+
+                .validation-summary-errors ul {
+                    margin: 0 0 14px;
+                    padding: 10px 14px 10px 30px;
+                    background: #fef2f2;
+                    border-radius: 8px;
+                }
+
+            .input-validation-error {
+                border-color: #dc2626;
+            }
+
+            .input-valid {
+                border-color: #16a34a;
+            }
+
+            .btn-back {
+                display: block;
+                width: 100%;
+                padding: 12px;
+                margin-top: 10px;
+                font-size: 16px;
+                font-weight: 600;
+                text-align: center;
+                text-decoration: none;
+                color: #0d9488;
+                background: #ffffff;
+                border: 1px solid #0d9488;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: background 0.2s, color 0.2s;
+            }
+
+                .btn-back:hover {
+                    background: #f0fdfa;
+                    color: #0f766e;
+                }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("Alert")
+    <div class="login-card">
+        <h2>Create Account</h2>
+        <p class="subtitle">Sign up to get started</p>
+
+        @using (Html.BeginForm("UserRegisterSubmit", "Account", FormMethod.Post,
+                new { id = "registerForm", novalidate = "novalidate" }))
+        {
+            @Html.ValidationSummary(true)
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Username)
+                @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Enter username" })
+                @Html.ValidationMessageFor(m => m.Username)
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Password)
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Enter password" })
+                @Html.ValidationMessageFor(m => m.Password)
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Email)
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Enter email" })
+                @Html.ValidationMessageFor(m => m.Email)
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Address)
+                @Html.TextBoxFor(m => m.Address, new { @class = "form-control", placeholder = "Enter address" })
+                @Html.ValidationMessageFor(m => m.Address)
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.BranchId, "Branch")
+                @Html.DropDownListFor(m => m.BranchId, (SelectList)ViewBag.BranchList,
+                "-- Select Branch --",
+                new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.BranchId)
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Pincode)
+                    @Html.TextBoxFor(m => m.Pincode, new { @class = "form-control", placeholder = "Pincode" })
+                    @Html.ValidationMessageFor(m => m.Pincode)
+                </div>
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Adhar)
+                    @Html.TextBoxFor(m => m.Adhar, new { @class = "form-control", placeholder = "Aadhar number" })
+                    @Html.ValidationMessageFor(m => m.Adhar)
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Mobile)
+                    @Html.TextBoxFor(m => m.Mobile, new { @class = "form-control", placeholder = "Mobile number" })
+                    @Html.ValidationMessageFor(m => m.Mobile)
+                </div>
+                <div class="form-group">
+                    @Html.LabelFor(m => m.AlternateMobile, "Alternate Mobile (optional)")
+                    @Html.TextBoxFor(m => m.AlternateMobile, new { @class = "form-control", placeholder = "Alternate mobile" })
+                    @Html.ValidationMessageFor(m => m.AlternateMobile)
+                </div>
+            </div>
+
+            <button type="submit" id="btnRegister" class="btn-login" disabled>Register</button>
+            <a href="@Url.Action("Login", "Account")" class="btn-back">Back</a>
+        }
+    </div>
+
+    <script>
+            (function () {
+                var form = document.getElementById("registerForm");
+                var btn = document.getElementById("btnRegister");
+                var required = {
+                    Username: "Username is required.",
+                    Password: "Password is required.",
+                    Email: "Email is required.",
+                    Address: "Address is required.",
+                    BranchId: "Please select a branch.",
+                    Pincode: "Pincode is required.",
+                    Adhar: "Aadhar number is required.",
+                    Mobile: "Mobile number is required."
+                };
+
+                var touched = {};
+
+                function getValue(name) {
+                    var v = document.getElementById(name).value;
+                    return name === "Password" ? v : v.trim();
+                }
+
+                function showError(name, msg) {
+                    var input = document.getElementById(name);
+                    var span = form.querySelector('[data-valmsg-for="' + name + '"]');
+                    if (msg) {
+                        input.classList.add("input-validation-error");
+                        input.classList.remove("input-valid");
+                    } else {
+                        input.classList.remove("input-validation-error");
+                        input.classList.add("input-valid");
+                    }
+                    if (span) {
+                        span.textContent = msg;
+                        span.className = msg ? "field-validation-error" : "field-validation-valid";
+                    }
+                }
+                function validateField(name, forceShow) {
+                    var filled = getValue(name) !== "";
+                    if (touched[name] || forceShow) {
+                        showError(name, filled ? "" : required[name]);
+                    }
+                    return filled;
+                }
+
+                function validateAll(forceShow) {
+                    var ok = true;
+                    for (var name in required) {
+                        if (!validateField(name, forceShow)) ok = false;
+                    }
+                    return ok;
+                }
+
+                function updateButton() {
+                    btn.disabled = !validateAll(false);
+                }
+
+                Object.keys(required).forEach(function (name) {
+                    var el = document.getElementById(name);
+                    el.addEventListener("input", function () {
+                        touched[name] = true;
+                        validateField(name, false);
+                        updateButton();
+                    });
+                    el.addEventListener("blur", function () {
+                        touched[name] = true;
+                        validateField(name, false);
+                        updateButton();
+                    });
+                });
+
+                form.addEventListener("submit", function (e) {
+                    if (!validateAll(true)) {
+                        e.preventDefault();
+                        var firstBad = form.querySelector(".input-validation-error");
+                        if (firstBad) firstBad.focus();
+                    }
+                });
+
+                updateButton();
+                setTimeout(updateButton, 300);
+            })();
+    </script>
+</body>
+</html>

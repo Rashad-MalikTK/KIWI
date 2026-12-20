@@ -1,0 +1,177 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model KIWI.Models.IpModels.Ip_ItemStock
+
+@{
+    ViewData["Title"] = "Edit Item";
+    var itemGroups = ViewBag.ItemGroups as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+}
+
+<style>
+    .form-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        overflow: hidden;
+    }
+
+        .form-card .form-card-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+            .form-card .form-card-header h5 {
+                margin: 0;
+                font-size: 17px;
+                font-weight: 600;
+            }
+
+            .form-card .form-card-header p {
+                margin: 3px 0 0;
+                color: #9ca3af;
+                font-size: 13px;
+            }
+
+        .form-card .form-body {
+            padding: 30px;
+        }
+
+        .form-card .form-label,
+        .form-card .form-check-label {
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            min-height: 45px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-card .form-actions {
+            border-top: 1px solid #e5e7eb;
+            margin-top: 25px;
+            padding-top: 22px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Edit Item</h2>
+            <p class="text-muted mb-0">Update stock item information</p>
+        </div>
+
+        <a asp-controller="Master"
+           asp-action="Item"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Items
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <h5>Stock Item Information</h5>
+            <p>Update the selected stock item</p>
+        </div>
+
+        <div class="form-body">
+
+            @using (Html.BeginForm("EditItem", "Master", FormMethod.Post, new { id = "itemForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <input asp-for="Id" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-4">
+
+                    <!-- ITEM NAME -->
+                    <div class="col-md-6">
+                        <label asp-for="StockItemName" class="form-label">
+                            Item Name <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="StockItemName"
+                               class="form-control"
+                               placeholder="Enter item name"
+                               autocomplete="off"
+                               required />
+                        <span asp-validation-for="StockItemName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ITEM CODE -->
+                    <div class="col-md-6">
+                        <label asp-for="StockItemCode" class="form-label">
+                            Item Code <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="StockItemCode"
+                               class="form-control"
+                               placeholder="Example: ITM001"
+                               autocomplete="off"
+                               required />
+                        <span asp-validation-for="StockItemCode" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ITEM GROUP -->
+                    <div class="col-md-6">
+                        <label asp-for="ItemGroupId" class="form-label">
+                            Item Group <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="ItemGroupId" asp-items="itemGroups" class="form-select" required>
+                            <option value="">-- Select Item Group --</option>
+                        </select>
+                        <span asp-validation-for="ItemGroupId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- STATUS -->
+                    <div class="col-md-6">
+                        <label class="form-label">Status</label>
+                        <div class="form-control d-flex align-items-center">
+                            <div class="form-check form-switch mb-0">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label asp-for="IsActive" class="form-check-label">Active</label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a asp-controller="Master"
+                       asp-action="Item"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Update Item
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,405 @@
+@using KIWI.Models.IpModels
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model IReadOnlyList<Ip_LedgerDetailedReport>
+
+@{
+    ViewData["Title"] = "Detailed Ledger Report";
+    var ledgers = ViewBag.Ledgers as List<SelectListItem> ?? new List<SelectListItem>();
+    var selectedLedgerId = ViewBag.SelectedLedgerId as int?;
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+<style>
+    /* ===== Full-bleed: fill the page below the navbar ===== */
+    :is(div, main, section, article):has(.ledger-detail) {
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    /* ===== Page ===== */
+    .ledger-detail {
+        font-family: 'IBM Plex Sans', sans-serif;
+        color: #14211d;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        padding: 0 12px !important; /* space on left and right only */
+        box-sizing: border-box;
+        width: 100%;
+        height: calc(100vh - 56px); /* refined by script below */
+        overflow: hidden;
+    }
+
+        .ledger-detail .alert {
+            margin: 0 !important;
+            border-radius: 0;
+        }
+
+        /* ===== Toolbar ===== */
+        .ledger-detail .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #e8f1ed;
+            border: 1px solid #d3e0da;
+            border-bottom: 0;
+            border-radius: 8px 8px 0 0;
+        }
+
+            .ledger-detail .bar .title {
+                font-size: 13px;
+                font-weight: 600;
+                color: #4a5753;
+                margin: 0;
+            }
+
+            .ledger-detail .bar .push {
+                margin-left: auto;
+                display: flex;
+                gap: 8px;
+            }
+
+            .ledger-detail .bar .btn-green {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                font: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                min-height: 30px;
+                padding: 0 12px;
+                border-radius: 6px;
+                background: #12664a;
+                border: 1px solid #0b4532;
+                color: #fff;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color .15s, border-color .15s;
+            }
+
+                .ledger-detail .bar .btn-green:hover {
+                    background: #0b4532;
+                    border-color: #041f16;
+                }
+
+                .ledger-detail .bar .btn-green:focus-visible,
+                .ledger-detail .btn-details:focus-visible {
+                    outline: 2px solid #f59e0b;
+                    outline-offset: 2px;
+                }
+
+        /* ===== Table ===== */
+        .ledger-detail .list-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            background: #fff;
+            border: 1px solid #e3e8e6;
+            border-bottom: 0;
+        }
+
+        .ledger-detail table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 700px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ledger-detail th, .ledger-detail td {
+            padding: 4px 10px;
+            white-space: nowrap;
+            text-align: left;
+            border-bottom: 1px solid #e3e8e6;
+        }
+
+            .ledger-detail th.num, .ledger-detail td.num {
+                text-align: right;
+            }
+
+        .ledger-detail thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            background: #f4f4f2;
+        }
+
+        .ledger-detail tbody tr:hover {
+            background: #f7f7f5;
+        }
+
+        .ledger-detail tbody td.inv-no {
+            font-weight: 600;
+            color: #12664a;
+        }
+
+        /* Total row stays visible at the bottom while scrolling */
+        .ledger-detail tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+            font-weight: 700;
+            background: #e8f1ed;
+            border-top: 1px solid #d3e0da;
+        }
+
+        .ledger-detail .btn-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 8px;
+            border: 1px solid #12664a;
+            border-radius: 6px;
+            color: #12664a;
+            text-decoration: none;
+        }
+
+            .ledger-detail .btn-details:hover {
+                background: #12664a;
+                color: #fff;
+            }
+
+        .ledger-detail .empty-row td {
+            text-align: center;
+            color: #4a5753;
+            padding: 28px 10px;
+        }
+
+    /* ===== Dark theme ===== */
+    html[data-theme="dark"] .ledger-detail {
+        color: #daf1de;
+    }
+
+        html[data-theme="dark"] .ledger-detail .bar {
+            background: #123a32 !important;
+            border-color: #235347 !important;
+        }
+
+            html[data-theme="dark"] .ledger-detail .bar .title,
+            html[data-theme="dark"] .ledger-detail .empty-row td {
+                color: #8eb69b !important;
+            }
+
+        html[data-theme="dark"] .ledger-detail .list-scroll {
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .ledger-detail table th,
+        html[data-theme="dark"] .ledger-detail table td {
+            color: #daf1de;
+            border-color: #235347 !important;
+        }
+
+        html[data-theme="dark"] .ledger-detail thead th,
+        html[data-theme="dark"] .ledger-detail tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
+
+        html[data-theme="dark"] .ledger-detail tbody tr {
+            background: #0b2b26 !important;
+        }
+
+            html[data-theme="dark"] .ledger-detail tbody tr:hover {
+                background: #163b32 !important;
+            }
+
+        html[data-theme="dark"] .ledger-detail tbody td.inv-no {
+            color: #8eb69b !important;
+        }
+
+        html[data-theme="dark"] .ledger-detail .btn-details {
+            color: #8eb69b;
+            border-color: #8eb69b;
+        }
+
+            html[data-theme="dark"] .ledger-detail .btn-details:hover {
+                background: #8eb69b;
+                color: #0b2b26;
+            }
+
+    /* ===== Ledger filter ===== */
+    .ledger-detail .bar form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+        .ledger-detail .bar form label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5753;
+            margin: 0;
+        }
+
+    .ledger-detail .bar select.form-select {
+        width: 280px;
+        max-width: 100%;
+        min-height: 30px;
+        padding: 0 32px 0 12px;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 6px;
+        border: 1px solid #12664a;
+        background-color: #fff;
+        color: #14211d;
+    }
+
+    html[data-theme="dark"] .ledger-detail .bar form label {
+        color: #8eb69b;
+    }
+
+    html[data-theme="dark"] .ledger-detail .bar select.form-select {
+        color: #daf1de !important;
+        background-color: #0b2b26 !important;
+        border-color: #235347 !important;
+    }
+
+    /* ===== Print: show the whole table, hide the toolbar and actions ===== */
+    @@media print {
+        .ledger-detail {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+        }
+
+            .ledger-detail .bar,
+            .ledger-detail [data-export-ignore] {
+                display: none !important;
+            }
+
+            .ledger-detail .list-scroll {
+                overflow: visible !important;
+                border: 0;
+            }
+
+            .ledger-detail table {
+                min-width: 0;
+            }
+
+            .ledger-detail thead th,
+            .ledger-detail tfoot td {
+                position: static;
+            }
+            /* Print the total once, not on every page */
+            .ledger-detail tfoot {
+                display: table-row-group;
+            }
+    }
+</style>
+
+<div class="container-fluid report-page ledger-detail">
+
+    @* ===== Messages ===== *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show mb-0" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* ===== Toolbar ===== *@
+    <div class="bar">
+        <h4 class="title"><i class="bi bi-journal-text me-1"></i>Detailed Ledger Report</h4>
+
+        <form asp-controller="Report" asp-action="LedgerDetailedReport" method="get">
+            <label for="ledgerId">Ledger</label>
+            <select id="ledgerId" name="ledgerId" class="form-select" required>
+                <option value="">-- Select Ledger --</option>
+                @foreach (var ledger in ledgers)
+                {
+                    <option value="@ledger.Value" selected="@ledger.Selected">@ledger.Text</option>
+                }
+            </select>
+            <button type="submit" class="btn-green"><i class="bi bi-search"></i> View Report</button>
+        </form>
+
+        <div class="push">
+            <button type="button" class="btn-green" data-export-table="ledgerDetailedReportTable">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </button>
+            <button type="button" class="btn-green" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
+        </div>
+    </div>
+
+    @* ===== List ===== *@
+    <div class="list-scroll">
+        <table id="ledgerDetailedReportTable">
+            <thead>
+                <tr>
+                    <th>Ledger Name</th>
+                    <th>Invoice Number</th>
+                    <th class="num">Credit</th>
+                    <th class="num">Debit</th>
+                    <th>Transaction Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || Model.Count == 0)
+                {
+                    <tr class="empty-row">
+                        <td colspan="5">
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                            @(selectedLedgerId.HasValue ? "No transactions found for the selected ledger." : "Select a ledger to view its transactions.")
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var transaction in Model)
+                    {
+                        <tr>
+                            <td>@transaction.LedgerName</td>
+                            <td class="inv-no">@transaction.InvoiceNumber</td>
+                            <td class="num">@transaction.Credit.ToString("N2")</td>
+                            <td class="num">@transaction.Debit.ToString("N2")</td>
+                            <td>@(transaction.TransactionDate == DateTime.MinValue ? "" : transaction.TransactionDate.ToString("dd-MM-yyyy HH:mm"))</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="2">Total</td>
+                        <td class="num">@Model.Sum(x => x.Credit).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.Debit).ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>
+
+<script>
+    // Stretch the page from just under the navbar to the bottom of the window
+    (function () {
+        var el = document.querySelector(".ledger-detail");
+        if (!el) return;
+        function fit() {
+            var top = el.getBoundingClientRect().top + window.pageYOffset;
+            el.style.height = Math.max(240, window.innerHeight - top) + "px";
+        }
+        fit();
+        window.addEventListener("load", fit);
+        window.addEventListener("resize", fit);
+        window.addEventListener("beforeprint", function () { el.style.height = "auto"; });
+        window.addEventListener("afterprint", fit);
+    })();
+</script>

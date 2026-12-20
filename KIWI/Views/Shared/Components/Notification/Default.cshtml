@@ -1,0 +1,63 @@
+@model KIWI.Models.InventoryNotificationSummary
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    int lowStockCount = Model.LowStockItems.Count;
+    bool hasNotifications = lowStockCount > 0 || Model.LastWeekBestSeller != null;
+}
+<div class="dropdown notification-dropdown">
+    <button class="notification-btn dropdown-toggle @(lowStockCount > 0 ? "notification-alert" : "")"
+            type="button"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            aria-expanded="false"
+            aria-label="Notifications@(lowStockCount > 0 ? $", {lowStockCount} low-stock alerts" : "")"
+            title="Notifications">
+        <i data-lucide="bell" aria-hidden="true"></i>
+        @if (lowStockCount > 0)
+        {
+            <span class="notification-count">@(lowStockCount > 99 ? "99+" : lowStockCount.ToString())</span>
+            <span class="notification-dot" aria-hidden="true"></span>
+        }
+    </button>
+    <div class="dropdown-menu dropdown-menu-end notification-menu p-0">
+        <div class="notification-menu-heading">
+            <strong>Notifications</strong>
+            @if (lowStockCount > 0)
+            {
+                <span class="badge bg-danger">@lowStockCount low stock</span>
+            }
+        </div>
+        @if (!hasNotifications)
+        {
+            <div class="notification-empty">
+                <i class="bi bi-bell-slash" aria-hidden="true"></i>
+                <strong>No notifications</strong>
+                <span>There are no low-stock alerts right now.</span>
+            </div>
+        }
+        else
+        {
+            <div class="notification-menu-items">
+                @foreach (var item in Model.LowStockItems.Take(5))
+                {
+                    <div class="notification-menu-item">
+                        <span class="notification-item-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+                        <span><strong>@item.ItemName</strong><small>@item.AvailableQuantity pieces available</small></span>
+                    </div>
+                }
+                @if (Model.LowStockItems.Count > 5)
+                {
+                    <div class="notification-more">And @(Model.LowStockItems.Count - 5) more low-stock items</div>
+                }
+                @if (Model.LastWeekBestSeller != null)
+                {
+                    <div class="notification-menu-item">
+                        <span class="notification-item-icon notification-item-success"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+                        <span><strong>Last week's best seller</strong><small>@Model.LastWeekBestSeller.ItemName — @Model.LastWeekBestSeller.QuantitySold sold</small></span>
+                    </div>
+                }
+            </div>
+        }
+        <a asp-controller="Notifications" asp-action="Index" class="notification-view-all">View all notifications</a>
+    </div>
+</div>

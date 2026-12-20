@@ -1,0 +1,623 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using System.Linq
+@using System.Text.Json
+@using Microsoft.AspNetCore.Http
+@using KIWI.Models.IpModels
+@{
+    var controllerName = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var actionName = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    // ---------- permissions of the logged-in user (stored in session at login) ----------
+    // Only the screen-level rows (head is empty) are used for the menu,
+    // e.g. "Voucher Type", "Stock Report". Add/Update/Delete rows are ignored here.
+    var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    string? permissionJson = Context.Session.GetString("Permissions");
+    if (!string.IsNullOrEmpty(permissionJson))
+    {
+        using (var permissionDoc = JsonDocument.Parse(permissionJson))
+        {
+            foreach (var p in permissionDoc.RootElement.EnumerateArray())
+            {
+                bool isChecked = p.TryGetProperty("Checked", out var c) && c.ValueKind == JsonValueKind.True;
+                if (isChecked && p.TryGetProperty("FunctionName", out var f))
+                {
+                    string? name = f.GetString();
+                    if (!string.IsNullOrWhiteSpace(name)) allowed.Add(name.Trim());
+                }
+            }
+        }
+    }
+
+    bool Can(string functionName) => allowed.Contains(functionName);
+    bool CanAny(params string[] functionNames) => functionNames.Any(n => allowed.Contains(n));
+    bool isAdmin = Context.Session.GetInt32("IsAdmin") == 1;
+    bool isSuperAdmin = Context.Session.GetInt32("IsSuperAdmin") == 1;
+    bool isAssignedBranchUser = !isAdmin && !isSuperAdmin;
+    string assignedBranchName = Context.Session.GetString("BranchName") ?? "";
+    bool isPrivilegedBranchUser = isAdmin || isSuperAdmin;
+    bool canSwitchBranch = controllerName.Equals("Dashboard", StringComparison.OrdinalIgnoreCase)
+        && actionName.Equals("Dashboard", StringComparison.OrdinalIgnoreCase);
+    int? selectedBranchId = Context.Session.GetInt32("BranchId");
+    var availableBranches = new List<Ip_Branch>();
+    string? branchOptionsJson = Context.Session.GetString("BranchOptions");
+    if (!string.IsNullOrWhiteSpace(branchOptionsJson))
+    {
+        availableBranches = JsonSerializer.Deserialize<List<Ip_Branch>>(branchOptionsJson) ?? new List<Ip_Branch>();
+    }
+
+    // which menu groups have at least one permitted screen
+    bool showAccounts = CanAny("Account Group", "Account Ledger", "Voucher Type") || (Can("Branch") && !isAdmin) || isAdmin;
+    bool showInventory = CanAny("Item Group", "Item", "Size", "Colour", "Design Style");
+    bool showMaster = showAccounts || showInventory;
+    bool showBilling = CanAny("Sales Invoice", "Purchase Invoice", "Sales Return", "Purchase Return", "Receipt", "Payment");
+    bool showReports = CanAny("Ledger Report", "Detailed Ledger Report", "Barcode Tracking Report", "Stock Report", "Outward Report",
+                                "Sales Summary Report", "Purchase Summary Report", "Profit and Loss Report");
+
+    // returns "active" when the current action is one of the given actions
+    string On(params string[] actions) =>
+        actions.Contains(actionName, StringComparer.OrdinalIgnoreCase) ? "active" : "";
+
+    bool Any(params string[] actions) =>
+        actions.Contains(actionName, StringComparer.OrdinalIgnoreCase);
+
+    bool reportOpen = controllerName.Equals("Report", StringComparison.OrdinalIgnoreCase);
+    bool billingOpen = controllerName.Equals("Voucher", StringComparison.OrdinalIgnoreCase);
+    bool settingsOpen = controllerName.Equals("Settings", StringComparison.OrdinalIgnoreCase);
+    bool createOpen = controllerName.Equals("TenantManagement", StringComparison.OrdinalIgnoreCase);
+
+    // which collapsible groups should be open for the current page
+    string[] accountsActions = { "FinancialYear", "Supplier", "DutiesAndTaxes", "AccountGroup", "CreateAccountGroup",
+                                 "EditAccountGroup", "AccountLedger", "CreateAccountLedger", "EditAccountLedger",
+                                 "VoucherType", "CreateVoucherType", "Branch", "CreateBranch", "User", "UserCredential" };
+    string[] inventoryActions = { "ItemGroup", "CreateItemGroup", "EditItemGroup", "Item", "CreateItem", "CreateItemStock",
+                                  "Size", "CreateSize", "EditSize", "Colour", "CreateColour", "EditColour",
+                                  "DesignStyle", "CreateDesignStyle", "EditDesignStyle" };
+
+    bool accountsOpen = Any(accountsActions);
+    bool inventoryOpen = Any(inventoryActions);
+    bool masterOpen = accountsOpen || inventoryOpen;
+
+    string pageTitle = ViewData["PageTitle"]?.ToString() ?? ViewData["Title"]?.ToString() ?? "";
+    string sectionName = controllerName.Equals("Dashboard", StringComparison.OrdinalIgnoreCase) ? "Home" : controllerName;
+    int modeType = Context.Session.GetInt32("ModeType") ?? 1;
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="@(modeType == 2 ? "dark" : null)">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KIWI</title>
+    <script>
+        if (window.matchMedia("(min-width: 993px)").matches && window.localStorage.getItem("KIWI-sidebar-collapsed") === "true") {
+            document.documentElement.classList.add("sidebar-collapsed");
+        }
+    </script>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Site CSS (loaded after Bootstrap so it can override it) -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    @RenderSection("Styles", required: false)
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <style>
+        .topbar-assigned-branch, .topbar-branch-picker { min-width: 190px; border: 1px solid rgba(113,220,213,.25); border-radius: 9px; color: #d9f6f3; background: #103c37; font-size: 12px; }
+        .topbar-branch-picker:focus { border-color: #6be6b8; box-shadow: 0 0 0 .2rem rgba(107,230,184,.15); }
+    </style>
+</head>
+<body>
+
+    <div class="app-wrapper">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="sidebar" id="sidebar">
+
+            <!-- BRAND -->
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="layers-3" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <div class="brand-name">KIWI</div>
+                    <small>Billing workspace</small>
+                </div>
+                <button class="mobile-menu-btn" type="button" aria-label="Hide sidebar" title="Hide sidebar" aria-expanded="true">
+                    <i data-lucide="panel-left-close" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!-- MENU -->
+            <nav class="sidebar-menu">
+
+                <!-- DASHBOARD (always visible) -->
+                <a asp-controller="Dashboard" asp-action="Dashboard"
+                   class="menu-link @(controllerName.Equals("Dashboard", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                
+                    <!-- ================= MASTER ================= -->
+                    <div class="menu-section">
+
+                        <button class="menu-heading @(masterOpen ? "" : "collapsed")"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#masterMenu"
+                                aria-expanded="@(masterOpen ? "true" : "false")">
+                            <span><i class="bi bi-database"></i> Master</span>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+
+                        <div class="collapse @(masterOpen ? "show" : "")" id="masterMenu">
+
+                                <!-- ========== ACCOUNTS ========== -->
+                                <button class="submenu-heading @(accountsOpen ? "" : "collapsed")"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#accountsMenu"
+                                        aria-expanded="@(accountsOpen ? "true" : "false")">
+                                    <span><i class="bi bi-journal-bookmark"></i> Accounts</span>
+                                    <i class="bi bi-chevron-down chevron"></i>
+                                </button>
+
+                                <div class="collapse @(accountsOpen ? "show" : "")" id="accountsMenu">
+
+                                    @* These pages are not built yet, so they point to "#" instead of a missing action *@
+                                    <a href="#" class="submenu-link coming-soon" title="Coming soon">
+                                        <i class="bi bi-calendar-range"></i> Financial Year
+                                    </a>
+
+                                    <a href="#" class="submenu-link coming-soon" title="Coming soon">
+                                        <i class="bi bi-truck"></i> Supplier &amp; Customer
+                                    </a>
+
+                                    <a href="#" class="submenu-link coming-soon" title="Coming soon">
+                                        <i class="bi bi-percent"></i> Duties and Taxes
+                                    </a>
+
+                                    @if (Can("Account Group"))
+                                    {
+                                        <a asp-controller="Master" asp-action="AccountGroup"
+                                           class="submenu-link @On("AccountGroup", "CreateAccountGroup", "EditAccountGroup")">
+                                            <i class="bi bi-collection"></i> Account Group
+                                        </a>
+                                    }
+
+                                    @if (Can("Account Ledger"))
+                                    {
+                                        <a asp-controller="Master" asp-action="AccountLedger"
+                                           class="submenu-link @On("AccountLedger", "CreateAccountLedger", "EditAccountLedger")">
+                                            <i class="bi bi-journal-text"></i> Account Ledger
+                                        </a>
+                                    }
+
+                                    @if (Can("Voucher Type"))
+                                    {
+                                        <a asp-controller="Master" asp-action="VoucherType"
+                                           class="submenu-link @On("VoucherType", "CreateVoucherType")">
+                                            <i class="bi bi-receipt-cutoff"></i> Voucher Type
+                                        </a>
+                                    }
+
+                                    @if (Can("Branch") && !isAdmin)
+                                    {
+                                        <a asp-controller="Master" asp-action="Branch"
+                                           class="submenu-link @On("Branch", "CreateBranch")">
+                                            <i class="bi bi-receipt-cutoff"></i> Branch
+                                        </a>
+                                    }
+
+                                    @if (!isAdmin)
+                                    {
+                                        <a href="#" class="submenu-link coming-soon" title="Coming soon">
+                                            <i class="bi bi-person-gear"></i> User
+                                        </a>
+                                    }
+
+                                    @if (isAdmin && !isSuperAdmin)
+                                    {
+                                        <a asp-controller="Master" asp-action="UserCredential"
+                                           class="submenu-link @On("UserCredential")">
+                                            <i class="bi bi-person-lock"></i> User Credentials
+                                        </a>
+                                    }
+
+                                </div>
+
+                            @if (showInventory)
+                            {
+                                <!-- ========== INVENTORY ========== -->
+                                <button class="submenu-heading @(inventoryOpen ? "" : "collapsed")"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#inventoryMenu"
+                                        aria-expanded="@(inventoryOpen ? "true" : "false")">
+                                    <span><i class="bi bi-boxes"></i> Inventory</span>
+                                    <i class="bi bi-chevron-down chevron"></i>
+                                </button>
+
+                                <div class="collapse @(inventoryOpen ? "show" : "")" id="inventoryMenu">
+
+                                    @if (Can("Item Group"))
+                                    {
+                                        <a asp-controller="Master" asp-action="ItemGroup"
+                                           class="submenu-link @On("ItemGroup", "CreateItemGroup", "EditItemGroup")">
+                                            <i class="bi bi-diagram-3"></i> Item Group
+                                        </a>
+                                    }
+
+                                    @if (Can("Item"))
+                                    {
+                                        <a asp-controller="Master" asp-action="Item"
+                                           class="submenu-link @On("Item", "CreateItem", "CreateItemStock")">
+                                            <i class="bi bi-box-seam"></i> Item
+                                        </a>
+                                    }
+
+                                    @if (Can("Size"))
+                                    {
+                                        <a asp-controller="Master" asp-action="Size"
+                                           class="submenu-link @On("Size", "CreateSize", "EditSize")">
+                                            <i class="bi bi-rulers"></i> Size
+                                        </a>
+                                    }
+
+                                    @if (Can("Colour"))
+                                    {
+                                        <a asp-controller="Master" asp-action="Colour"
+                                           class="submenu-link @On("Colour", "CreateColour", "EditColour")">
+                                            <i class="bi bi-palette"></i> Colour
+                                        </a>
+                                    }
+
+                                    @if (Can("Design Style"))
+                                    {
+                                        <a asp-controller="Master" asp-action="DesignStyle"
+                                           class="submenu-link @On("DesignStyle", "CreateDesignStyle", "EditDesignStyle")">
+                                            <i class="bi bi-brush"></i> Design Style
+                                        </a>
+                                    }
+
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+                
+
+                @if (showBilling)
+                {
+                    <!-- ================= BILLING ================= -->
+                    <div class="menu-section">
+
+                        <button class="menu-heading @(billingOpen ? "" : "collapsed")"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#voucherMenu"
+                                aria-expanded="@(billingOpen ? "true" : "false")">
+                            <span><i class="bi bi-receipt"></i> Billing</span>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+
+                        <div class="collapse @(billingOpen ? "show" : "")" id="voucherMenu">
+
+                            @if (Can("Sales Invoice"))
+                            {
+                                <a asp-controller="Voucher" asp-action="SalesInvoice"
+                                   class="submenu-link @On("SalesInvoice")">
+                                    <i class="bi bi-bag-check"></i> Sales Invoice
+                                </a>
+                            }
+
+                            @if (Can("Purchase Invoice"))
+                            {
+                                <a asp-controller="Voucher" asp-action="PurchaseInvoice"
+                                   class="submenu-link @On("PurchaseInvoice")">
+                                    <i class="bi bi-bag-check"></i> Purchase Invoice
+                                </a>
+                            }
+
+                            @if (Can("Sales Return"))
+                            {
+                                <a asp-controller="Voucher" asp-action="SalesReturn"
+                                   class="submenu-link @On("SalesReturn", "CreateSalesReturn")">
+                                    <i class="bi bi-arrow-return-left"></i> Sales Return
+                                </a>
+                            }
+
+                            @if (Can("Purchase Return"))
+                            {
+                                <a asp-controller="Voucher" asp-action="PurchaseReturn"
+                                   class="submenu-link @On("PurchaseReturn", "CreatePurchaseReturn", "EditPurchaseReturn")">
+                                    <i class="bi bi-arrow-return-right"></i> Purchase Return
+                                </a>
+                            }
+
+                            @if (Can("Receipt"))
+                            {
+                                <a asp-controller="Voucher" asp-action="Receipt"
+                                   class="submenu-link @On("Receipt")">
+                                    <i class="bi bi-arrow-down-circle"></i> Receipt
+                                </a>
+                            }
+
+                            @if (Can("Payment"))
+                            {
+                                <a asp-controller="Voucher" asp-action="Payment"
+                                   class="submenu-link @On("Payment")">
+                                    <i class="bi bi-arrow-up-circle"></i> Payment
+                                </a>
+                            }
+
+                        </div>
+
+                    </div>
+                }
+
+                @if (showReports)
+                {
+                    <!-- ================= REPORT ================= -->
+                    <div class="menu-section">
+
+                        <button class="menu-heading @(reportOpen ? "" : "collapsed")"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#reportMenu"
+                                aria-expanded="@(reportOpen ? "true" : "false")">
+                            <span><i class="bi bi-bar-chart"></i> Analytics &amp; Reports</span>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+
+                        <div class="collapse @(reportOpen ? "show" : "")" id="reportMenu">
+
+                            @if (Can("Ledger Report"))
+                            {
+                                <a asp-controller="Report" asp-action="LedgerReport"
+                                   class="submenu-link @(reportOpen && actionName.Equals("LedgerReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                    <i class="bi bi-journal-text"></i> Ledger Report
+                                </a>
+                            }
+
+                            @if (Can("Detailed Ledger Report"))
+                            {
+                                <a asp-controller="Report" asp-action="LedgerDetailedReport"
+                                   class="submenu-link @(reportOpen && actionName.Equals("LedgerDetailedReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                    <i class="bi bi-list-ul"></i> Detailed Ledger Report
+                                </a>
+                            }
+
+                            @if (Can("Barcode Tracking Report"))
+                            {
+                                <a asp-controller="Report" asp-action="BarcodeTrackingReport"
+                                   class="submenu-link @(reportOpen && actionName.Equals("BarcodeTrackingReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                    <i class="bi bi-list-ul"></i> Barcode Tracking Report
+                                </a>
+                            }
+
+                            @if (Can("Stock Report"))
+                            {
+                                <a asp-controller="Report" asp-action="StockReport"
+                                   class="submenu-link @(reportOpen && actionName.Equals("StockReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                    <i class="bi bi-box-seam"></i> Stock Report
+                                </a>
+                            }
+
+                            @if (Can("Outward Report") || isAdmin || isSuperAdmin)
+                            {
+                                <a asp-controller="Report" asp-action="OutwardReport"
+                                   class="submenu-link @(reportOpen && actionName.Equals("OutwardReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                    <i class="bi bi-box-arrow-up-right"></i> Outward Report
+                                </a>
+                            }
+
+                            @if (Can("Sales Summary Report"))
+                            {
+                                <a asp-controller="Report" asp-action="SalesSummaryReport"
+                                   class="submenu-link @(reportOpen && actionName.Equals("SalesSummaryReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                    <i class="bi bi-box-seam"></i> Sales Summary Report
+                                </a>
+                            }
+
+                            @if (Can("Purchase Summary Report"))
+                            {
+                                <a asp-controller="Report" asp-action="PurchaseSummaryReport"
+                                   class="submenu-link @(reportOpen && actionName.Equals("PurchaseSummaryReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                    <i class="bi bi-box-seam"></i> Purchase Summary Report
+                                </a>
+                            }
+
+                            @if (Can("Profit and Loss Report"))
+                            {
+                                <a asp-controller="Report" asp-action="ProfitLossReport"
+                                   class="submenu-link @(reportOpen && actionName.Equals("ProfitLossReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                    <i class="bi bi-pie-chart-fill"></i> Profit and Loss Report
+                                </a>
+                            }
+
+                            <a href="#" class="submenu-link coming-soon"><i class="bi bi-graph-up-arrow"></i> Revenue Analytics</a>
+                            <a href="#" class="submenu-link coming-soon"><i class="bi bi-bar-chart-line"></i> Sales Trends</a>
+                            <a href="#" class="submenu-link coming-soon"><i class="bi bi-boxes"></i> Inventory Report</a>
+                            <a href="#" class="submenu-link coming-soon"><i class="bi bi-download"></i> Export Reports</a>
+                        </div>
+
+                    </div>
+                }
+
+                @if (isSuperAdmin || (isAdmin && !isSuperAdmin))
+                {
+                    <div class="menu-section">
+                        <button class="menu-heading @(createOpen ? "" : "collapsed")"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#createMenu"
+                                aria-expanded="@(createOpen ? "true" : "false")"
+                                aria-controls="createMenu">
+                            <span><i class="bi bi-plus-square"></i> Create</span>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+                        <div class="collapse @(createOpen ? "show" : "")" id="createMenu">
+                            @if (isSuperAdmin)
+                            {
+                                <a asp-controller="TenantManagement" asp-action="Companies" class="submenu-link @On("Companies", "CreateCompany")"><i class="bi bi-buildings"></i> Companies</a>
+                                <a asp-controller="TenantManagement" asp-action="Admins" class="submenu-link @On("Admins", "CreateAdmin")"><i class="bi bi-person-badge"></i> Company Admins</a>
+                                <a asp-controller="TenantManagement" asp-action="Plans" class="submenu-link @On("Plans", "CreatePlan", "EditPlan")"><i class="bi bi-card-list"></i> Plans</a>
+                            }
+                            @if (isAdmin && !isSuperAdmin)
+                            {
+                                <a asp-controller="Master" asp-action="Branch" class="submenu-link @On("Branch", "CreateBranch")"> <i class="bi bi-receipt-cutoff"></i> Branch</a>
+                                <a asp-controller="TenantManagement" asp-action="Users" class="submenu-link @On("Users", "CreateUser")"><i class="bi bi-people"></i> Users</a>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="menu-section">
+                    <button class="menu-heading @(settingsOpen ? "" : "collapsed")"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#settingsMenu"
+                            aria-expanded="@(settingsOpen ? "true" : "false")"
+                            aria-controls="settingsMenu">
+                        <span><i class="bi bi-gear"></i> Settings</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </button>
+                    <div class="collapse @(settingsOpen ? "show" : "")" id="settingsMenu">
+                        <a asp-controller="Settings" asp-action="Index"
+                           class="submenu-link @(controllerName.Equals("Settings", StringComparison.OrdinalIgnoreCase) && actionName.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                            <i class="bi bi-circle-half"></i> Theme Mode
+                        </a>
+                        @if (isAdmin && !isSuperAdmin)
+                        {
+                            <a asp-controller="Settings" asp-action="SalesInvoiceTemplate"
+                               class="submenu-link @On("SalesInvoiceTemplate")">
+                                <i class="bi bi-receipt"></i> Invoice Settings
+                            </a>
+                        }
+                    </div>
+                </div>
+
+            </nav>
+
+            <!-- ================= SIDEBAR BOTTOM ================= -->
+            <div class="sidebar-bottom">
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="menu-link logout-link border-0 bg-transparent w-100 text-start">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <!-- dark overlay behind the sidebar on mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <button class="sidebar-edge-toggle" id="sidebarEdgeToggle" type="button" aria-label="Show sidebar" title="Show sidebar" aria-expanded="false">
+            <i data-lucide="panel-left-open" aria-hidden="true"></i>
+        </button>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <div class="breadcrumb-text">
+                        <span class="crumb">@sectionName</span>
+                        <i class="bi bi-chevron-right crumb-sep"></i>
+                        <strong>@pageTitle</strong>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+
+                    @if (isAssignedBranchUser && !string.IsNullOrWhiteSpace(assignedBranchName))
+                    {
+                        <label class="visually-hidden" for="topbarAssignedBranch">Assigned Branch</label>
+                        <input id="topbarAssignedBranch" class="form-control topbar-assigned-branch" value="@assignedBranchName" readonly />
+                    }
+                    @if (isPrivilegedBranchUser && availableBranches.Count > 0)
+                    {
+                        <form id="topbarBranchSelectionForm" asp-controller="Dashboard" asp-action="SelectBranch" method="post">
+                            @Html.AntiForgeryToken()
+                            <label class="visually-hidden" for="topbarBranchId">Select Branch</label>
+                            <select id="topbarBranchId" name="branchId" class="form-select topbar-branch-picker" @((availableBranches.Count == 1 || !canSwitchBranch) ? "disabled" : null)>
+                                @if (availableBranches.Count > 1)
+                                {
+                                    <option value="">Select Branch</option>
+                                }
+                                @foreach (var branch in availableBranches)
+                                {
+                                    <option value="@branch.Id" selected="@(selectedBranchId == branch.Id ? "selected" : null)">@branch.Name</option>
+                                }
+                            </select>
+                        </form>
+                    }
+
+                    <div class="topbar-search">
+                        <i class="bi bi-search"></i>
+                        <input type="search" placeholder="Search..." aria-label="Search" />
+                    </div>
+
+                    @await Component.InvokeAsync("Notification")
+
+                    <div class="user-profile">
+                        <div class="user-avatar">A</div>
+                        <div class="user-info">
+                            <strong>Admin</strong>
+                            <small>Administrator</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- ================= PAGE CONTENT ================= -->
+            <div class="page-content @(controllerName.Equals("Voucher", StringComparison.OrdinalIgnoreCase) && actionName.Equals("SalesInvoice", StringComparison.OrdinalIgnoreCase) ? "page-content-wide" : "")">
+                @RenderBody()
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Site JS -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>const lucideApi = Reflect.get(window, "lucide"); if (lucideApi) lucideApi.createIcons();</script>
+    @if (isPrivilegedBranchUser && availableBranches.Count > 1 && canSwitchBranch)
+    {
+        <script>
+            (function () {
+                const form = document.getElementById("topbarBranchSelectionForm");
+                const select = document.getElementById("topbarBranchId");
+                if (!form || !select) return;
+                select.addEventListener("change", async function () {
+                    if (!select.value) return;
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        headers: { "RequestVerificationToken": form.querySelector('input[name="__RequestVerificationToken"]').value, "Accept": "application/json" },
+                        body: new URLSearchParams(new FormData(form))
+                    });
+                    if (response.ok) window.location.reload();
+                    else select.value = "";
+                });
+            })();
+        </script>
+    }
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

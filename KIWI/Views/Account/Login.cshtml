@@ -1,0 +1,111 @@
+﻿@using KIWI.Models.IpModels
+@model Ip_Login
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    <style>
+        :root {
+            --login-bg: #051f20;
+            --login-surface: rgba(11, 43, 38, .82);
+            --login-line: rgba(142, 182, 155, .28);
+            --login-text: #daf1de;
+            --login-muted: #8eb69b;
+            --login-accent: #8eb69b;
+            --login-accent-strong: #daf1de;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            color: var(--login-text);
+            font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+            background: linear-gradient(135deg, #051f20 0%, #0b2b26 52%, #051f20 100%);
+        }
+
+        .login-scene {
+            position: relative;
+            width: min(100%, 1120px);
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 32px 20px;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: min(100%, 430px);
+            padding: 42px 38px 36px;
+            border: 1px solid var(--login-line);
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(22,59,50,.92), rgba(5,31,32,.9));
+            box-shadow: 0 24px 55px rgba(0,0,0,.35), inset 0 1px rgba(218,241,222,.12);
+        }
+
+        .brand-mark { width: 66px; height: 66px; display: grid; place-items: center; margin: 0 auto 22px; border: 1px solid rgba(218,241,222,.35); border-radius: 16px; color: #051f20; background: linear-gradient(135deg, #daf1de, #8eb69b); box-shadow: 0 10px 22px rgba(0,0,0,.22); font-size: 28px; }
+        .brand-name { margin: 0; color: var(--login-accent-strong); text-align: center; font-size: 26px; font-weight: 800; letter-spacing: 3px; }
+        .subtitle { margin: 8px 0 30px; color: var(--login-muted); text-align: center; font-size: 14px; }
+        .form-group { margin-bottom: 19px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--login-text); font-size: 13px; font-weight: 700; }
+        .form-control { width: 100%; padding: 13px 15px; color: var(--login-text); background: rgba(5,31,32,.65); border: 1px solid var(--login-line); border-radius: 11px; outline: none; font-size: 15px; transition: .25s ease; }
+        .form-control::placeholder { color: #628587; }
+        .form-control:focus { border-color: var(--login-accent); background: rgba(5,31,32,.9); box-shadow: 0 0 0 3px rgba(142,182,155,.16), 0 8px 20px rgba(0,0,0,.18); transform: translateY(-2px); }
+        .btn-login { width: 100%; margin-top: 8px; padding: 13px; color: #051f20; background: linear-gradient(100deg, #daf1de, #8eb69b); border: 0; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 800; box-shadow: 0 8px 18px rgba(0,0,0,.22); transition: .2s ease; }
+        .btn-login:hover { background: linear-gradient(100deg, #ffffff, #daf1de); box-shadow: 0 11px 22px rgba(0,0,0,.3); transform: translateY(-2px); }
+        .btn-login:active { transform: translateY(0); }
+        .field-validation-error, .validation-summary-errors { display: block; margin-top: 6px; color: #ffb4ae; font-size: 12px; }
+        .validation-summary-errors ul { margin: 0 0 16px; padding: 11px 15px 11px 30px; border: 1px solid rgba(255,180,174,.3); border-radius: 9px; background: rgba(116,40,40,.35); }
+        .input-validation-error { border-color: #e87979; }
+        .login-footer { margin-top: 25px; color: #668f83; text-align: center; font-size: 11px; letter-spacing: .8px; }
+        @("@")media (max-width: 520px) { .login-card { padding: 34px 24px 28px; } }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("Alert")
+    <main class="login-scene">
+        <section class="login-card" aria-labelledby="login-title">
+            <div class="brand-mark" aria-hidden="true">S</div>
+            <h1 id="login-title" class="brand-name">KIWI</h1>
+            <p class="subtitle">Billing workspace · Sign in to continue</p>
+
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true)
+            @if (ViewBag.ActiveSessionConflict == true)
+            {
+                <div class="alert alert-warning">This account is already signed in on another device. Continue to sign in here and end that session?</div>
+                <input type="hidden" name="ForceLogin" value="true" />
+            }
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Username)
+                @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Enter username", autocomplete = "username" })
+                @Html.ValidationMessageFor(m => m.Username)
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Password)
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Enter password", autocomplete = "current-password" })
+                @Html.ValidationMessageFor(m => m.Password)
+            </div>
+
+            <button type="submit" class="btn-login">@(ViewBag.ActiveSessionConflict == true ? "Continue and sign out other device" : "Login")</button>
+        }
+            <p class="login-footer">Secure access to your business workspace</p>
+        </section>
+    </main>
+</body>
+</html>
