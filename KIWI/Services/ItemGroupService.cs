@@ -403,33 +403,6 @@ namespace KIWI.Services
         #endregion
 
         #region Inventory attributes
-        public DataTable GetAllSizes(int branchId, int companyId) => _dbHelper.ExecuteDataTable("SP_Size_GetAll", new[]
-        {
-            new SqlParameter("@BranchId", branchId),
-            new SqlParameter("@CompanyId", companyId)
-        });
-
-        public int CreateSize(Ip_Size model)
-        {
-            return Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Size_Create", new SqlParameter[]
-            {
-                new("@Name", model.Name), new("@Code", model.Code),
-                new("@UserId", model.UserId), new("@CreatedDate", model.CreatedDate)
-            }));
-        }
-
-        public Ip_Size GetSizeById(int id) => MapSize(_dbHelper.ExecuteDataTable("SP_Size_GetById", new[] { new SqlParameter("@Id", id) }));
-
-        public int UpdateSize(Ip_Size model)
-        {
-            return Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Size_Update", new SqlParameter[]
-            {
-                new("@Id", model.Id), new("@Name", model.Name), new("@Code", model.Code)
-            }));
-        }
-
-        public int DeleteSize(int id) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Size_Delete", new[] { new SqlParameter("@Id", id) }));
-
         public DataTable GetAllColors(int branchId, int companyId) => _dbHelper.ExecuteDataTable("SP_Color_GetAll", new[]
         {
             new SqlParameter("@BranchId", branchId),
@@ -479,13 +452,6 @@ namespace KIWI.Services
         }
 
         public int DeleteDesignStyle(int id) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_DesignStyle_Delete", new[] { new SqlParameter("@Id", id) }));
-
-        private static Ip_Size MapSize(DataTable data)
-        {
-            if (data.Rows.Count == 0) return null;
-            var row = data.Rows[0];
-            return new Ip_Size { Id = Convert.ToInt32(row["id"]), Name = row["name"].ToString() ?? "", Code = row["code"].ToString() ?? "", CreatedDate = Convert.ToDateTime(row["created_date"]), UserId = Convert.ToInt32(row["user_id"]) };
-        }
 
         private static Ip_Color MapColor(DataTable data)
         {

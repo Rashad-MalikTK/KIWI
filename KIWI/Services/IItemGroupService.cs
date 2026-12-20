@@ -51,11 +51,6 @@ namespace KIWI.Services
         #endregion
 
         #region Inventory attributes
-        DataTable GetAllSizes(int branchId, int companyId);
-        int CreateSize(Ip_Size model);
-        Ip_Size GetSizeById(int id);
-        int UpdateSize(Ip_Size model);
-        int DeleteSize(int id);
 
         DataTable GetAllColors(int branchId, int companyId);
         int CreateColor(Ip_Color model);

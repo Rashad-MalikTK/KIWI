@@ -483,7 +483,6 @@ namespace KIWI.Controllers
             ViewBag.CurrentDate = DateTime.Now.ToString("yyyy-MM-dd");
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 2));
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
-            ViewBag.Size = ToSelectList(_Voucherservice.GetAllSizes(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Supplier"));
             return View("~/Views/Voucher/CreatePurchaseInvoice.cshtml");
@@ -616,7 +615,6 @@ namespace KIWI.Controllers
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 2));
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
-            ViewBag.Size = ToSelectList(_Voucherservice.GetAllSizes(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Supplier"));
 
@@ -1061,7 +1059,6 @@ namespace KIWI.Controllers
             ViewBag.CurrentDate = DateTime.Now.ToString("yyyy-MM-dd");
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 1));
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
-            ViewBag.Size = ToSelectList(_Voucherservice.GetAllSizes(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
             return View("~/Views/Voucher/CreateSalesInvoice.cshtml");

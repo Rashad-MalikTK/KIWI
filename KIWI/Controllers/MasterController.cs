@@ -418,49 +418,6 @@ namespace KIWI.Controllers
         }
         #endregion
 
-        #region Size
-        [HttpGet]
-        public IActionResult Size()
-        {
-            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
-            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            return View("~/Views/Master/Size.cshtml", _itemGroupService.GetAllSizes(branchId, companyId));
-        }
-        #endregion
-
-        [HttpGet]
-        public IActionResult CreateSize() => View("~/Views/Master/CreateSize.cshtml", new Ip_Size());
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult CreateSize(Ip_Size model)
-        {
-            if (!ModelState.IsValid) return View("~/Views/Master/CreateSize.cshtml", model);
-            model.UserId = CurrentUserId();
-            model.CreatedDate = DateTime.Now;
-            _itemGroupService.CreateSize(model);
-            TempData["SuccessMessage"] = "Size created successfully.";
-            return RedirectToAction(nameof(Size));
-        }
-
-        [HttpGet]
-        public IActionResult EditSize(int id) => View("~/Views/Master/EditSize.cshtml", _itemGroupService.GetSizeById(id));
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult EditSize(Ip_Size model)
-        {
-            if (!ModelState.IsValid) return View("~/Views/Master/EditSize.cshtml", model);
-            _itemGroupService.UpdateSize(model);
-            TempData["SuccessMessage"] = "Size updated successfully.";
-            return RedirectToAction(nameof(Size));
-        }
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult DeleteSize(int id)
-        {
-            _itemGroupService.DeleteSize(id);
-            return RedirectToAction(nameof(Size));
-        }
-
         [HttpGet]
         public IActionResult Colour()
         {
