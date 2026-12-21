@@ -1098,7 +1098,6 @@ BEGIN
 
     SELECT
         pim.voucher_master_id AS id,
-        pim.voucher_master_id,
         vm.voucher_date,
         vm.invoice_number,
         vm.total_amount,
