@@ -14,13 +14,7 @@
 
         public int VoucherAccountLedgerId { get; set; }
 
-        public int ServiceAccountLedgerId { get; set; }
-
-        public int DiscountLedgerId { get; set; }
-
         public int RoundOffLedgerId { get; set; }
-
-        public int OtherServiceAccountLedgerId { get; set; }
 
         public int UserId { get; set; }
 

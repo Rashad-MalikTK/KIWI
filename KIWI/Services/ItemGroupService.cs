@@ -519,10 +519,7 @@ namespace KIWI.Services
                new SqlParameter("@VoucherTypeMasterId", model.VoucherTypeMasterId),
                new SqlParameter("@IsActive", model.IsActive),
                new SqlParameter("@VoucherAccountLedgerId", model.VoucherAccountLedgerId),
-               new SqlParameter("@ServiceAccountLedgerId", model.ServiceAccountLedgerId),
-               new SqlParameter("@DiscountLedgerId", model.DiscountLedgerId),
                new SqlParameter("@RoundOffLedgerId", model.RoundOffLedgerId),
-               new SqlParameter("@OtherServiceAccountLedgerId", model.OtherServiceAccountLedgerId),
                new SqlParameter("@UserId", model.UserId),
             };
 
@@ -540,10 +537,7 @@ namespace KIWI.Services
                 new SqlParameter("@VoucherTypeMasterId", model.VoucherTypeMasterId),
                 new SqlParameter("@IsActive", model.IsActive),
                 new SqlParameter("@VoucherAccountLedgerId", model.VoucherAccountLedgerId),
-                new SqlParameter("@ServiceAccountLedgerId", model.ServiceAccountLedgerId),
-                new SqlParameter("@DiscountLedgerId", model.DiscountLedgerId),
                 new SqlParameter("@RoundOffLedgerId", model.RoundOffLedgerId),
-                new SqlParameter("@OtherServiceAccountLedgerId", model.OtherServiceAccountLedgerId),
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdateVoucherType", parameters);
             return Convert.ToInt32(result);
@@ -633,10 +627,7 @@ namespace KIWI.Services
                 VoucherTypeMasterId = Convert.ToInt32(row["voucher_type_master_id"]),
                 IsActive = Convert.ToBoolean(row["is_active"]),
                 VoucherAccountLedgerId = Convert.ToInt32(row["voucher_account_ledger_id"]),
-                ServiceAccountLedgerId = Convert.ToInt32(row["service_account_ledger_id"]),
-                DiscountLedgerId = Convert.ToInt32(row["discount_ledger_id"]),
                 RoundOffLedgerId = Convert.ToInt32(row["roundOff_ledger_id"]),
-                OtherServiceAccountLedgerId = Convert.ToInt32(row["other_service_accountledger_id"])
             };
         }
 
@@ -650,10 +641,7 @@ namespace KIWI.Services
         new SqlParameter("@VoucherTypeMasterId", model.VoucherTypeMasterId),
         new SqlParameter("@IsActive", model.IsActive),
         new SqlParameter("@VoucherAccountLedgerId", model.VoucherAccountLedgerId),
-        new SqlParameter("@ServiceAccountLedgerId", model.ServiceAccountLedgerId),
-        new SqlParameter("@DiscountLedgerId", model.DiscountLedgerId),
         new SqlParameter("@RoundOffLedgerId", model.RoundOffLedgerId),
-        new SqlParameter("@OtherServiceAccountLedgerId", model.OtherServiceAccountLedgerId),
     };
             object? result = _dbHelper.ExecuteScalar("SP_UpdateVoucherType", parameters);
             return Convert.ToInt32(result);

@@ -395,46 +395,6 @@
                         </select>
                         <span asp-validation-for="VoucherAccountLedgerId" class="text-danger small"></span>
                     </div>
-
-                    <!-- SERVICE ACCOUNT LEDGER -->
-                    <div class="col-md-6">
-                        <label asp-for="ServiceAccountLedgerId" class="form-label">
-                            Service Account Ledger <span class="text-danger">*</span>
-                        </label>
-                        <select asp-for="ServiceAccountLedgerId"
-                                asp-items="serviceLedgers"
-                                class="form-select">
-                            <option value="">-- Select Ledger --</option>
-                        </select>
-                        <span asp-validation-for="ServiceAccountLedgerId" class="text-danger small"></span>
-                    </div>
-
-                    <!-- OTHER SERVICE ACCOUNT LEDGER -->
-                    <div class="col-md-6">
-                        <label asp-for="OtherServiceAccountLedgerId" class="form-label">
-                            Other Service Account Ledger <span class="text-danger">*</span>
-                        </label>
-                        <select asp-for="OtherServiceAccountLedgerId"
-                                asp-items="otherServiceLedgers"
-                                class="form-select">
-                            <option value="">-- Select Ledger --</option>
-                        </select>
-                        <span asp-validation-for="OtherServiceAccountLedgerId" class="text-danger small"></span>
-                    </div>
-
-                    <!-- DISCOUNT LEDGER -->
-                    <div class="col-md-6">
-                        <label asp-for="DiscountLedgerId" class="form-label">
-                            Discount Ledger <span class="text-danger">*</span>
-                        </label>
-                        <select asp-for="DiscountLedgerId"
-                                asp-items="discountLedgers"
-                                class="form-select">
-                            <option value="">-- Select Ledger --</option>
-                        </select>
-                        <span asp-validation-for="DiscountLedgerId" class="text-danger small"></span>
-                    </div>
-
                     <!-- ROUND OFF LEDGER -->
                     <div class="col-md-6">
                         <label asp-for="RoundOffLedgerId" class="form-label">

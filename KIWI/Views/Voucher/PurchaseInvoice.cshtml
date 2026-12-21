@@ -443,20 +443,6 @@
 
 <div class="container-fluid purchase-invoice-list">
 
-    @* ===== Generated barcodes ===== *@
-    @if (TempData["GeneratedBarcodes"] is string generatedBarcodes && !string.IsNullOrWhiteSpace(generatedBarcodes))
-    {
-        <div class="alert alert-success d-flex flex-wrap align-items-center gap-2" role="status">
-            <strong>Invoice barcodes generated:</strong>
-            @foreach (var barcode in generatedBarcodes.Split(',', StringSplitOptions.RemoveEmptyEntries))
-            {
-                <a class="btn btn-sm btn-outline-success" target="_blank" asp-controller="Voucher" asp-action="PrintBarcode" asp-route-barcode="@barcode">
-                    <i class="bi bi-upc-scan me-1"></i>@barcode <i class="bi bi-printer ms-1"></i>
-                </a>
-            }
-        </div>
-    }
-
     @* ===== Messages ===== *@
     @if (TempData["SuccessMessage"] != null)
     {
