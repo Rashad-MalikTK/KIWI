@@ -563,6 +563,7 @@
     }
 </style>
 
+
 <div class="container-fluid">
     <div class="pi-page">
 
@@ -573,7 +574,6 @@
 
             <div class="sheet">
 
-                <!-- ===== FIXED TOP ===== -->
                 <div class="sheet-title">
                     <div class="t-wrap">
                         <div class="t-icon"><i class="bi bi-receipt-cutoff"></i></div>
@@ -598,21 +598,16 @@
                                     <option value="@v.Value">@v.Text</option>
                                 }
                             </select>
-                            <div class="invalid-feedback">Select a voucher type.</div>
                         </div>
-
                         <div class="fld-sm">
                             <div class="pi-label"><i class="bi bi-hash me-1"></i>Invoice Number</div>
                             <input type="text" name="InvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
                         </div>
-
                         <div class="fld-sm">
                             <div class="pi-label req"><i class="bi bi-calendar-event me-1"></i>Transaction Date</div>
                             <input type="text" id="VoucherDate" name="VoucherDate" class="form-control form-control-sm"
                                    value="@ViewBag.CurrentDate" required />
-                            <div class="invalid-feedback">Select the date.</div>
                         </div>
-
                         <div class="fld-lg">
                             <div class="pi-label req"><i class="bi bi-shop me-1"></i>Supplier</div>
                             <select name="LedgerId" class="form-select form-select-sm" required>
@@ -622,12 +617,10 @@
                                     <option value="@l.Value">@l.Text</option>
                                 }
                             </select>
-                            <div class="invalid-feedback">Select a supplier.</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ===== Items toolbar (fixed) ===== -->
                 <div class="sheet-toolbar">
                     <span class="tb-title"><i class="bi bi-box-seam me-1"></i>Items</span>
                     <div class="tb-actions">
@@ -637,70 +630,42 @@
                     </div>
                 </div>
 
-                <!-- ===== MIDDLE: all columns fit the width ===== -->
                 <div class="items-wrap">
                     <table class="table table-bordered items-table" id="itemsTable">
                         <colgroup>
-                            <col style="width: 4%" />    @* Action *@
-                            <col style="width: 3%" />    @* SI *@
-                            <col style="width: 14%" />   @* Stock Item *@
-                            <col style="width: 7%" />    @* Size *@
-                            <col style="width: 7%" />    @* Colour *@
-                            <col style="width: 6.5%" />  @* Rate *@
-                            <col style="width: 6.5%" />  @* Service Rate *@
-                            <col style="width: 6.5%" />  @* Other Service *@
-                            <col style="width: 6%" />    @* Discount *@
-                            <col style="width: 6.5%" />  @* Selling Rate *@
-                            <col style="width: 6.5%" />  @* Selling Service *@
-                            <col style="width: 6.5%" />  @* Selling Other Service *@
-                            <col style="width: 6.5%" />  @* Total Amount *@
-                            <col style="width: 6.5%" />  @* Net Amount *@
-                            <col style="width: 7%" />    @* Barcode *@
+                            <col style="width: 5%" />
+                            <col style="width: 4%" />
+                            <col style="width: 25%" />
+                            <col style="width: 16%" />
+                            <col style="width: 14%" />
+                            <col style="width: 10%" />
+                            <col style="width: 12%" />
+                            <col style="width: 14%" />
                         </colgroup>
                         <thead>
                             <tr>
                                 <th>Action</th>
                                 <th>SI</th>
                                 <th class="th-left">Stock Item *</th>
-                                <th class="th-left">Size *</th>
                                 <th class="th-left">Colour *</th>
+                                <th class="th-left">Box Number</th>
+                                <th>Qty *</th>
                                 <th>Rate *</th>
-                                <th>Service Rate</th>
-                                <th>Other Service</th>
-                                <th>Discount</th>
-                                <th class="group-selling">Selling Rate</th>
-                                <th class="group-selling">Selling Service</th>
-                                <th class="group-selling">Selling Other Service</th>
-                                <th>Total Amount</th>
-                                <th>Net Amount</th>
-                                <th>Barcode</th>
+                                <th>Amount</th>
                             </tr>
                         </thead>
                         <tbody id="itemsBody"></tbody>
                     </table>
                 </div>
 
-                <!-- ===== FIXED BOTTOM: Totals bar ===== -->
                 <div class="sheet-footer">
                     <div class="stat">
-                        <div class="pi-label">Total Service Rate</div>
-                        <input type="text" name="TotalServiceCharge" id="totalServiceCharge" class="form-control" value="0.00" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Total Other Service</div>
-                        <input type="text" name="TotalOtherServiceCharge" id="totalOtherServiceCharge" class="form-control" value="0.00" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Total Discount</div>
-                        <input type="text" name="TotalDiscount" id="totalDiscount" class="form-control" value="0.00" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Total Amount</div>
-                        <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="0.00" readonly />
+                        <div class="pi-label">Total Quantity</div>
+                        <input type="text" name="TotalQty" id="totalQty" class="form-control" value="0.00" readonly />
                     </div>
                     <div class="stat net">
-                        <div class="pi-label">Total Net Amount</div>
-                        <input type="text" name="NetAmount" id="netAmount" class="form-control" value="0.00" readonly />
+                        <div class="pi-label">Total Amount</div>
+                        <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="0.00" readonly />
                     </div>
                     <div class="footer-action">
                         <button type="submit" id="submitBtn" class="btn btn-save">
@@ -713,6 +678,267 @@
         </form>
     </div>
 </div>
+
+<template id="rowTemplate">
+    <tr>
+        <td class="act">
+            <button type="button" class="btn-row-remove" title="Remove this row"><i class="bi bi-trash"></i></button>
+        </td>
+        <td class="si"></td>
+        <td>
+            <select class="form-select form-select-sm" data-field="StockItemId">
+                <option value="">-- Item --</option>
+                @foreach (var s in stockItems)
+                {
+                    <option value="@s.Value">@s.Text</option>
+                }
+            </select>
+        </td>
+        <td>
+            <select class="form-select form-select-sm" data-field="ColorId">
+                <option value="">-- Colour --</option>
+                @foreach (var c in colours)
+                {
+                    <option value="@c.Value">@c.Text</option>
+                }
+            </select>
+        </td>
+        <td><input type="text" class="form-control form-control-sm" data-field="BoxNumber" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Qty" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="PurchaseRate" /></td>
+        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-field="Amount" value="0.00" readonly tabindex="-1" /></td>
+    </tr>
+</template>
+
+@* =====================================================================
+   BLOCK 2: inside @section Scripts, replace only the SECOND <script>.
+   Keep the flatpickr library and date picker script as they are.
+   ===================================================================== *@
+<script>
+    (function () {
+        const form = document.getElementById("invoiceForm");
+        const body = document.getElementById("itemsBody");
+        const tpl = document.getElementById("rowTemplate");
+        const addItemBtn = document.getElementById("addItemBtn");
+        const submitBtn = document.getElementById("submitBtn");
+        const alertBox = document.getElementById("formAlert");
+        const header = document.querySelector(".sheet-fields");
+
+        let submitting = false;
+        let selectedRow = null;
+
+        const num = v => parseFloat(v) || 0;
+        const rows = () => Array.from(body.querySelectorAll("tr"));
+        const ctl = (tr, f) => tr.querySelector('[data-field="' + f + '"]');
+        const val = (tr, f) => ctl(tr, f).value;
+
+        const REQUIRED = ["StockItemId", "ColorId", "Qty", "PurchaseRate"];
+        const isFilled = (tr, f) => num(val(tr, f)) > 0;
+        const isComplete = tr => REQUIRED.every(f => isFilled(tr, f));
+        const isTouched = tr => REQUIRED.some(f => isFilled(tr, f)) || val(tr, "BoxNumber").trim() !== "";
+
+        function setLocked(tr, locked) {
+            tr.classList.toggle("row-locked", locked);
+            tr.querySelectorAll("select, input, button").forEach(el => {
+                if (!el.readOnly) el.disabled = locked;
+            });
+        }
+
+        function renumber() {
+            rows().forEach((tr, i) => tr.querySelector(".si").textContent = i + 1);
+        }
+
+        function addRow(focus) {
+            body.appendChild(tpl.content.cloneNode(true));
+            renumber();
+            if (focus) {
+                const last = rows().pop();
+                last.scrollIntoView({ block: "nearest" });
+                const first = last.querySelector("select");
+                if (!first.disabled) first.focus();
+            }
+        }
+
+        function refreshLocks() {
+            let list = rows();
+            while (list.length > 1 && !isTouched(list[list.length - 1]) && !isTouched(list[list.length - 2])) {
+                const last = list[list.length - 1];
+                if (last === selectedRow) selectedRow = null;
+                last.remove();
+                list = rows();
+            }
+            renumber();
+
+            let allPrevComplete = true;
+            list.forEach(tr => {
+                setLocked(tr, !allPrevComplete);
+                allPrevComplete = allPrevComplete && isComplete(tr);
+            });
+
+            if (list.length && isComplete(list[list.length - 1])) {
+                addRow(false);
+                refreshLocks();
+            }
+        }
+
+        function recalc() {
+            let totalQty = 0, totalAmount = 0;
+            rows().forEach(tr => {
+                const qty = num(val(tr, "Qty"));
+                const amount = Math.round(qty * num(val(tr, "PurchaseRate")) * 100) / 100;
+                ctl(tr, "Amount").value = amount.toFixed(2);
+                if (isComplete(tr)) {
+                    totalQty += qty;
+                    totalAmount += amount;
+                }
+            });
+            document.getElementById("totalQty").value = totalQty.toFixed(2);
+            document.getElementById("totalAmount").value = totalAmount.toFixed(2);
+        }
+
+        addItemBtn.addEventListener("click", () => {
+            const last = rows().pop();
+            if (last && !isTouched(last)) {
+                last.querySelector("select").focus();
+                return;
+            }
+            addRow(true);
+            refreshLocks();
+        });
+
+        body.addEventListener("click", e => {
+            const tr = e.target.closest("tr");
+            if (!tr) return;
+
+            if (e.target.closest(".btn-row-remove")) {
+                if (tr === selectedRow) selectedRow = null;
+                tr.remove();
+                if (rows().length === 0) addRow();
+                refreshLocks();
+                recalc();
+                return;
+            }
+
+            if (tr.classList.contains("row-locked")) return;
+            rows().forEach(r => r.classList.remove("row-selected"));
+            tr.classList.add("row-selected");
+            selectedRow = tr;
+        });
+
+        function onChange(e) {
+            e.target.classList.remove("is-invalid");
+            recalc();
+            refreshLocks();
+        }
+        body.addEventListener("input", onChange);
+        body.addEventListener("change", onChange);
+
+        function collectRowErrors() {
+            const bad = [];
+            const touched = rows().filter(isTouched);
+            (touched.length ? touched : [rows()[0]]).forEach(tr => {
+                REQUIRED.forEach(f => { if (!isFilled(tr, f)) bad.push(ctl(tr, f)); });
+            });
+            return bad;
+        }
+
+        function prepareForPost() {
+            body.querySelectorAll("[data-field]").forEach(el => el.removeAttribute("name"));
+            rows().filter(isComplete).forEach((tr, i) => {
+                tr.querySelectorAll("[data-field]").forEach(el => {
+                    el.name = "purchaseInvoiceDetails[" + i + "]." + el.dataset.field;
+                    el.disabled = false;
+                });
+            });
+        }
+
+        form.addEventListener("submit", e => {
+            if (submitting) { e.preventDefault(); return; }
+
+            alertBox.innerHTML = "";
+            form.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
+
+            const bad = [];
+            const dateEl = document.getElementById("VoucherDate");
+            header.querySelectorAll("[required]").forEach(el => {
+                if (el.value) return;
+                bad.push(el === dateEl && dateEl._flatpickr ? dateEl._flatpickr.altInput : el);
+            });
+            bad.push(...collectRowErrors());
+
+            if (bad.length) {
+                e.preventDefault();
+                bad.forEach(el => el.classList.add("is-invalid"));
+                bad[0].focus();
+                return;
+            }
+
+            recalc();
+            prepareForPost();
+            submitting = true;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+        });
+
+        header.addEventListener("input", e => e.target.classList.remove("is-invalid"));
+        header.addEventListener("change", e => e.target.classList.remove("is-invalid"));
+
+        window.addEventListener("pageshow", ev => {
+            if (ev.persisted) {
+                submitting = false;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Submit';
+            }
+        });
+
+        // ---- fit the sheet flush under the navbar and to the space left ----
+        const sheet = document.querySelector(".sheet");
+
+        function removeTopSpacing() {
+            let el = sheet.parentElement;
+            while (el && el !== document.documentElement) {
+                el.style.paddingTop = "0px";
+                el.style.marginTop = "0px";
+                el = el.parentElement;
+            }
+            el = sheet;
+            while (el && el !== document.documentElement) {
+                const prev = el.previousElementSibling;
+                if (prev) prev.style.marginBottom = "0px";
+                el = el.parentElement;
+            }
+            document.querySelectorAll("header, nav, .navbar").forEach(n => { n.style.marginBottom = "0px"; });
+        }
+
+        function headerBottom() {
+            let bottom = 0;
+            document.querySelectorAll("header, nav, .navbar").forEach(n => {
+                if (sheet.closest("header, nav, .navbar") === n) return;
+                const r = n.getBoundingClientRect();
+                if (r.height > 0 && r.top < 150 && r.bottom > bottom) bottom = r.bottom;
+            });
+            return bottom;
+        }
+
+        function fitSheet() {
+            if (window.innerWidth < 992) { sheet.style.height = ""; sheet.style.marginTop = ""; return; }
+            removeTopSpacing();
+            sheet.style.marginTop = "0px";
+            const gap = sheet.getBoundingClientRect().top - headerBottom();
+            if (gap > 0) sheet.style.marginTop = (-gap) + "px";
+            const top = sheet.getBoundingClientRect().top;
+            sheet.style.height = Math.max(300, window.innerHeight - top) + "px";
+        }
+        fitSheet();
+        window.addEventListener("resize", fitSheet);
+        window.addEventListener("load", fitSheet);
+        setTimeout(fitSheet, 150);
+
+        addRow();
+        refreshLocks();
+        recalc();
+    })();
+</script>
 
 <!-- ================= ROW TEMPLATE ================= -->
 <template id="rowTemplate">
