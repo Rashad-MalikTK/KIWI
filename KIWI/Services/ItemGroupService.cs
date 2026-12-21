@@ -568,7 +568,6 @@ namespace KIWI.Services
             };
             return _dbHelper.ExecuteDataTable("SP_GetAllVoucherType", parameters);
         }
-
         public SRVC_GetVoucherType_Model GetVouchertypeById(int id)
         {
             SqlParameter[] parameters =
@@ -586,14 +585,8 @@ namespace KIWI.Services
                 obj.IsActive = Convert.ToBoolean(dt.Rows[0]["is_active"]);
                 obj.VoucherAccountLedgerId = Convert.ToInt32(dt.Rows[0]["voucher_account_ledger_id"]);
                 obj.VoucherAccountLedgerName = dt.Rows[0]["voucheraccountledgername"].ToString();
-                obj.ServiceAccountLedgerId = Convert.ToInt32(dt.Rows[0]["service_account_ledger_id"]);
-                obj.ServiceLedgerName = dt.Rows[0]["serviceledgername"].ToString();
-                obj.DiscountLedgerId = Convert.ToInt32(dt.Rows[0]["discount_ledger_id"]);
-                obj.DiscountLedgerName = dt.Rows[0]["discountledgername"].ToString();
                 obj.RoundOffLedgerId = Convert.ToInt32(dt.Rows[0]["roundOff_ledger_id"]);
                 obj.RoundOffLedgerName = dt.Rows[0]["roundoffledgername"].ToString();
-                obj.OtherServiceAccountLedgerId = Convert.ToInt32(dt.Rows[0]["other_service_accountledger_id"]);
-                obj.OtherServiceLedgerName = dt.Rows[0]["otherserviceledgername"].ToString();
             }
             return obj;
         }
@@ -1153,10 +1146,7 @@ namespace KIWI.Services
             if (dt.Rows.Count > 0)
             {
                 obj.VoucherAccountLedgerId = Convert.ToInt32(dt.Rows[0]["voucher_account_ledger_id"]);
-                obj.ServiceAccountLedgerId = Convert.ToInt32(dt.Rows[0]["service_account_ledger_id"]);
-                obj.DiscountLedgerId = Convert.ToInt32(dt.Rows[0]["discount_ledger_id"]);
                 obj.RoundOffLedgerId = Convert.ToInt32(dt.Rows[0]["roundOff_ledger_id"]);
-                obj.OtherServiceAccountLedgerId = Convert.ToInt32(dt.Rows[0]["other_service_accountledger_id"]);
             }
             return obj;
         }
@@ -1803,29 +1793,6 @@ namespace KIWI.Services
                 };
             object? result = _dbHelper.ExecuteScalar("SP_GenerateReceiptInvoiceNumber", parameters);
             return Convert.ToString(result) ?? string.Empty;
-        }
-        public void DeleteBarcodePosting(long id)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@Id", id)
-            };
-            _dbHelper.ExecuteDataTable("SP_BarcodePostingDelete", parameters);
-        }
-        #endregion
-
-        #region barcodecheck
-        public int GetBarcodeCount(long BarcodeDetailId)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@id", BarcodeDetailId)
-            };
-            DataTable dt = _dbHelper.ExecuteDataTable("SP_CheckBarcodeCount", parameters);
-
-            if (dt == null || dt.Rows.Count == 0)
-                return 0;
-            return Convert.ToInt32(dt.Rows[0][0]);
         }
         #endregion
 
