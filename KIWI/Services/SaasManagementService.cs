@@ -194,14 +194,7 @@ namespace KIWI.Services
             }) ?? 0);
         }
 
-        public int GetCompanyUserLimit(int companyId)
-        {
-            object? result = _dbHelper.ExecuteScalar("SP_Saas_GetCompanyUserLimit", new[]
-            {
-                new SqlParameter("@CompanyId", SqlDbType.Int) { Value = companyId }
-            });
-            return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
-        }
+
 
         public int CreateUser(TenantUserModel model)  
         {

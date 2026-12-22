@@ -20,7 +20,6 @@ namespace KIWI.Services
         DataTable GetUsers(int companyId);
         TenantUserEditModel? GetUser(int companyId, int userId);
         int UpdateUser(int companyId, TenantUserEditModel model);
-        int GetCompanyUserLimit(int companyId);
         int CreateUser(TenantUserModel model);
         List<SalesInvoiceTemplateOption> GetSalesInvoiceTemplates();
         SalesInvoiceTemplateSettingsModel GetCompanySalesInvoiceTemplateSettings(int companyId);

@@ -8,7 +8,6 @@
     bool hasRows = users.Rows.Count > 0;
     int sl = 0;
 
-    int userLimit = (int)(ViewBag.UserLimit ?? 0);
     int userCount = (int)(ViewBag.UserCount ?? 0);
     bool limitReached = (bool)(ViewBag.LimitReached ?? false);
 }
@@ -237,20 +236,13 @@
     }
 
     <div class="bar">
-        <span class="seat-info">@userCount of @userLimit plan seats used</span>
+        
         <div class="push">
-            @if (userCount < userLimit)
-            {
-                <a asp-action="CreateUser" class="btn-green">
-                    <i class="bi bi-plus-lg"></i> Create User
-                </a>
-            }
-            else
-            {
+
                 <button type="button" class="btn-green" data-show-plan-limit="true">
                     <i class="bi bi-plus-lg"></i> Create User
                 </button>
-            }
+
         </div>
     </div>
 

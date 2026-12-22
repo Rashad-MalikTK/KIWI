@@ -245,7 +245,6 @@ namespace KIWI.Controllers
         {
             if (!RequireAdmin(out int companyId)) return RedirectToAction("Login", "Account");
             DataTable users = _service.GetUsers(companyId);
-            ViewBag.UserLimit = _service.GetCompanyUserLimit(companyId);
             ViewBag.UserCount = CountBillableUsers(users);
             ViewBag.LimitReached = limitReached;
             return View(users);
@@ -255,7 +254,6 @@ namespace KIWI.Controllers
         public IActionResult CreateUser()
         {
             if (!RequireAdmin(out int companyId)) return RedirectToAction("Login", "Account");
-            if (!CanAddUser(companyId)) return RedirectToAction(nameof(Users), new { limitReached = true });
             if (_service.GetBranches(companyId).Rows.Count == 0)
             {
                 TempData["ErrorMessage"] = "Create a branch before creating users.";
@@ -372,11 +370,6 @@ namespace KIWI.Controllers
                 System.IO.File.Delete(candidatePath);
         }
 
-        private bool CanAddUser(int companyId)
-        {
-            int userLimit = _service.GetCompanyUserLimit(companyId);
-            return userLimit > 0 && CountBillableUsers(_service.GetUsers(companyId)) < userLimit;
-        }
 
         private static int CountBillableUsers(DataTable users) => users.AsEnumerable()
             .Count(row => !Convert.ToBoolean(row["IsAdmin"]));
