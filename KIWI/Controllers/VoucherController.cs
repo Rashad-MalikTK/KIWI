@@ -541,7 +541,59 @@ namespace KIWI.Controllers
                         finobj.UserId = model.UserId;
                         objfin.Add(finobj);
                     }
-                   
+                    if (model.RoundOff > 0)
+                    {
+                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                        finobj.VoucherMasterId = model.VoucherMasterId;
+                        finobj.VoucherTypeId = model.VoucherTypeId;
+                        finobj.BranchId = model.BranchId;
+                        finobj.DeleteStatus = 0;
+                        finobj.LedgerId = model.LedgerId;
+                        finobj.Credit = 0;
+                        finobj.Debit = model.RoundOff;
+                        finobj.UserId = model.UserId;
+                        objfin.Add(finobj);
+                    }
+                    if (model.RoundOff > 0)
+                    {
+                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                        finobj.VoucherMasterId = model.VoucherMasterId;
+                        finobj.VoucherTypeId = model.VoucherTypeId;
+                        finobj.BranchId = model.BranchId;
+                        finobj.DeleteStatus = 0;
+                        finobj.LedgerId = obj.RoundOffLedgerId;
+                        finobj.Credit = model.RoundOff;
+                        finobj.Debit = 0;
+                        finobj.UserId = model.UserId;
+                        objfin.Add(finobj);
+                    }
+                    if (model.PaymentAmount > 0)
+                    {
+                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                        finobj.VoucherMasterId = model.VoucherMasterId;
+                        finobj.VoucherTypeId = model.VoucherTypeId;
+                        finobj.BranchId = model.BranchId;
+                        finobj.DeleteStatus = 0;
+                        finobj.LedgerId = model.LedgerId;
+                        finobj.Credit = 0;
+                        finobj.Debit = model.PaymentAmount;
+                        finobj.UserId = model.UserId;
+                        objfin.Add(finobj);
+                    }
+                    if (model.PaymentAmount > 0)
+                    {
+                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                        finobj.VoucherMasterId = model.VoucherMasterId;
+                        finobj.VoucherTypeId = model.VoucherTypeId;
+                        finobj.BranchId = model.BranchId;
+                        finobj.DeleteStatus = 0;
+                        finobj.LedgerId = model.PaymentLedgerId;
+                        finobj.Credit = model.PaymentAmount;
+                        finobj.Debit = 0;
+                        finobj.UserId = model.UserId;
+                        objfin.Add(finobj);
+                    }
+
                     if (objfin.Count > 0)
                     {
                         foreach (var item in objfin)
@@ -652,6 +704,58 @@ namespace KIWI.Controllers
                 finobj.LedgerId = obj.VoucherAccountLedgerId;
                 finobj.Credit = 0;
                 finobj.Debit = model.TotalAmount;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.RoundOff > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.LedgerId;
+                finobj.Credit = 0;
+                finobj.Debit = model.RoundOff;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.RoundOff > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = obj.RoundOffLedgerId;
+                finobj.Credit = model.RoundOff;
+                finobj.Debit = 0;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.PaymentAmount > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.LedgerId;
+                finobj.Credit = 0;
+                finobj.Debit = model.PaymentAmount;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.PaymentAmount > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.PaymentLedgerId;
+                finobj.Credit = model.PaymentAmount;
+                finobj.Debit = 0;
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
             }
@@ -872,6 +976,58 @@ namespace KIWI.Controllers
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
             }
+            if (model.RoundOff > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.LedgerId;
+                finobj.Credit = model.RoundOff;
+                finobj.Debit = 0;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.RoundOff > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = obj.RoundOffLedgerId;
+                finobj.Credit = 0;
+                finobj.Debit = model.RoundOff;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.PaymentAmount > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.LedgerId;
+                finobj.Credit = model.PaymentAmount;
+                finobj.Debit = 0;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.PaymentAmount > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.PaymentLedgerId;
+                finobj.Credit = 0;
+                finobj.Debit = model.PaymentAmount;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
             if (objfin.Count > 0)
             {
                 foreach (var item in objfin)
@@ -963,6 +1119,58 @@ namespace KIWI.Controllers
                     finobj.LedgerId = obj.VoucherAccountLedgerId;
                     finobj.Credit = model.TotalAmount;
                     finobj.Debit = 0;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.RoundOff > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.LedgerId;
+                    finobj.Credit = model.RoundOff;
+                    finobj.Debit = 0;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.RoundOff > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = obj.RoundOffLedgerId;
+                    finobj.Credit =0;
+                    finobj.Debit = model.RoundOff;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.PaymentAmount > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.LedgerId;
+                    finobj.Credit = model.PaymentAmount;
+                    finobj.Debit = 0;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.PaymentAmount > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.PaymentLedgerId;
+                    finobj.Credit = 0;
+                    finobj.Debit = model.PaymentAmount;
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
                 }
@@ -1116,6 +1324,58 @@ namespace KIWI.Controllers
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
                 }
+                if (model.RoundOff > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.LedgerId;
+                    finobj.Credit = 0;
+                    finobj.Debit = model.RoundOff;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.RoundOff > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = obj.RoundOffLedgerId;
+                    finobj.Credit = model.RoundOff;
+                    finobj.Debit = 0;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.PaymentAmount > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.LedgerId;
+                    finobj.Credit = 0;
+                    finobj.Debit = model.PaymentAmount;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.PaymentAmount > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.PaymentLedgerId;
+                    finobj.Credit = model.PaymentAmount;
+                    finobj.Debit = 0;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
                 if (objfin.Count > 0)
                 {
                     foreach (var item in objfin)
@@ -1216,7 +1476,58 @@ namespace KIWI.Controllers
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
             }
-           
+            if (model.RoundOff > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.LedgerId;
+                finobj.Credit = 0;
+                finobj.Debit = model.RoundOff; 
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.RoundOff > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = obj.RoundOffLedgerId;
+                finobj.Credit = model.RoundOff;
+                finobj.Debit = 0;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.PaymentAmount > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.LedgerId;
+                finobj.Credit = 0;
+                finobj.Debit = model.PaymentAmount;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.PaymentAmount > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.PaymentLedgerId;
+                finobj.Credit = model.PaymentAmount;
+                finobj.Debit = 0;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
             if (objfin.Count > 0)
             {
                 foreach (var item in objfin)
@@ -1337,6 +1648,58 @@ namespace KIWI.Controllers
                     finobj.UserId = model.UserId;
                     objfin.Add(finobj);
                 }
+                if (model.RoundOff > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.LedgerId;
+                    finobj.Credit = model.RoundOff;
+                    finobj.Debit = 0;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.RoundOff > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = obj.RoundOffLedgerId;
+                    finobj.Credit = 0;
+                    finobj.Debit = model.RoundOff;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.PaymentAmount > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.LedgerId;
+                    finobj.Credit = model.PaymentAmount;
+                    finobj.Debit = 0;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
+                if (model.PaymentAmount > 0)
+                {
+                    Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                    finobj.VoucherMasterId = model.VoucherMasterId;
+                    finobj.VoucherTypeId = model.VoucherTypeId;
+                    finobj.BranchId = model.BranchId;
+                    finobj.DeleteStatus = 0;
+                    finobj.LedgerId = model.PaymentLedgerId;
+                    finobj.Credit = 0;
+                    finobj.Debit = model.PaymentAmount;
+                    finobj.UserId = model.UserId;
+                    objfin.Add(finobj);
+                }
                 if (objfin.Count > 0)
                 {
                     foreach (var item in objfin)
@@ -1448,6 +1811,58 @@ namespace KIWI.Controllers
                 finobj.LedgerId = obj.VoucherAccountLedgerId;
                 finobj.Credit = model.TotalAmount;
                 finobj.Debit = 0;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.RoundOff > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.LedgerId;
+                finobj.Credit = model.RoundOff;
+                finobj.Debit = 0;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.RoundOff > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = obj.RoundOffLedgerId;
+                finobj.Credit = 0;
+                finobj.Debit = model.RoundOff;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.PaymentAmount > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.LedgerId;
+                finobj.Credit = model.PaymentAmount;
+                finobj.Debit = 0;
+                finobj.UserId = model.UserId;
+                objfin.Add(finobj);
+            }
+            if (model.PaymentAmount > 0)
+            {
+                Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                finobj.VoucherMasterId = model.VoucherMasterId;
+                finobj.VoucherTypeId = model.VoucherTypeId;
+                finobj.BranchId = model.BranchId;
+                finobj.DeleteStatus = 0;
+                finobj.LedgerId = model.PaymentLedgerId;
+                finobj.Credit = 0;
+                finobj.Debit = model.PaymentAmount;
                 finobj.UserId = model.UserId;
                 objfin.Add(finobj);
             }
