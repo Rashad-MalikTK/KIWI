@@ -4,6 +4,13 @@
 @model Ip_PurchaseReturn
 @{
     ViewData["Title"] = "Edit Purchase Return";
+    var cashLedgers = ViewBag.CashLedger as List<SelectListItem> ?? new List<SelectListItem>();
+    var bankLedgers = ViewBag.BankLedger as List<SelectListItem> ?? new List<SelectListItem>();
+
+    // saved round off and payment (Convert handles both nullable and non-nullable decimals)
+    var roundOff = Convert.ToDecimal((object)Model.RoundOff);
+    var paidAmount = Convert.ToDecimal((object)Model.PaymentAmount);
+    var hasPayment = paidAmount > 0;
 }
 
 <style>
@@ -369,6 +376,18 @@
                 font-size: 1.1rem !important;
             }
 
+        .stat.round-off .form-control {
+            border-bottom: 1px dashed var(--pi-muted) !important;
+            border-radius: 0;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+            .stat.round-off .form-control::-webkit-outer-spin-button, .stat.round-off .form-control::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+
     .footer-action {
         margin-left: .25rem;
     }
@@ -413,6 +432,103 @@
     }
 </style>
 
+<style>
+    /* ===== payment button + popup ===== */
+    .btn-pay {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .35rem .9rem;
+        font-size: .88rem;
+        font-weight: 600;
+        white-space: nowrap;
+        border-radius: 8px;
+        color: #fff;
+        background: #0f766e;
+        border: 0;
+    }
+
+        .btn-pay:hover {
+            color: #fff;
+            background: #134e4a;
+        }
+
+        .btn-pay .pay-badge {
+            background: #f59e0b;
+            color: #1f2937;
+            border-radius: 20px;
+            padding: 0 .45rem;
+            font-size: .72rem;
+        }
+
+    .pay-modal .modal-content {
+        border: 0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .pay-modal .modal-header {
+        color: #fff;
+        padding: .6rem 1rem;
+        background: linear-gradient(120deg, #0f172a 0%, #134e4a 55%, #0f766e 100%);
+        border-bottom: 2px solid var(--pi-accent);
+    }
+
+    .pay-modes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .6rem;
+    }
+
+    .pay-mode {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        padding: .6rem .8rem;
+        border: 1px solid var(--pi-line);
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+        .pay-mode:has(input:checked) {
+            border-color: #0f766e;
+            background: rgba(15,118,110,.10);
+        }
+
+        .pay-mode input {
+            margin: 0;
+            accent-color: #0f766e;
+            width: 16px;
+            height: 16px;
+        }
+
+    .pay-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: .5rem;
+        background: var(--pi-soft);
+        border-radius: 10px;
+        padding: .55rem .75rem;
+    }
+
+        .pay-summary small {
+            display: block;
+            color: var(--bs-secondary-color);
+            font-size: .68rem;
+        }
+
+        .pay-summary strong {
+            font-variant-numeric: tabular-nums;
+        }
+</style>
+
+@{
+    var stockItems = ViewBag.StockItem as List<SelectListItem> ?? new();
+    var colours = ViewBag.Colour as List<SelectListItem> ?? new();
+}
+
+
 @{
     var stockItems = ViewBag.StockItem as List<SelectListItem> ?? new();
     var colours = ViewBag.Colour as List<SelectListItem> ?? new();
@@ -431,6 +547,10 @@
             <input type="hidden" asp-for="VoucherTypeId" />
             <input type="hidden" asp-for="BranchId" />
             <input type="hidden" asp-for="InvoiceNumber" />
+
+            <input type="hidden" name="PaymentMode" id="PaymentMode" value="@(hasPayment ? Convert.ToString((object)Model.PaymentMode) : "")" />
+            <input type="hidden" name="PaymentLedgerId" id="PaymentLedgerId" value="@(hasPayment ? Convert.ToString((object)Model.PaymentLedgerId) : "")" />
+            <input type="hidden" name="PaymentAmount" id="PaymentAmount" value="@(hasPayment ? paidAmount.ToString("0.00", inv) : "")" />
 
             <div class="sheet">
                 <div class="sheet-title">
@@ -551,11 +671,18 @@
                         <div class="pi-label">Total Qty</div>
                         <input type="text" name="TotalQty" id="totalQty" class="form-control" value="@Model.TotalQty.ToString("0.00", inv)" readonly />
                     </div>
+                    <div class="stat round-off">
+                        <label class="pi-label" for="roundOff">Round Off (+ / -)</label>
+                        <input type="number" step="0.01" name="RoundOff" id="roundOff" class="form-control" placeholder="0.00" value="@(roundOff != 0 ? roundOff.ToString("0.00", inv) : "")" />
+                    </div>
                     <div class="stat net">
                         <div class="pi-label">Total Amount</div>
                         <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="@Model.TotalAmount.ToString("0.00", inv)" readonly />
                     </div>
-                    <div class="footer-action">
+                    <div class="footer-action d-flex gap-2">
+                        <button type="button" id="paymentBtn" class="btn btn-pay" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                            <i class="bi bi-wallet2"></i> Payment <span id="payBadge" class="pay-badge d-none"></span>
+                        </button>
                         <button type="submit" id="submitBtn" class="btn btn-save">
                             <i class="bi bi-check2-circle me-1"></i> Save Changes
                         </button>
@@ -565,6 +692,59 @@
         </form>
     </div>
 </div>
+
+<div class="modal fade pay-modal" id="paymentModal" tabindex="-1" aria-labelledby="paymentTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold" id="paymentTitle"><i class="bi bi-wallet2 me-2"></i>Payment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body d-grid gap-3">
+                <div class="pay-modes">
+                    <label class="pay-mode"><input type="checkbox" id="payCash" value="Cash" /><i class="bi bi-cash-stack"></i>Cash</label>
+                    <label class="pay-mode"><input type="checkbox" id="payBank" value="Bank" /><i class="bi bi-bank"></i>Bank</label>
+                </div>
+                <div>
+                    <label for="payLedger" class="form-label small fw-semibold mb-1">Cash / bank ledger</label>
+                    <select id="payLedger" class="form-select" disabled></select>
+                </div>
+                <div>
+                    <label for="payAmount" class="form-label small fw-semibold mb-1">Amount received</label>
+                    <div class="input-group">
+                        <span class="input-group-text">₹</span>
+                        <input type="number" id="payAmount" class="form-control text-end" min="0" step="0.01" placeholder="0.00" />
+                        <button type="button" id="payFull" class="btn btn-outline-secondary">Full</button>
+                    </div>
+                </div>
+                <div class="pay-summary">
+                    <div><small>Invoice total</small><strong id="payTotal">0.00</strong></div>
+                    <div><small>Receiving now</small><strong id="payNow">0.00</strong></div>
+                    <div><small id="payBalanceLabel">Balance due</small><strong id="payBalance">0.00</strong></div>
+                </div>
+                <div id="payError" class="small text-danger" role="alert"></div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" id="payClear" class="btn btn-sm btn-link text-danger me-auto">Remove payment</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="paySave" class="btn btn-sm btn-pay">Save payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="cashOptions">
+    @foreach (var l in cashLedgers)
+    {
+        <option value="@l.Value">@l.Text</option>
+    }
+</template>
+<template id="bankOptions">
+    @foreach (var l in bankLedgers)
+    {
+        <option value="@l.Value">@l.Text</option>
+    }
+</template>
 
 <template id="rowTemplate">
     <tr>
@@ -634,6 +814,7 @@
                     amountTotal += amount;
                 });
                 document.getElementById("totalQty").value = qtyTotal.toFixed(2);
+                amountTotal += num(document.getElementById("roundOff").value);
                 document.getElementById("totalAmount").value = amountTotal.toFixed(2);
             }
 
@@ -660,6 +841,77 @@
             body.addEventListener("input", onEdit);
             body.addEventListener("change", onEdit);
             document.querySelector(".sheet-fields").addEventListener("change", e => e.target.classList.remove("is-invalid"));
+
+            const $ = id => document.getElementById(id);
+
+            $("roundOff").addEventListener("input", recalc);
+            // Enter in this box must not submit the invoice
+            $("roundOff").addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
+
+            // ---------- payment ----------
+            const cash = $("payCash"), bank = $("payBank"), ledger = $("payLedger"), amountBox = $("payAmount");
+            const mode = () => cash.checked ? "Cash" : bank.checked ? "Bank" : "";
+
+            function fillLedgers(selected) {
+                const m = mode();
+                ledger.innerHTML = "";
+                ledger.add(new Option(m ? "-- Select " + m.toLowerCase() + " ledger --" : "Choose Cash or Bank first", ""));
+                if (m) ledger.appendChild($(m === "Cash" ? "cashOptions" : "bankOptions").content.cloneNode(true));
+                ledger.disabled = !m;
+                ledger.value = selected || "";
+                if (m && !selected && ledger.options.length === 2) ledger.selectedIndex = 1;
+            }
+
+            function summary() {
+                const total = num($("totalAmount").value), paying = num(amountBox.value), balance = total - paying;
+                $("payTotal").textContent = total.toFixed(2);
+                $("payNow").textContent = paying.toFixed(2);
+                $("payBalance").textContent = Math.abs(balance).toFixed(2);
+                $("payBalanceLabel").textContent = balance < 0 ? "Excess received" : "Balance due";
+            }
+
+            function showBadge() {
+                const paid = num($("PaymentAmount").value);
+                $("payBadge").textContent = "₹" + paid.toFixed(2);
+                $("payBadge").classList.toggle("d-none", !paid);
+            }
+
+            // checkboxes behave as one choice, because there is one ledger dropdown
+            [cash, bank].forEach(box => box.addEventListener("change", () => {
+                if (box.checked) (box === cash ? bank : cash).checked = false;
+                fillLedgers();
+                $("payError").textContent = "";
+            }));
+            amountBox.addEventListener("input", summary);
+            $("payFull").addEventListener("click", () => { amountBox.value = $("totalAmount").value; summary(); });
+
+            $("paymentModal").addEventListener("show.bs.modal", () => {
+                cash.checked = $("PaymentMode").value === "Cash";
+                bank.checked = $("PaymentMode").value === "Bank";
+                fillLedgers($("PaymentLedgerId").value);
+                amountBox.value = $("PaymentAmount").value;
+                $("payError").textContent = "";
+                summary();
+            });
+
+            const closeModal = () => bootstrap.Modal.getInstance($("paymentModal")).hide();
+            $("paySave").addEventListener("click", () => {
+                const error = !mode() ? "Choose Cash or Bank."
+                    : !ledger.value ? "Select a ledger."
+                        : num(amountBox.value) <= 0 ? "Enter an amount greater than zero." : "";
+                $("payError").textContent = error;
+                if (error) return;
+                $("PaymentMode").value = mode();
+                $("PaymentLedgerId").value = ledger.value;
+                $("PaymentAmount").value = num(amountBox.value).toFixed(2);
+                showBadge();
+                closeModal();
+            });
+            $("payClear").addEventListener("click", () => {
+                $("PaymentMode").value = $("PaymentLedgerId").value = $("PaymentAmount").value = "";
+                showBadge();
+                closeModal();
+            });
 
             form.addEventListener("submit", e => {
                 if (submitting) { e.preventDefault(); return; }
@@ -722,6 +974,7 @@
             if (!rows().length) addRow();
             renumber();
             recalc();
+            showBadge();
         })();
     </script>
 }

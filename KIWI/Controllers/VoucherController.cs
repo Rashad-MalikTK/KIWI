@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using KIWI.Models;
+﻿using KIWI.Models;
 using KIWI.Models.IpModels;
 using KIWI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.Design;
 using System.Data;
 using static KIWI.Models.IpModels.Common;
 
@@ -789,7 +790,26 @@ namespace KIWI.Controllers
                 TempData["ErrorMessage"] = "The sales invoice could not be identified for editing.";
                 return RedirectToAction(nameof(SalesInvoice));
             }
-
+            var voucher = new Ip_PurchaseInvoice
+            {
+                InvoiceNumber = model.InvoiceNumber,
+                VoucherTypeId = model.VoucherTypeId,
+                LedgerId = model.LedgerId,
+                TotalAmount = model.TotalAmount,
+                TotalQty = model.TotalQty,
+                VoucherDate = model.VoucherDate,
+                UserId = model.UserId,
+                BranchId = model.BranchId,
+                RoundOff = model.RoundOff,
+                PaymentMode = model.PaymentMode,
+                PaymentLedgerId = model.PaymentLedgerId,
+                PaymentAmount = model.PaymentAmount,
+            };
+            if (!_Voucherservice.UpdateVoucherMaster(voucher))
+            {
+                TempData["ErrorMessage"] = "The sales invoice could not be updated.";
+                return RedirectToAction(nameof(SalesInvoice));
+            }
             if (!_Voucherservice.UpdateSalesInvoiceMaster(model))
             {
                 TempData["ErrorMessage"] = "The sales invoice could not be updated.";
@@ -1014,6 +1034,8 @@ namespace KIWI.Controllers
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 3));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
             return View("~/Views/Voucher/EditSalesReturn.cshtml", model);
         }
 
@@ -1025,6 +1047,8 @@ namespace KIWI.Controllers
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 3));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
             return View("~/Views/Voucher/CreateSalesReturn.cshtml");
         }
         [HttpPost]
@@ -1045,7 +1069,11 @@ namespace KIWI.Controllers
                 TotalQty = model.TotalQty,
                 VoucherDate = model.VoucherDate,
                 UserId = model.UserId,
-                BranchId = model.BranchId
+                BranchId = model.BranchId,
+                RoundOff = model.RoundOff,
+                PaymentMode = model.PaymentMode,
+                PaymentLedgerId = model.PaymentLedgerId,
+                PaymentAmount = model.PaymentAmount,
             };
 
             long voucherMasterId = _Voucherservice.CreateVoucherMaster(voucher);
@@ -1108,6 +1136,26 @@ namespace KIWI.Controllers
             model.UserId = HttpContext.Session.GetInt32("UserId") ?? model.UserId;
             model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? model.BranchId;
             model.VoucherDate = DateTime.Now;
+            var voucher = new Ip_PurchaseInvoice
+            {
+                InvoiceNumber = model.InvoiceNumber,
+                VoucherTypeId = model.VoucherTypeId,
+                LedgerId = model.LedgerId,
+                TotalAmount = model.TotalAmount,
+                TotalQty = model.TotalQty,
+                VoucherDate = model.VoucherDate,
+                UserId = model.UserId,
+                BranchId = model.BranchId,
+                RoundOff = model.RoundOff,
+                PaymentMode = model.PaymentMode,
+                PaymentLedgerId = model.PaymentLedgerId,
+                PaymentAmount = model.PaymentAmount,
+            };
+            if (!_Voucherservice.UpdateVoucherMaster(voucher))
+            {
+                TempData["ErrorMessage"] = "The sales invoice could not be updated.";
+                return RedirectToAction(nameof(SalesInvoice));
+            }
             if (!_Voucherservice.UpdateSalesReturnMaster(model))
             {
                 TempData["ErrorMessage"] = "The sales return could not be updated.";
@@ -1220,6 +1268,8 @@ namespace KIWI.Controllers
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 4));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId,"Supplier"));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
             return View("~/Views/Voucher/CreatePurchaseReturn.cshtml");
         }
         
@@ -1241,7 +1291,11 @@ namespace KIWI.Controllers
                 TotalQty = model.TotalQty,
                 VoucherDate = model.VoucherDate,
                 UserId = model.UserId,
-                BranchId = model.BranchId
+                BranchId = model.BranchId,
+                RoundOff = model.RoundOff,
+                PaymentMode = model.PaymentMode,
+                PaymentLedgerId = model.PaymentLedgerId,
+                PaymentAmount = model.PaymentAmount,
             };
 
             model.VoucherMasterId = _Voucherservice.CreateVoucherMaster(voucher);
@@ -1298,6 +1352,8 @@ namespace KIWI.Controllers
         [HttpGet]
         public IActionResult EditPurchaseReturn(long id)
         {
+            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             Cls_Common obj = new Cls_Common();
             if (!obj.HasPermission(HttpContext.Session, "Purchase Return Update"))
             {
@@ -1307,6 +1363,10 @@ namespace KIWI.Controllers
             Ip_PurchaseReturn model = _Voucherservice.GetPurchaseReturnById(id);
             if (model == null)
                 return NotFound();
+            ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 4));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Supplier"));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
             return View("~/Views/Voucher/EditPurchaseReturn.cshtml", model);
         }
 
@@ -1317,6 +1377,26 @@ namespace KIWI.Controllers
             model.UserId = HttpContext.Session.GetInt32("UserId") ?? model.UserId;
             model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? model.BranchId;
             model.VoucherDate = DateTime.Now;
+            var voucher = new Ip_PurchaseInvoice
+            {
+                InvoiceNumber = model.InvoiceNumber,
+                VoucherTypeId = model.VoucherTypeId,
+                LedgerId = model.LedgerId,
+                TotalAmount = model.TotalAmount,
+                TotalQty = model.TotalQty,
+                VoucherDate = model.VoucherDate,
+                UserId = model.UserId,
+                BranchId = model.BranchId,
+                RoundOff = model.RoundOff,
+                PaymentMode = model.PaymentMode,
+                PaymentLedgerId = model.PaymentLedgerId,
+                PaymentAmount = model.PaymentAmount,
+            };
+            if (!_Voucherservice.UpdateVoucherMaster(voucher))
+            {
+                TempData["ErrorMessage"] = "The sales invoice could not be updated.";
+                return RedirectToAction(nameof(SalesInvoice));
+            }
             _Voucherservice.UpdatePurchaseReturnMaster(model);
             List<CommonBarcodePostingIdModel> pidids = _Voucherservice.GetPurchaseReturnDetailIds(model.PurchaseReturnMasterId);
 

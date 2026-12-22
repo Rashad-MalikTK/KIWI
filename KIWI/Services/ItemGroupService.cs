@@ -1077,6 +1077,10 @@ namespace KIWI.Services
                 new SqlParameter("@ledger_id", obj.LedgerId),
                 new SqlParameter("@total_amount", obj.TotalAmount),
                 new SqlParameter("@total_qty", obj.TotalQty),
+                new SqlParameter("@paymentmode", obj.PaymentMode),
+                new SqlParameter("@paymentledgerid", obj.PaymentLedgerId),
+                new SqlParameter("@paymentamount", obj.PaymentAmount),
+                new SqlParameter("@roundoff", obj.RoundOff),
             };
             int rowsAffected = _dbHelper.ExecuteNonQuery("SP_UpdateVoucherMaster", parameters);
             return rowsAffected > 0;

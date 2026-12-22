@@ -13,6 +13,10 @@ namespace KIWI.Models.IpModels
         public int BranchId { get; set; }
         public long PurchaseReturnMasterId { get; set; }
         public string LedgerName { get; set; }
+        public decimal RoundOff { get; set; }
+        public string PaymentMode { get; set; }
+        public int PaymentLedgerId { get; set; }
+        public decimal PaymentAmount { get; set; }
         public List<Ip_PurchaseReturnDetails> PurchaseReturnDetails { get; set; } = new();
     }
 
