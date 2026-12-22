@@ -403,7 +403,7 @@ namespace KIWI.Services
         #endregion
 
         #region Inventory attributes
-        public DataTable GetAllColors(int branchId, int companyId) => _dbHelper.ExecuteDataTable("SP_Color_GetAll", new[]
+        public DataTable GetAllColors(int branchId, int companyId) => _dbHelper.ExecuteDataTable("SP_GetAllColor", new[]
         {
             new SqlParameter("@BranchId", branchId),
             new SqlParameter("@CompanyId", companyId)
