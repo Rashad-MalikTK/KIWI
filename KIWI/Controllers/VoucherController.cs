@@ -572,6 +572,8 @@ namespace KIWI.Controllers
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Supplier"));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
 
             return View("~/Views/Voucher/EditPurchaseInvoice.cshtml", model);
         }
@@ -770,6 +772,8 @@ namespace KIWI.Controllers
 
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 1));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
             return View("~/Views/Voucher/EditSalesInvoice.cshtml", model);
         }
 
@@ -871,6 +875,8 @@ namespace KIWI.Controllers
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
             return View("~/Views/Voucher/CreateSalesInvoice.cshtml");
         }
 
@@ -893,7 +899,11 @@ namespace KIWI.Controllers
                 TotalQty = model.TotalQty,
                 VoucherDate = model.VoucherDate,
                 UserId = model.UserId,
-                BranchId = model.BranchId
+                BranchId = model.BranchId,
+                RoundOff =model.RoundOff,
+                PaymentMode =model.PaymentMode,
+                PaymentLedgerId =model.PaymentLedgerId,
+                PaymentAmount =model.PaymentAmount,
             };
 
             model.VoucherMasterId = _Voucherservice.CreateVoucherMaster(voucher);

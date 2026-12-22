@@ -377,6 +377,18 @@
                 font-size: 1.1rem !important;
             }
 
+        .stat.round-off .form-control {
+            border-bottom: 1px dashed var(--pi-muted) !important;
+            border-radius: 0;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+            .stat.round-off .form-control::-webkit-outer-spin-button, .stat.round-off .form-control::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+
     .footer-action {
         margin-left: .25rem;
     }
@@ -622,6 +634,10 @@
                         <div class="pi-label">Total Quantity</div>
                         <input type="text" name="TotalQty" id="totalQty" class="form-control" value="0.00" readonly />
                     </div>
+                    <div class="stat round-off">
+                        <label class="pi-label" for="roundOff">Round Off (+ / -)</label>
+                        <input type="number" step="0.01" name="RoundOff" id="roundOff" class="form-control" placeholder="0.00" />
+                    </div>
                     <div class="stat net">
                         <div class="pi-label">Total Amount</div>
                         <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="0.00" readonly />
@@ -753,7 +769,7 @@
                     if (isComplete(tr)) { qtyTotal += qty; amountTotal += amount; }
                 });
                 $("totalQty").value = qtyTotal.toFixed(2);
-                $("totalAmount").value = amountTotal.toFixed(2);
+                $("totalAmount").value = (amountTotal + num($("roundOff").value)).toFixed(2);
             }
 
             $("addItemBtn").addEventListener("click", () => {
@@ -776,6 +792,9 @@
             const onEdit = e => { e.target.classList.remove("is-invalid"); recalc(); };
             body.addEventListener("input", onEdit);
             body.addEventListener("change", onEdit);
+            $("roundOff").addEventListener("input", recalc);
+            // Enter in this box must not submit the invoice
+            $("roundOff").addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
             header.addEventListener("change", e => e.target.classList.remove("is-invalid"));
 
             // ---------- payment ----------

@@ -1016,6 +1016,7 @@ namespace KIWI.Services
                 new SqlParameter("@paymentmode", obj.PaymentMode),
                 new SqlParameter("@paymentledgerid", obj.PaymentLedgerId),
                 new SqlParameter("@paymentamount", obj.PaymentAmount),
+                new SqlParameter("@roundoff", obj.RoundOff),
             };
             object? result = _dbHelper.ExecuteScalar("SP_InsertVoucherMaster", parameters);
             return Convert.ToInt64(result);
