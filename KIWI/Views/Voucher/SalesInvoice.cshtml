@@ -27,7 +27,8 @@
     bool canDelete = new KIWI.Models.Cls_Common().HasPermission(Context.Session, "Sales Invoice Delete");
 
     // ---------- Footer totals ----------
-    decimal tSub = 0, tSvc = 0, tOth = 0, tDisc = 0, tNet = 0;
+    // ---------- Footer totals ----------
+    decimal tQty = 0, tAmount = 0;
     int sl = 0;
 }
 
@@ -169,7 +170,7 @@
         .sales-invoice-list table {
             border-collapse: collapse;
             width: 100%;
-            min-width: 1100px;
+            min-width: 800px;
             font-variant-numeric: tabular-nums;
         }
 
@@ -376,79 +377,79 @@
         background: #051f20;
     }
 
-    html[data-theme="dark"] .sales-invoice-list .bar,
-    html[data-theme="dark"] .sales-invoice-list .list-scroll {
-        color: #daf1de;
-        background: #0b2b26 !important;
-        border-color: #235347 !important;
-    }
+        html[data-theme="dark"] .sales-invoice-list .bar,
+        html[data-theme="dark"] .sales-invoice-list .list-scroll {
+            color: #daf1de;
+            background: #0b2b26 !important;
+            border-color: #235347 !important;
+        }
 
-    html[data-theme="dark"] .sales-invoice-list .bar {
-        background: #123a32 !important;
-    }
+        html[data-theme="dark"] .sales-invoice-list .bar {
+            background: #123a32 !important;
+        }
 
-    html[data-theme="dark"] .sales-invoice-list .bar .date-wrap label,
-    html[data-theme="dark"] .sales-invoice-list .empty-row td {
-        color: #8eb69b !important;
-    }
+            html[data-theme="dark"] .sales-invoice-list .bar .date-wrap label,
+            html[data-theme="dark"] .sales-invoice-list .empty-row td {
+                color: #8eb69b !important;
+            }
 
-    html[data-theme="dark"] .sales-invoice-list .bar input.form-control,
-    html[data-theme="dark"] .sales-invoice-list .bar .date-input {
-        color: #daf1de !important;
-        background: #0b2b26 !important;
-        border-color: #235347 !important;
-    }
+            html[data-theme="dark"] .sales-invoice-list .bar input.form-control,
+            html[data-theme="dark"] .sales-invoice-list .bar .date-input {
+                color: #daf1de !important;
+                background: #0b2b26 !important;
+                border-color: #235347 !important;
+            }
 
-    html[data-theme="dark"] .sales-invoice-list table {
-        color: #daf1de;
-        background: #0b2b26;
-    }
+        html[data-theme="dark"] .sales-invoice-list table {
+            color: #daf1de;
+            background: #0b2b26;
+        }
 
-    html[data-theme="dark"] .sales-invoice-list table th,
-    html[data-theme="dark"] .sales-invoice-list table td {
-        color: #daf1de;
-        border-color: #235347 !important;
-    }
+            html[data-theme="dark"] .sales-invoice-list table th,
+            html[data-theme="dark"] .sales-invoice-list table td {
+                color: #daf1de;
+                border-color: #235347 !important;
+            }
 
-    html[data-theme="dark"] .sales-invoice-list thead th,
-    html[data-theme="dark"] .sales-invoice-list tfoot td {
-        color: #daf1de !important;
-        background: #163b32 !important;
-    }
+        html[data-theme="dark"] .sales-invoice-list thead th,
+        html[data-theme="dark"] .sales-invoice-list tfoot td {
+            color: #daf1de !important;
+            background: #163b32 !important;
+        }
 
-    html[data-theme="dark"] .sales-invoice-list tbody tr,
-    html[data-theme="dark"] .sales-invoice-list tbody tr:nth-child(even) {
-        color: #daf1de;
-        background: #0b2b26 !important;
-    }
+        html[data-theme="dark"] .sales-invoice-list tbody tr,
+        html[data-theme="dark"] .sales-invoice-list tbody tr:nth-child(even) {
+            color: #daf1de;
+            background: #0b2b26 !important;
+        }
 
-    html[data-theme="dark"] .sales-invoice-list tbody tr:hover {
-        background: #163b32 !important;
-    }
+            html[data-theme="dark"] .sales-invoice-list tbody tr:hover {
+                background: #163b32 !important;
+            }
 
-    html[data-theme="dark"] .sales-invoice-list tbody td.inv-no {
-        color: #8eb69b !important;
-    }
+        html[data-theme="dark"] .sales-invoice-list tbody td.inv-no {
+            color: #8eb69b !important;
+        }
 
-    html[data-theme="dark"] .sales-invoice-list .bar .btn-green,
-    html[data-theme="dark"] .sales-invoice-list .btn-act {
-        color: #051f20 !important;
-        background: #8eb69b !important;
-        border-color: #8eb69b !important;
-    }
+        html[data-theme="dark"] .sales-invoice-list .bar .btn-green,
+        html[data-theme="dark"] .sales-invoice-list .btn-act {
+            color: #051f20 !important;
+            background: #8eb69b !important;
+            border-color: #8eb69b !important;
+        }
 
-    html[data-theme="dark"] .sales-invoice-list .bar .btn-green:hover,
-    html[data-theme="dark"] .sales-invoice-list .btn-act:hover {
-        color: #051f20 !important;
-        background: #daf1de !important;
-        border-color: #daf1de !important;
-    }
+            html[data-theme="dark"] .sales-invoice-list .bar .btn-green:hover,
+            html[data-theme="dark"] .sales-invoice-list .btn-act:hover {
+                color: #051f20 !important;
+                background: #daf1de !important;
+                border-color: #daf1de !important;
+            }
 
-    html[data-theme="dark"] .sales-invoice-list .btn-act.danger {
-        color: #fff !important;
-        background: #b42318 !important;
-        border-color: #b42318 !important;
-    }
+            html[data-theme="dark"] .sales-invoice-list .btn-act.danger {
+                color: #fff !important;
+                background: #b42318 !important;
+                border-color: #b42318 !important;
+            }
 </style>
 
 <div class="container-fluid sales-invoice-list">
@@ -520,11 +521,8 @@
                     <th>Customer</th>
                     <th>Branch</th>
                     <th>Date</th>
-                    <th>Subtotal</th>
-                    <th>Service</th>
-                    <th>Other Service</th>
-                    <th>Discount</th>
-                    <th>Net Amount</th>
+                    <th>Total Qty</th>
+                    <th>Total Amount</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -532,7 +530,7 @@
                 @if (!hasRows)
                 {
                     <tr class="empty-row">
-                        <td colspan="11">
+                        <td colspan="8">
                             <i class="bi bi-inbox fs-4 d-block mb-1"></i>No sales invoices found for the selected filter.
                         </td>
                     </tr>
@@ -542,14 +540,11 @@
                     foreach (DataRow row in invoices.Rows)
                     {
                         var id = Txt(row, "sales_invoice_master_id");
+                        var qty = Dec(row, "total_qty");
+                        var amount = Dec(row, "total_amount");
                         sl++;
-                        var sub = Dec(row, "total_amount");
-                        var svc = Dec(row, "total_service_charge");
-                        var oth = Dec(row, "total_other_service_charge");
-                        var dis = Dec(row, "total_discount");
-                        var net = Dec(row, "net_amount");
-
-                        tSub += sub; tSvc += svc; tOth += oth; tDisc += dis; tNet += net;
+                        tQty += qty;
+                        tAmount += amount;
 
                         <tr>
                             <td>@sl</td>
@@ -557,11 +552,8 @@
                             <td style="font-weight:500">@Txt(row, "customer_name")</td>
                             <td>@Txt(row, "branch_name")</td>
                             <td>@Dt(row, "voucher_date")</td>
-                            <td>@sub.ToString("N2")</td>
-                            <td>@svc.ToString("N2")</td>
-                            <td>@oth.ToString("N2")</td>
-                            <td>@dis.ToString("N2")</td>
-                            <td class="net-col">@net.ToString("N2")</td>
+                            <td>@qty.ToString("N2")</td>
+                            <td class="net-col">@amount.ToString("N2")</td>
                             <td>
                                 <div class="actions">
                                     <a asp-controller="Voucher" asp-action="PrintSalesInvoice" asp-route-id="@id" target="_blank"
@@ -587,11 +579,8 @@
                 <tfoot>
                     <tr>
                         <td colspan="5">Total</td>
-                        <td>@tSub.ToString("N2")</td>
-                        <td>@tSvc.ToString("N2")</td>
-                        <td>@tOth.ToString("N2")</td>
-                        <td>@tDisc.ToString("N2")</td>
-                        <td>@tNet.ToString("N2")</td>
+                        <td>@tQty.ToString("N2")</td>
+                        <td>@tAmount.ToString("N2")</td>
                         <td></td>
                     </tr>
                 </tfoot>
