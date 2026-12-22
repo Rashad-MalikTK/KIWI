@@ -1,0 +1,12 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using KIWI.Models.IpModels
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model Ip_DamageInvoice
+@{
+    ViewData["Title"] = "Edit Damage Invoice";
+    var stockItems = ViewBag.StockItems as List<SelectListItem> ?? new();
+    var colours = ViewBag.Colours as List<SelectListItem> ?? new();
+}
+<div class="container-fluid py-3"><div class="d-flex justify-content-between align-items-center mb-3"><h2>Edit Damage Invoice <small class="text-muted">@Model.InvoiceNumber</small></h2><a asp-action="Index" class="btn btn-outline-secondary">Back</a></div>
+<form asp-action="Edit" method="post"><input asp-for="DamageMasterId" type="hidden" /><input asp-for="VoucherMasterId" type="hidden" /><input asp-for="VoucherTypeId" type="hidden" /><input asp-for="LedgerId" type="hidden" /><input asp-for="VoucherDate" type="hidden" /><div asp-validation-summary="ModelOnly" class="text-danger"></div><div class="card"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Item</th><th>Color</th><th>Qty</th><th>Box</th><th>Rate</th><th>Amount</th><th></th></tr></thead><tbody>@for (var i=0;i<Model.Details.Count;i++){<tr><input asp-for="Details[i].DamageDetailsId" type="hidden" /><td><select asp-for="Details[i].StockItemId" asp-items="stockItems" class="form-select"></select></td><td><select asp-for="Details[i].ColorId" asp-items="colours" class="form-select"></select></td><td><input asp-for="Details[i].Qty" class="form-control qty" type="number" min="0.01" step="0.01" /></td><td><input asp-for="Details[i].BoxNumber" class="form-control" /></td><td><input asp-for="Details[i].Rate" class="form-control rate" type="number" min="0" step="0.01" /></td><td><input asp-for="Details[i].Amount" class="form-control amount" readonly /></td><td></td></tr>}</tbody></table></div><div class="card-footer text-end"><strong>Total: @Model.TotalAmount.ToString("N2")</strong></div></div><div class="text-end mt-3"><button class="btn btn-success" type="submit">Save changes</button></div></form></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /><script>document.querySelectorAll('tbody tr').forEach(row=>row.querySelectorAll('.qty,.rate').forEach(x=>x.addEventListener('input',()=>{row.querySelector('.amount').value=((+row.querySelector('.qty').value||0)*(+row.querySelector('.rate').value||0)).toFixed(2);})));</script> }

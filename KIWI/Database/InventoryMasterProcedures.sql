@@ -4093,4 +4093,145 @@ VALUES
 (66,'Purchase Summary Report',  'Report', ''),
 (67,'Profit and Loss Report',   'Report', ''),
 (68,'Outward Report',   'Report', '');
+
+GO
+CREATE PROCEDURE dbo.SP_Damage_GetAll
+    @FromDate DATETIME,
+    @ToDate DATETIME,
+    @BranchId INT,
+    @IsAdmin INT,
+    @CompanyId INT,
+    @InvoiceNo NVARCHAR(50) = ''
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT dm.id, dm.id AS damage_master_id, vm.id AS voucher_master_id,
+           vm.invoice_number, dm.ledger_id, vm.voucher_date,
+           vm.total_amount, vm.total_qty, l.name AS ledgername
+    FROM dbo.Tbl_Damage_master dm
+    INNER JOIN dbo.Tbl_Voucher_master vm ON vm.id = dm.voucher_master_id
+    LEFT JOIN dbo.Tbl_Ledger l ON l.id = dm.ledger_id
+    INNER JOIN dbo.Tbl_Branch b ON b.id = dm.branch_id
+    WHERE vm.voucher_date >= @FromDate AND vm.voucher_date <= @ToDate
+      AND (@InvoiceNo IS NULL OR @InvoiceNo = '' OR vm.invoice_number = @InvoiceNo)
+      AND ((@IsAdmin = 1 AND (@BranchId = 0 OR dm.branch_id = @BranchId) AND b.CompanyId = @CompanyId)
+        OR (@IsAdmin <> 1 AND dm.branch_id = @BranchId AND b.CompanyId = @CompanyId))
+    ORDER BY vm.voucher_date DESC, dm.id DESC;
+END;
+GO
+
+CREATE PROCEDURE dbo.SP_Damage_GetById
+    @DamageMasterId BIGINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT dm.id AS damage_master_id, dm.voucher_master_id, dm.ledger_id,
+           dm.user_id, dm.branch_id, dm.row_date AS voucher_date,
+           vm.invoice_number, vm.voucher_type_id, vm.total_amount, vm.total_qty,
+           dd.id AS damage_details_id, dd.stock_item_id, dd.color_id,
+           dd.qty, dd.Box_number AS box_number, dd.rate, dd.amount,
+           dd.user_id AS detail_user_id, dd.row_date AS detail_row_date
+    FROM dbo.Tbl_Damage_master dm
+    INNER JOIN dbo.Tbl_Voucher_master vm ON vm.id = dm.voucher_master_id
+    INNER JOIN dbo.Tbl_Damage_details dd ON dd.damage_master_id = dm.id
+    WHERE dm.id = @DamageMasterId AND ISNULL(dd.DeleteStatus, 0) = 0
+    ORDER BY dd.id;
+END;
+GO
+
+CREATE PROCEDURE dbo.SP_Damage_InsertMaster
+    @voucher_master_id BIGINT,
+    @ledger_id BIGINT,
+    @user_id INT,
+    @branch_id INT,
+    @row_date DATETIME
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO dbo.Tbl_Damage_master (voucher_master_id, ledger_id, user_id, branch_id, row_date)
+    VALUES (@voucher_master_id, @ledger_id, @user_id, @branch_id, @row_date);
+    SELECT CONVERT(BIGINT, SCOPE_IDENTITY()) AS id;
+END;
+GO
+
+CREATE PROCEDURE dbo.SP_Damage_InsertDetail
+    @damage_master_id BIGINT,
+    @stock_item_id INT,
+    @color_id INT,
+    @qty DECIMAL(18,2),
+    @box_number VARCHAR(100) = '',
+    @rate DECIMAL(18,2),
+    @amount DECIMAL(18,2),
+    @user_id INT,
+    @row_date DATETIME
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO dbo.Tbl_Damage_details
+        (damage_master_id, stock_item_id, color_id, qty, Box_number, rate, amount, user_id, row_date, DeleteStatus)
+    VALUES
+        (@damage_master_id, @stock_item_id, @color_id, @qty, @box_number, @rate, @amount, @user_id, @row_date, 0);
+    SELECT CONVERT(BIGINT, SCOPE_IDENTITY()) AS id;
+END;
+GO
+
+CREATE PROCEDURE dbo.SP_Damage_UpdateDetail
+    @id BIGINT,
+    @stock_item_id INT,
+    @color_id INT,
+    @qty DECIMAL(18,2),
+    @box_number VARCHAR(100) = '',
+    @rate DECIMAL(18,2),
+    @amount DECIMAL(18,2),
+    @user_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.Tbl_Damage_details
+    SET stock_item_id = @stock_item_id, color_id = @color_id, qty = @qty,
+        Box_number = @box_number, rate = @rate, amount = @amount,
+        user_id = @user_id, row_date = GETDATE()
+    WHERE id = @id AND ISNULL(DeleteStatus, 0) = 0;
+    SELECT CONVERT(INT, @@ROWCOUNT) AS RowsAffected;
+END;
+GO
+
+CREATE PROCEDURE dbo.SP_Damage_DeleteDetail
+    @id BIGINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.Tbl_Damage_details SET DeleteStatus = 1 WHERE id = @id;
+    SELECT CONVERT(INT, @@ROWCOUNT) AS RowsAffected;
+END;
+GO
+
+CREATE PROCEDURE dbo.SP_Damage_Delete
+    @DamageMasterId BIGINT,
+    @BranchId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @VoucherMasterId BIGINT;
+    SELECT @VoucherMasterId = voucher_master_id
+    FROM dbo.Tbl_Damage_master
+    WHERE id = @DamageMasterId AND branch_id = @BranchId;
+    IF @VoucherMasterId IS NULL BEGIN SELECT 0; RETURN; END;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        UPDATE dbo.Tbl_Account_ledger_posting SET Delete_Status = 1
+        WHERE voucher_master_id = @VoucherMasterId AND branch_id = @BranchId;
+        DELETE FROM dbo.Tbl_Damage_details WHERE damage_master_id = @DamageMasterId;
+        DELETE FROM dbo.Tbl_Damage_master WHERE id = @DamageMasterId AND branch_id = @BranchId;
+        DELETE FROM dbo.Tbl_Voucher_master WHERE id = @VoucherMasterId AND branch_id = @BranchId;
+        COMMIT TRANSACTION;
+        SELECT 1;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
+GO
 GO

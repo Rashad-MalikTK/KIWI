@@ -1,0 +1,29 @@
+@using System.Data
+@using KIWI.Models.IpModels
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model Ip_DamageInvoiceFilterModel
+@{
+    ViewData["Title"] = "Damage Invoices";
+    DataTable rows = Model?.Data ?? new DataTable();
+    string Value(DataRow row, string name) => row.Table.Columns.Contains(name) && row[name] != DBNull.Value ? Convert.ToString(row[name]) ?? string.Empty : string.Empty;
+}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div><h2 class="mb-1">Damage Invoices</h2><p class="text-muted mb-0">Record and review damaged inventory.</p></div>
+        <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg"></i> Create Damage</a>
+    </div>
+    <form method="post" class="card card-body mb-3">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3"><label asp-for="FromDate" class="form-label"></label><input asp-for="FromDate" class="form-control" type="date" /></div>
+            <div class="col-md-3"><label asp-for="ToDate" class="form-label"></label><input asp-for="ToDate" class="form-control" type="date" /></div>
+            <div class="col-md-3"><label asp-for="InvoiceNo" class="form-label">Invoice number</label><input asp-for="InvoiceNo" class="form-control" /></div>
+            <div class="col-md-3"><button class="btn btn-outline-success w-100" type="submit"><i class="bi bi-search"></i> Filter</button></div>
+        </div>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>#</th><th>Invoice</th><th>Date</th><th>Ledger</th><th class="text-end">Qty</th><th class="text-end">Amount</th><th></th></tr></thead><tbody>
+    @if (rows.Rows.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">No damage invoices found.</td></tr> }
+    else { int index = 0; foreach (DataRow row in rows.Rows) { index++; <tr><td>@index</td><td>@Value(row, "invoice_number")</td><td>@(DateTime.TryParse(Value(row, "voucher_date"), out var date) ? date.ToString("dd-MM-yyyy") : "")</td><td>@Value(row, "ledgername")</td><td class="text-end">@Value(row, "total_qty")</td><td class="text-end">@Value(row, "total_amount")</td><td class="text-end"><a asp-action="Edit" asp-route-id="@Value(row, "damage_master_id")" class="btn btn-sm btn-outline-primary">Edit</a> <form asp-action="Delete" asp-route-id="@Value(row, "damage_master_id")" method="post" class="d-inline" onsubmit="return confirm('Delete this damage invoice?');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr> } }
+    </tbody></table></div></div>
+</div>

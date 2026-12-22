@@ -112,6 +112,14 @@ namespace KIWI.Services
         #endregion
 
         #region PurchaseInvoice
+        DataTable GetAllDamageInvoices(Ip_DamageInvoiceFilterModel model);
+        Ip_DamageInvoice GetDamageInvoiceById(long damageMasterId);
+        long CreateDamageMaster(Ip_DamageInvoice model);
+        long CreateDamageDetail(Ip_DamageInvoiceDetail model, long damageMasterId, int userId);
+        int UpdateDamageDetail(Ip_DamageInvoiceDetail model, int userId);
+        int DeleteDamageDetail(long detailId);
+        int DeleteDamageInvoice(long damageMasterId, int branchId);
+
         long CreateVoucherMaster(Ip_PurchaseInvoice obj);
         long CreatePurchaseInvoiceMaster(Ip_PurchaseInvoice obj);
         long CreatePurchaseInvoiceDetails(Ip_PurchaseInvoiceDetails obj, long purchaseinvoicemasterid, int userid);

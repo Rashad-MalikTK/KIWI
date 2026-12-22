@@ -999,7 +999,116 @@ namespace KIWI.Services
             return obj;
         }
         #endregion
+        #region damage invoice
+        public DataTable GetAllDamageInvoices(Ip_DamageInvoiceFilterModel model)
+        {
+            return _dbHelper.ExecuteDataTable("SP_Damage_GetAll", new[]
+            {
+                new SqlParameter("@FromDate", model.FromDate),
+                new SqlParameter("@ToDate", model.ToDate),
+                new SqlParameter("@BranchId", model.BranchId),
+                new SqlParameter("@IsAdmin", model.IsAdmin),
+                new SqlParameter("@CompanyId", model.CompanyId),
+                new SqlParameter("@InvoiceNo", model.InvoiceNo ?? string.Empty)
+            });
+        }
 
+        public Ip_DamageInvoice GetDamageInvoiceById(long damageMasterId)
+        {
+            DataTable data = _dbHelper.ExecuteDataTable("SP_Damage_GetById", new[]
+            {
+                new SqlParameter("@DamageMasterId", damageMasterId)
+            });
+            if (data.Rows.Count == 0) return null;
+
+            DataRow first = data.Rows[0];
+            Ip_DamageInvoice invoice = new()
+            {
+                DamageMasterId = Convert.ToInt64(first["damage_master_id"]),
+                VoucherMasterId = Convert.ToInt64(first["voucher_master_id"]),
+                InvoiceNumber = Convert.ToString(first["invoice_number"]) ?? string.Empty,
+                VoucherTypeId = Convert.ToInt32(first["voucher_type_id"]),
+                LedgerId = Convert.ToInt32(first["ledger_id"]),
+                TotalAmount = Convert.ToDecimal(first["total_amount"]),
+                TotalQty = Convert.ToDecimal(first["total_qty"]),
+                VoucherDate = Convert.ToDateTime(first["voucher_date"]),
+                UserId = Convert.ToInt32(first["user_id"]),
+                BranchId = Convert.ToInt32(first["branch_id"])
+            };
+
+            foreach (DataRow row in data.Rows)
+            {
+                invoice.Details.Add(new Ip_DamageInvoiceDetail
+                {
+                    DamageDetailsId = Convert.ToInt64(row["damage_details_id"]),
+                    StockItemId = Convert.ToInt32(row["stock_item_id"]),
+                    ColorId = Convert.ToInt32(row["color_id"]),
+                    Qty = Convert.ToDecimal(row["qty"]),
+                    BoxNumber = Convert.ToString(row["box_number"]) ?? string.Empty,
+                    Rate = Convert.ToDecimal(row["rate"]),
+                    Amount = Convert.ToDecimal(row["amount"])
+                });
+            }
+            return invoice;
+        }
+
+        public long CreateDamageMaster(Ip_DamageInvoice model)
+        {
+            object? result = _dbHelper.ExecuteScalar("SP_Damage_InsertMaster", new[]
+            {
+                new SqlParameter("@voucher_master_id", model.VoucherMasterId),
+                new SqlParameter("@ledger_id", model.LedgerId),
+                new SqlParameter("@user_id", model.UserId),
+                new SqlParameter("@branch_id", model.BranchId),
+                new SqlParameter("@row_date", model.VoucherDate)
+            });
+            return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
+        }
+
+        public long CreateDamageDetail(Ip_DamageInvoiceDetail model, long damageMasterId, int userId)
+        {
+            object? result = _dbHelper.ExecuteScalar("SP_Damage_InsertDetail", new[]
+            {
+                new SqlParameter("@damage_master_id", damageMasterId),
+                new SqlParameter("@stock_item_id", model.StockItemId),
+                new SqlParameter("@color_id", model.ColorId),
+                new SqlParameter("@qty", model.Qty),
+                new SqlParameter("@box_number", model.BoxNumber ?? string.Empty),
+                new SqlParameter("@rate", model.Rate),
+                new SqlParameter("@amount", model.Amount),
+                new SqlParameter("@user_id", userId),
+                new SqlParameter("@row_date", DateTime.Now)
+            });
+            return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
+        }
+
+        public int UpdateDamageDetail(Ip_DamageInvoiceDetail model, int userId)
+        {
+            object? result = _dbHelper.ExecuteScalar("SP_Damage_UpdateDetail", new[]
+            {
+                new SqlParameter("@id", model.DamageDetailsId),
+                new SqlParameter("@stock_item_id", model.StockItemId),
+                new SqlParameter("@color_id", model.ColorId),
+                new SqlParameter("@qty", model.Qty),
+                new SqlParameter("@box_number", model.BoxNumber ?? string.Empty),
+                new SqlParameter("@rate", model.Rate),
+                new SqlParameter("@amount", model.Amount),
+                new SqlParameter("@user_id", userId)
+            });
+            return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
+        }
+
+        public int DeleteDamageDetail(long detailId) => Convert.ToInt32(_dbHelper.ExecuteScalar(
+            "SP_Damage_DeleteDetail", new[] { new SqlParameter("@id", detailId) }) ?? 0);
+
+        public int DeleteDamageInvoice(long damageMasterId, int branchId) => Convert.ToInt32(_dbHelper.ExecuteScalar(
+            "SP_Damage_Delete", new[]
+            {
+                new SqlParameter("@DamageMasterId", damageMasterId),
+                new SqlParameter("@BranchId", branchId)
+            }) ?? 0);
+
+        #endregion
         #region purchase invoice
         public long CreateVoucherMaster(Ip_PurchaseInvoice obj)
         {

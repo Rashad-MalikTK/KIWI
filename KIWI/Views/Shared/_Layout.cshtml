@@ -325,6 +325,11 @@
                                 </a>
                             }
 
+                            <a asp-controller="Damage" asp-action="Index"
+                               class="submenu-link @(controllerName.Equals("Damage", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                                <i class="bi bi-exclamation-triangle"></i> Damage Invoice
+                            </a>
+
                             @if (Can("Sales Return"))
                             {
                                 <a asp-controller="Voucher" asp-action="SalesReturn"
