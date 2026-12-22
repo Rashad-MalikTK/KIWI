@@ -156,7 +156,6 @@ namespace KIWI.Services
         #endregion
 
         #region PurchaseReturn
-        Ip_PurchaseReturnLookup GetPurchaseInvoiceForReturn(string invoiceNumber);
         long CreatePurchaseReturnMaster(Ip_PurchaseReturn obj);
         long CreatePurchaseReturnDetails(Ip_PurchaseReturnDetails obj, long purchaseReturnMasterId, int userId);
         DataTable GetAllPurchaseReturn(IP_SalesReturnFilterModel model);

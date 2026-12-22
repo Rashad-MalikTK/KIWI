@@ -28,12 +28,4 @@ namespace KIWI.Models.IpModels
         public string ColorName { get; set; } = string.Empty;
         public string StockItemName { get; set; } = string.Empty;
     }
-
-    public class Ip_PurchaseReturnLookup
-    {
-        public string InvoiceNumber { get; set; } = string.Empty;
-        public long PurchaseInvoiceMasterId { get; set; }
-        public int LedgerId { get; set; }
-        public List<Ip_PurchaseReturnDetails> Details { get; set; } = new();
-    }
 }

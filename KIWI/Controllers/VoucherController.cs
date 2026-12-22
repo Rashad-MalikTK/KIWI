@@ -1210,16 +1210,7 @@ namespace KIWI.Controllers
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId,"Supplier"));
             return View("~/Views/Voucher/CreatePurchaseReturn.cshtml");
         }
-
-        [HttpGet]
-        public IActionResult LookupPurchaseInvoiceForReturn(string invoiceNumber)
-        {
-            if (string.IsNullOrWhiteSpace(invoiceNumber))
-                return BadRequest(new { message = "Enter a purchase invoice number." });
-
-            Ip_PurchaseReturnLookup result = _Voucherservice.GetPurchaseInvoiceForReturn(invoiceNumber.Trim());
-            return result == null ? NotFound(new { message = "Purchase invoice was not found." }) : Json(result);
-        }
+        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult CreatePurchaseReturn(Ip_PurchaseReturn model)
