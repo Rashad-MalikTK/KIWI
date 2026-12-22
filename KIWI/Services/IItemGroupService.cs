@@ -145,7 +145,6 @@ namespace KIWI.Services
         #endregion
 
         #region SalesReturn
-        Ip_SalesReturnLookup GetSalesInvoiceForReturn(string invoiceNumber);
         long CreateSalesReturnMaster(Ip_SalesReturn obj);
         long CreateSalesReturnDetails(Ip_SalesReturnDetails obj, long salesReturnMasterId, int userId);
         DataTable GetAllSalesReturn(IP_SalesReturnFilterModel model);

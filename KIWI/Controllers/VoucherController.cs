@@ -1015,19 +1015,6 @@ namespace KIWI.Controllers
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
             return View("~/Views/Voucher/CreateSalesReturn.cshtml");
         }
-
-        [HttpGet]
-        public IActionResult LookupSalesInvoiceForReturn(string invoiceNumber)
-        {
-            if (string.IsNullOrWhiteSpace(invoiceNumber))
-                return BadRequest(new { message = "Enter a sales invoice number." });
-
-            Ip_SalesReturnLookup result = _Voucherservice.GetSalesInvoiceForReturn(invoiceNumber.Trim());
-            if (result == null)
-                return NotFound(new { message = "Sales invoice was not found." });
-
-            return Json(result);
-        }
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult CreateSalesReturn(Ip_SalesReturn model)

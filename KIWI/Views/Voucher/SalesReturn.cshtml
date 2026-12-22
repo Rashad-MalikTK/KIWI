@@ -24,7 +24,7 @@
         r.Table.Columns.Contains(c) && r[c] != DBNull.Value ? Convert.ToDateTime(r[c]).ToString("dd-MM-yyyy") : "";
 
     // ---------- Footer totals ----------
-    decimal tNet = 0;
+    decimal tQty = 0, tAmount = 0;
     int sl = 0;
 }
 
@@ -482,7 +482,8 @@
                     <th>Return Invoice No</th>
                     <th>Customer</th>
                     <th>Date</th>
-                    <th>Net Amount</th>
+                    <th>Total Qty</th>
+                    <th>Total Amount</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -490,7 +491,7 @@
                 @if (!hasRows)
                 {
                     <tr class="empty-row">
-                        <td colspan="6">
+                        <td colspan="7">
                             <i class="bi bi-inbox fs-4 d-block mb-1"></i>No sales returns found for the selected filter.
                         </td>
                     </tr>
@@ -500,16 +501,19 @@
                     foreach (DataRow row in returns.Rows)
                     {
                         var id = Txt(row, "id");
+                        var qty = Dec(row, "total_qty");
+                        var amount = Dec(row, "total_amount");
                         sl++;
-                        var net = Dec(row, "net_amount");
-                        tNet += net;
+                        tQty += qty;
+                        tAmount += amount;
 
                         <tr>
                             <td>@sl</td>
                             <td class="inv-no">@Txt(row, "invoice_number")</td>
                             <td style="font-weight:500">@Txt(row, "ledgername")</td>
                             <td>@Dt(row, "voucher_date")</td>
-                            <td class="net-col">@net.ToString("N2")</td>
+                            <td>@qty.ToString("N2")</td>
+                            <td class="net-col">@amount.ToString("N2")</td>
                             <td>
                                 <div class="actions">
                                     <a asp-controller="Voucher" asp-action="EditSalesReturn" asp-route-id="@id"
@@ -525,7 +529,8 @@
                 <tfoot>
                     <tr>
                         <td colspan="4">Total</td>
-                        <td>@tNet.ToString("N2")</td>
+                        <td>@tQty.ToString("N2")</td>
+                        <td>@tAmount.ToString("N2")</td>
                         <td></td>
                     </tr>
                 </tfoot>

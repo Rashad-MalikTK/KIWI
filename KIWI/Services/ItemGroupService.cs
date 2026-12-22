@@ -1383,42 +1383,6 @@ namespace KIWI.Services
         #endregion
 
         #region Sales return
-        public Ip_SalesReturnLookup GetSalesInvoiceForReturn(string invoiceNumber)
-        {
-            SqlParameter[] parameters =
-            {
-                new SqlParameter("@invoice_number", invoiceNumber)
-            };
-
-            DataTable data = _dbHelper.ExecuteDataTable("SP_GetSalesInvoiceForReturn", parameters);
-            if (data.Rows.Count == 0)
-                return null;
-
-            var result = new Ip_SalesReturnLookup
-            {
-                InvoiceNumber = Convert.ToString(data.Rows[0]["invoice_number"]) ?? string.Empty,
-                SalesInvoiceMasterId = Convert.ToInt64(data.Rows[0]["sales_invoice_master_id"]),
-                LedgerId = Convert.ToInt32(data.Rows[0]["ledger_id"])
-            };
-
-            foreach (DataRow row in data.Rows)
-            {
-                result.Details.Add(new Ip_SalesReturnDetails
-                {
-                    StockItemId = Convert.ToInt32(row["stock_item_id"]),
-                    StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
-                    ColorId = Convert.ToInt32(row["color_id"]),
-                    ColorName = Convert.ToString(row["color_name"]) ?? string.Empty,
-                    Rate = Convert.ToDecimal(row["rate"]),
-                    Amount = Convert.ToDecimal(row["total_amount"]),
-                    TotalQty = Convert.ToDecimal(row["qty"]),
-                    BoxNUmber = Convert.ToString(row["box_number"]),
-                });
-            }
-
-            return result;
-        }
-
         public long CreateSalesReturnMaster(Ip_SalesReturn obj)
         {
             SqlParameter[] parameters =

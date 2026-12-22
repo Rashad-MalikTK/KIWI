@@ -546,18 +546,13 @@
         }
     }
 </style>
-
 <div class="container-fluid">
     <div class="pi-page">
-
         <div id="formAlert"></div>
 
         <form asp-controller="Voucher" asp-action="CreateSalesReturn" method="post"
               id="invoiceForm" novalidate autocomplete="off">
-
             <div class="sheet">
-
-                <!-- ===== FIXED TOP ===== -->
                 <div class="sheet-title">
                     <div class="t-wrap">
                         <div class="t-icon"><i class="bi bi-receipt-cutoff"></i></div>
@@ -582,26 +577,16 @@
                                     <option value="@v.Value">@v.Text</option>
                                 }
                             </select>
-                            <div class="invalid-feedback">Select a voucher type.</div>
                         </div>
-
                         <div class="fld-sm">
                             <div class="pi-label"><i class="bi bi-hash me-1"></i>Invoice Number</div>
-                            <input type="text" name="InvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
+                            <input type="text" class="form-control form-control-sm" placeholder="Auto" readonly tabindex="-1" />
                         </div>
-
-                        <div class="fld-md">
-                            <div class="pi-label"><i class="bi bi-receipt me-1"></i>Original Sales Invoice</div>
-                            <input type="text" id="originalSalesInvoiceNumber" name="OriginalSalesInvoiceNumber" class="form-control form-control-sm" placeholder="Find an invoice" readonly tabindex="-1" />
-                        </div>
-
                         <div class="fld-sm">
                             <div class="pi-label req"><i class="bi bi-calendar-event me-1"></i>Transaction Date</div>
                             <input type="text" id="VoucherDate" name="VoucherDate" class="form-control form-control-sm"
                                    value="@ViewBag.CurrentDate" required />
-                            <div class="invalid-feedback">Select the date.</div>
                         </div>
-
                         <div class="fld-lg">
                             <div class="pi-label req"><i class="bi bi-shop me-1"></i>Customer</div>
                             <select name="LedgerId" class="form-select form-select-sm" required>
@@ -611,82 +596,55 @@
                                     <option value="@l.Value">@l.Text</option>
                                 }
                             </select>
-                            <div class="invalid-feedback">Select a customer.</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ===== Items toolbar (fixed) ===== -->
                 <div class="sheet-toolbar">
                     <span class="tb-title"><i class="bi bi-box-seam me-1"></i>Items</span>
                     <div class="tb-actions">
-                        <button type="button" class="btn btn-sm btn-primary" id="openInvoiceLookup">
-                            <i class="bi bi-search me-1"></i>Find invoice
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="openBarcodeLookup">
-                            <i class="bi bi-upc-scan me-1"></i>Scan barcode
+                        <button type="button" class="btn btn-sm btn-primary" id="addRowBtn">
+                            <i class="bi bi-plus-lg me-1"></i>Add row
                         </button>
                     </div>
                 </div>
 
-                <!-- ===== MIDDLE: all columns fit the width ===== -->
                 <div class="items-wrap">
                     <table class="table table-bordered items-table" id="itemsTable">
                         <colgroup>
-                            <col style="width: 4%" />   @* Action *@
-                            <col style="width: 3%" />   @* SI *@
-                            <col style="width: 19%" />  @* Stock Item *@
-                            <col style="width: 9%" />   @* Size *@
-                            <col style="width: 9%" />   @* Colour *@
-                            <col style="width: 8%" />   @* Rate *@
-                            <col style="width: 8%" />   @* Service Rate *@
-                            <col style="width: 8%" />   @* Other Service *@
-                            <col style="width: 7%" />   @* Discount *@
-                            <col style="width: 8%" />   @* Total Amount *@
-                            <col style="width: 8%" />   @* Net Amount *@
-                            <col style="width: 9%" />   @* Barcode *@
+                            <col style="width: 6%" />
+                            <col style="width: 4%" />
+                            <col style="width: 30%" />
+                            <col style="width: 15%" />
+                            <col style="width: 12%" />
+                            <col style="width: 10%" />
+                            <col style="width: 10%" />
+                            <col style="width: 13%" />
                         </colgroup>
                         <thead>
                             <tr>
                                 <th>Action</th>
                                 <th>SI</th>
                                 <th class="th-left">Stock Item *</th>
-                                <th class="th-left">Size *</th>
                                 <th class="th-left">Colour *</th>
+                                <th class="th-left">Box Number</th>
+                                <th>Qty *</th>
                                 <th>Rate *</th>
-                                <th>Service Rate</th>
-                                <th>Other Service</th>
-                                <th>Discount</th>
-                                <th>Total Amount</th>
-                                <th>Net Amount</th>
-                                <th>Barcode</th>
+                                <th>Amount</th>
                             </tr>
                         </thead>
                         <tbody id="itemsBody"></tbody>
                     </table>
                 </div>
 
-                <!-- ===== FIXED BOTTOM: Totals bar ===== -->
                 <div class="sheet-footer">
                     <div class="stat">
-                        <div class="pi-label">Total Service Rate</div>
-                        <input type="text" name="TotalServiceCharge" id="totalServiceCharge" class="form-control" value="0.00" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Total Other Service</div>
-                        <input type="text" name="TotalOtherServiceCharge" id="totalOtherServiceCharge" class="form-control" value="0.00" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Total Discount</div>
-                        <input type="text" name="TotalDiscount" id="totalDiscount" class="form-control" value="0.00" readonly />
-                    </div>
-                    <div class="stat">
-                        <div class="pi-label">Total Amount</div>
-                        <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="0.00" readonly />
+                        <div class="pi-label">Total Qty</div>
+                        <input type="text" name="TotalQty" id="totalQty" class="form-control" value="0.00" readonly />
                     </div>
                     <div class="stat net">
-                        <div class="pi-label">Total Net Amount</div>
-                        <input type="text" name="NetAmount" id="netAmount" class="form-control" value="0.00" readonly />
+                        <div class="pi-label">Total Amount</div>
+                        <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="0.00" readonly />
                     </div>
                     <div class="footer-action">
                         <button type="submit" id="submitBtn" class="btn btn-save">
@@ -694,555 +652,135 @@
                         </button>
                     </div>
                 </div>
-
             </div>
         </form>
     </div>
 </div>
 
-<!-- ================= ROW TEMPLATE ================= -->
 <template id="rowTemplate">
     <tr>
         <td class="act">
-            <button type="button" class="btn-row-remove" title="Remove this row">
-                <i class="bi bi-trash"></i>
-            </button>
+            <button type="button" class="btn-row-remove" title="Remove this row"><i class="bi bi-trash"></i></button>
         </td>
         <td class="si"></td>
         <td>
-            <input type="hidden" data-group="pd" data-field="StockItemId" />
-            <input type="text" class="form-control form-control-sm lookup-readonly" data-display-field="StockItemName" placeholder="Find invoice" readonly />
+            <select class="form-select form-select-sm" data-field="StockItemId">
+                <option value="">-- Select --</option>
+                @foreach (var s in stockItems)
+                {
+                    <option value="@s.Value">@s.Text</option>
+                }
+            </select>
+            <input type="hidden" data-field="StockItemName" />
         </td>
         <td>
-            <input type="hidden" data-group="pd" data-field="SizeId" />
-            <input type="text" class="form-control form-control-sm lookup-readonly" data-display-field="SizeName" placeholder="Find invoice" readonly />
+            <select class="form-select form-select-sm" data-field="ColorId">
+                <option value="">-- Select --</option>
+                @foreach (var c in colours)
+                {
+                    <option value="@c.Value">@c.Text</option>
+                }
+            </select>
+            <input type="hidden" data-field="ColorName" />
         </td>
-        <td>
-            <input type="hidden" data-group="pd" data-field="ColorId" />
-            <input type="text" class="form-control form-control-sm lookup-readonly" data-display-field="ColorName" placeholder="Find invoice" readonly />
-        </td>
-        @* Lookup fills the hidden IDs; product labels remain non-editable. *@
-        @* The original select options are intentionally not used for barcode-selected rows. *@
-        @* BarcodeDetailsId is submitted with the row for sales detail persistence. *@
-        <td>
-            <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end calc" data-group="pd" data-field="Rate" />
-        </td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end calc" data-group="pd" data-field="ServiceRate" value="0" /></td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end calc" data-group="pd" data-field="OtherServiceRate" value="0" /></td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end calc" data-group="pd" data-field="Discount" value="0" /></td>
-        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-group="pd" data-field="TotalAmount" value="0.00" readonly tabindex="-1" /></td>
-        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-group="pd" data-field="NetAmount" value="0.00" readonly tabindex="-1" /></td>
-        <td>
-            <input type="hidden" data-group="pd" data-field="BarcodeDetailsId" />
-            <input type="text" class="form-control form-control-sm" data-group="pd" data-field="Barcode" placeholder="On save" readonly />
-            <button type="button" class="btn btn-sm btn-outline-primary mt-1 invoice-barcode-print" hidden>
-                <i class="bi bi-printer me-1"></i>Print
-            </button>
-        </td>
+        <td><input type="text" class="form-control form-control-sm" data-field="BoxNUmber" maxlength="50" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="TotalQty" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Rate" /></td>
+        <td><input type="text" class="form-control form-control-sm text-end" data-field="Amount" value="0.00" readonly tabindex="-1" /></td>
     </tr>
 </template>
 
-<!-- ================= MODALS (outside the form / sheet) ================= -->
-<div class="modal fade" id="barcodeLookupModal" tabindex="-1" aria-labelledby="barcodeLookupTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="barcodeLookupTitle"><i class="bi bi-upc-scan me-2"></i>Scan return barcode</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <label for="barcodeLookupInput" class="form-label">Barcode number</label>
-                <input type="text" class="form-control" id="barcodeLookupInput" autocomplete="off" placeholder="Scan or enter barcode" />
-                <div id="barcodeLookupMessage" class="small mt-2" role="status"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="findBarcodeButton"><i class="bi bi-search me-1"></i>Add item</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="invoiceLookupModal" tabindex="-1" aria-labelledby="invoiceLookupTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="invoiceLookupTitle"><i class="bi bi-upc-scan me-2"></i>Find sales invoice</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <label for="invoiceLookupInput" class="form-label">Sales invoice number</label>
-                <input type="text" class="form-control" id="invoiceLookupInput" autocomplete="off" placeholder="Enter sales invoice number" />
-                <div id="invoiceLookupMessage" class="small mt-2" role="status"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="findInvoiceButton"><i class="bi bi-search me-1"></i>Find invoice</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
-
-    <script>
-        // ---- Transaction Date picker (same look as Sales Invoice: green header + year dropdown) ----
-        (function () {
-            if (!window.flatpickr) return;
-
-            var el = document.getElementById("VoucherDate");
-            if (!el) return;
-
-            var earliest = new Date(new Date().getFullYear() - 10, 0, 1);
-            var latest = new Date(); latest.setHours(0, 0, 0, 0);   // no future dates
-
-            // Replace the year number box with a dropdown of years
-            function yearList(fp) {
-                var box = fp.currentYearElement.parentNode;
-                var sel = box.parentNode.querySelector(".fp-year");
-                if (!sel) {
-                    sel = document.createElement("select");
-                    sel.className = "fp-year";
-                    sel.setAttribute("aria-label", "Year");
-                    sel.onchange = function () { fp.changeYear(Number(sel.value)); };
-                    box.style.display = "none";
-                    box.parentNode.appendChild(sel);
-                }
-                var min = fp.config.minDate ? fp.config.minDate.getFullYear() : earliest.getFullYear();
-                var max = fp.config.maxDate ? fp.config.maxDate.getFullYear() : latest.getFullYear();
-                sel.innerHTML = "";
-                for (var y = max; y >= min; y--) sel.add(new Option(y, y));
-                sel.value = fp.currentYear;
-            }
-            var refresh = function (d, str, fp) { yearList(fp); };
-
-            var fp = flatpickr(el, {
-                dateFormat: "Y-m-d",      // value posted to the server
-                altInput: true,           // what the user sees
-                altFormat: "d-m-Y",
-                altInputClass: "form-control form-control-sm date-input",
-                minDate: earliest,
-                maxDate: latest,
-                disableMobile: true,
-                allowInput: false,
-                onReady: refresh, onOpen: refresh, onMonthChange: refresh, onYearChange: refresh,
-                onChange: function () { fp.altInput.classList.remove("is-invalid"); }
-            });
-        })();
-    </script>
-
     <script>
         (function () {
-            const INITIAL_ROWS = 1;
-
             const form = document.getElementById("invoiceForm");
             const body = document.getElementById("itemsBody");
             const tpl = document.getElementById("rowTemplate");
             const submitBtn = document.getElementById("submitBtn");
-            const alertBox = document.getElementById("formAlert");
-
+            const dateEl = document.getElementById("VoucherDate");
             let submitting = false;
-            let selectedRow = null;
+
+            if (window.flatpickr) {
+                flatpickr(dateEl, {
+                    dateFormat: "Y-m-d",
+                    altInput: true,
+                    altFormat: "d-m-Y",
+                    altInputClass: "form-control form-control-sm date-input",
+                    maxDate: "today",
+                    disableMobile: true
+                });
+            }
 
             const num = v => parseFloat(v) || 0;
             const rows = () => Array.from(body.querySelectorAll("tr"));
-
-            // visible control of a row by field name
             const ctl = (tr, f) => tr.querySelector('[data-field="' + f + '"]');
-            const val = (tr, f) => ctl(tr, f).value;
-
-            const invoiceModal = new bootstrap.Modal(document.getElementById("invoiceLookupModal"));
-            const invoiceInput = document.getElementById("invoiceLookupInput");
-            const invoiceMessage = document.getElementById("invoiceLookupMessage");
-            let invoiceTargetRow = null;
-
-            const barcodeModal = new bootstrap.Modal(document.getElementById("barcodeLookupModal"));
-            const barcodeInput = document.getElementById("barcodeLookupInput");
-            const barcodeMessage = document.getElementById("barcodeLookupMessage");
-
-            function setBarcodeMessage(message, type) {
-                barcodeMessage.className = "small mt-2 text-" + (type || "muted");
-                barcodeMessage.textContent = message || "";
-            }
-
-            function applyBarcodeResult(result) {
-                if (rows().some(row => val(row, "BarcodeDetailsId") === String(result.barcodeDetailsId))) {
-                    setBarcodeMessage("This barcode is already in the return.", "danger");
-                    return;
-                }
-
-                const current = rows().find(row => !isTouched(row));
-                const row = current || (addRow(false), rows().at(-1));
-                row.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
-                ctl(row, "StockItemId").value = result.stockItemId;
-                ctl(row, "SizeId").value = result.sizeId;
-                ctl(row, "ColorId").value = result.colorId;
-                ctl(row, "BarcodeDetailsId").value = result.barcodeDetailsId;
-                ctl(row, "Barcode").value = result.barcode || "";
-                row.querySelector('[data-display-field="StockItemName"]').value = result.stockItemName || "";
-                row.querySelector('[data-display-field="SizeName"]').value = result.sizeName || "";
-                row.querySelector('[data-display-field="ColorName"]').value = result.colorName || "";
-                ctl(row, "Rate").value = Number(result.sellingRate || 0).toFixed(2);
-                ctl(row, "ServiceRate").value = Number(result.sellingServiceRate || 0).toFixed(2);
-                ctl(row, "OtherServiceRate").value = Number(result.sellingOtherServiceRate || 0).toFixed(2);
-                ctl(row, "Discount").value = Number(result.sellingDiscount || 0).toFixed(2);
-                setCustomer(result.ledgerId, result.ledgerName);
-                recalc();
-                refreshLocks();
-                barcodeModal.hide();
-            }
-            function setCustomer(ledgerId, ledgerName) {
-                const ledger = document.querySelector('[name="LedgerId"]');
-                if (!ledger || !ledgerId) return;
-
-                // add the option if the dropdown doesn't already contain this customer
-                if (!Array.from(ledger.options).some(o => o.value === String(ledgerId))) {
-                    ledger.add(new Option(ledgerName || ledgerId, ledgerId));
-                }
-                ledger.value = ledgerId;
-                ledger.classList.remove("is-invalid");
-            }
-            async function lookupBarcode() {
-                const barcode = barcodeInput.value.trim();
-                if (!barcode) {
-                    setBarcodeMessage("Scan or enter a barcode.", "danger");
-                    barcodeInput.focus();
-                    return;
-                }
-                setBarcodeMessage("Searching…", "secondary");
-                const response = await fetch('@Url.Action("LookupBarcodeForSalesReturn", "Voucher")?barcode=' + encodeURIComponent(barcode), { headers: { "Accept": "application/json" } });
-                const result = await response.json();
-                if (!response.ok) {
-                    setBarcodeMessage(result.message || "Barcode was not found.", "danger");
-                    return;
-                }
-                applyBarcodeResult(result);
-            }
-
-            document.getElementById("openBarcodeLookup").addEventListener("click", function () {
-                barcodeInput.value = "";
-                setBarcodeMessage("", "muted");
-                barcodeModal.show();
-                setTimeout(() => barcodeInput.focus(), 250);
-            });
-            document.getElementById("findBarcodeButton").addEventListener("click", lookupBarcode);
-            barcodeInput.addEventListener("keydown", event => {
-                if (event.key === "Enter") {
-                    event.preventDefault();
-                    lookupBarcode();
-                }
-            });
-
-            function setInvoiceMessage(message, type) {
-                invoiceMessage.className = "small mt-2 text-" + (type || "muted");
-                invoiceMessage.textContent = message || "";
-            }
-
-            function firstLookupRow() {
-                return rows().find(row => !val(row, "StockItemId")) || rows()[rows().length - 1];
-            }
-
-            function addLookupOption(row, field, value, text) {
-                const control = ctl(row, field);
-                if (!control || control.tagName !== "SELECT" || !value) return;
-                if (!Array.from(control.options).some(option => option.value === String(value))) {
-                    control.add(new Option(text || value, value));
-                }
-                control.value = value;
-            }
-
-            function applyInvoiceResult(result) {
-                const row = invoiceTargetRow || firstLookupRow();
-                if (!row) return;
-
-                const details = result.details || [];
-                if (!details.length) {
-                    setInvoiceMessage("The invoice has no returnable details.", "danger");
-                    return;
-                }
-
-                body.innerHTML = "";
-                details.forEach((detail, index) => {
-                    addRow(false);
-                    const detailRow = rows()[index];
-                    ctl(detailRow, "StockItemId").value = detail.stockItemId;
-                    ctl(detailRow, "SizeId").value = detail.sizeId;
-                    ctl(detailRow, "ColorId").value = detail.colorId;
-                    ctl(detailRow, "BarcodeDetailsId").value = detail.barcodeDetailsId;
-                    ctl(detailRow, "Barcode").value = "";
-                    detailRow.querySelector('[data-display-field="StockItemName"]').value = detail.stockItemName || "";
-                    detailRow.querySelector('[data-display-field="SizeName"]').value = detail.sizeName || "";
-                    detailRow.querySelector('[data-display-field="ColorName"]').value = detail.colorName || "";
-                    ctl(detailRow, "Rate").value = Number(detail.rate || 0).toFixed(2);
-                    ctl(detailRow, "ServiceRate").value = Number(detail.serviceRate || 0).toFixed(2);
-                    ctl(detailRow, "OtherServiceRate").value = Number(detail.otherServiceRate || 0).toFixed(2);
-                    ctl(detailRow, "Discount").value = Number(detail.discount || 0).toFixed(2);
-                    detailRow.classList.add("barcode-loaded");
-                });
-
-                document.getElementById("originalSalesInvoiceNumber").value = result.invoiceNumber || "";
-                const ledger = document.querySelector('[name="LedgerId"]');
-                if (ledger && result.ledgerId) {
-                    ledger.value = result.ledgerId;
-                    ledger.classList.remove("is-invalid");
-                }
-
-                invoiceModal.hide();
-                setInvoiceMessage(details.length + " invoice item(s) loaded successfully.", "success");
-                recalc();
-                refreshLocks();
-            }
-
-            async function lookupInvoice() {
-                const invoiceNumber = invoiceInput.value.trim();
-                if (!invoiceNumber) {
-                    setInvoiceMessage("Enter a sales invoice number.", "danger");
-                    invoiceInput.focus();
-                    return;
-                }
-
-                setInvoiceMessage("Searching…", "secondary");
-                const response = await fetch('@Url.Action("LookupSalesInvoiceForReturn", "Voucher")?invoiceNumber=' + encodeURIComponent(invoiceNumber), {
-                    headers: { "Accept": "application/json" }
-                });
-                const result = await response.json();
-                if (!response.ok) {
-                    setInvoiceMessage(result.message || "Sales invoice was not found.", "danger");
-                    return;
-                }
-                applyInvoiceResult(result);
-            }
-
-            document.getElementById("openInvoiceLookup").addEventListener("click", function () {
-                invoiceTargetRow = firstLookupRow();
-                invoiceInput.value = "";
-                setInvoiceMessage("", "muted");
-                invoiceModal.show();
-                setTimeout(() => invoiceInput.focus(), 250);
-            });
-            document.getElementById("findInvoiceButton").addEventListener("click", lookupInvoice);
-            invoiceInput.addEventListener("keydown", event => {
-                if (event.key === "Enter") {
-                    event.preventDefault();
-                    lookupInvoice();
-                }
-            });
-
-            function showAlert(msg, type) {
-                alertBox.innerHTML =
-                    '<div class="alert alert-' + (type || "danger") + ' alert-dismissible fade show" role="alert">' +
-                    '<i class="bi bi-exclamation-triangle me-2"></i>' + msg +
-                    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
-                window.scrollTo({ top: 0, behavior: "smooth" });
-            }
-            function clearAlert() { alertBox.innerHTML = ""; }
-
-            // ---- row state -------------------------------------------------
-            function isComplete(tr) {
-                return val(tr, "StockItemId") !== "" &&
-                    val(tr, "SizeId") !== "" &&
-                    val(tr, "ColorId") !== "" &&
-                    num(val(tr, "Rate")) > 0;
-            }
-
-            function isTouched(tr) {
-                return val(tr, "StockItemId") !== "" || val(tr, "SizeId") !== "" ||
-                    val(tr, "ColorId") !== "" || num(val(tr, "Rate")) > 0;
-            }
-
-            function setLocked(tr, locked) {
-                tr.classList.toggle("row-locked", locked);
-                tr.querySelectorAll("select, input:not([type='hidden']), button").forEach(el => {
-                    if (el.readOnly) return;           // calc outputs stay readonly
-                    el.disabled = locked;
-                });
-            }
+            const isTouched = tr => ["StockItemId", "ColorId", "BoxNUmber", "TotalQty", "Rate"].some(f => ctl(tr, f).value !== "");
 
             function renumber() {
                 rows().forEach((tr, i) => tr.querySelector(".si").textContent = i + 1);
             }
 
-            function addRow(focus) {
+            function addRow() {
                 body.appendChild(tpl.content.cloneNode(true));
                 renumber();
-                if (focus) {
-                    const last = rows().pop();
-                    last.scrollIntoView({ block: "nearest" });
-                    const first = last.querySelector("select, input:not([type='hidden'])");
-                    if (first && !first.disabled) first.focus();
-                }
+                return rows().pop();
             }
 
-            function refreshLocks() {
-                let list = rows();
-                while (list.length > 1 &&
-                    !isTouched(list[list.length - 1]) &&
-                    !isTouched(list[list.length - 2])) {
-                    const last = list[list.length - 1];
-                    if (last === selectedRow) selectedRow = null;
-                    last.remove();
-                    list = rows();
-                }
-                renumber();
-
-                let allPrevComplete = true;
-                list.forEach(tr => {
-                    setLocked(tr, !allPrevComplete);
-                    allPrevComplete = allPrevComplete && isComplete(tr);
-                });
-
-                if (list.length && isComplete(list[list.length - 1])) {
-                    addRow(true);
-                    refreshLocks();
-                }
-            }
-
-            // ---- calculations ----------------------------------------------
             function recalc() {
-                let sService = 0, sOther = 0, sDiscount = 0, sTotal = 0, sNet = 0;
-
+                let qtyTotal = 0, amountTotal = 0;
                 rows().forEach(tr => {
-                    const rate = num(val(tr, "Rate"));
-                    const service = num(val(tr, "ServiceRate"));
-                    const other = num(val(tr, "OtherServiceRate"));
-                    const discount = num(val(tr, "Discount"));
-
-                    const total = rate;                              // Total Amount = Rate
-                    const net = rate + service + other - discount;   // Net = Rate + services - discount
-
-                    ctl(tr, "TotalAmount").value = total.toFixed(2);
-                    ctl(tr, "NetAmount").value = net.toFixed(2);
-
-                    if (isComplete(tr)) {
-                        sService += service; sOther += other; sDiscount += discount;
-                        sTotal += total; sNet += net;
-                    }
+                    const qty = num(ctl(tr, "TotalQty").value);
+                    const amount = Math.round(qty * num(ctl(tr, "Rate").value) * 100) / 100;
+                    ctl(tr, "Amount").value = amount.toFixed(2);
+                    qtyTotal += qty;
+                    amountTotal += amount;
                 });
-
-                document.getElementById("totalServiceCharge").value = sService.toFixed(2);
-                document.getElementById("totalOtherServiceCharge").value = sOther.toFixed(2);
-                document.getElementById("totalDiscount").value = sDiscount.toFixed(2);
-                document.getElementById("totalAmount").value = sTotal.toFixed(2);
-                document.getElementById("netAmount").value = sNet.toFixed(2);
+                document.getElementById("totalQty").value = qtyTotal.toFixed(2);
+                document.getElementById("totalAmount").value = amountTotal.toFixed(2);
             }
 
-            // ---- selection + per-row remove --------------------------------
-            function selectRow(tr) {
-                if (tr.classList.contains("row-locked")) return;
-                rows().forEach(r => r.classList.remove("row-selected"));
-                tr.classList.add("row-selected");
-                selectedRow = tr;
-            }
+            document.getElementById("addRowBtn").addEventListener("click", () => ctl(addRow(), "StockItemId").focus());
 
             body.addEventListener("click", e => {
-                const tr = e.target.closest("tr");
-                if (!tr) return;
-
-                if (e.target.closest(".btn-row-remove")) {
-                    if (tr === selectedRow) selectedRow = null;
-                    tr.remove();
-                    if (rows().length === 0) addRow();
-                    renumber();
-                    refreshLocks();
-                    recalc();
-                    return;
-                }
-
-                selectRow(tr);
+                if (!e.target.closest(".btn-row-remove")) return;
+                e.target.closest("tr").remove();
+                if (!rows().length) addRow();
+                renumber();
+                recalc();
             });
 
-            // ---- change handling -------------------------------------------
-            function onChange(e) {
-                const el = e.target;
-                if (el.classList.contains("is-invalid")) el.classList.remove("is-invalid");
+            body.addEventListener("keydown", e => {
+                if (e.key !== "Enter") return;
+                e.preventDefault();
+                if (e.target.dataset.field === "Rate") ctl(addRow(), "StockItemId").focus();
+            });
+
+            function onEdit(e) {
+                e.target.classList.remove("is-invalid");
                 recalc();
-                refreshLocks();
             }
-            body.addEventListener("input", onChange);
-            body.addEventListener("change", onChange);
+            body.addEventListener("input", onEdit);
+            body.addEventListener("change", onEdit);
+            document.querySelector(".sheet-fields").addEventListener("change", e => e.target.classList.remove("is-invalid"));
 
-            // ---- validation ------------------------------------------------
-            // lookup fields are filled through hidden IDs, so the red border goes on the visible box
-            const SHOW = { StockItemId: "StockItemName", SizeId: "SizeName", ColorId: "ColorName" };
-            function visible(tr, f) {
-                return SHOW[f] ? tr.querySelector('[data-display-field="' + SHOW[f] + '"]') : ctl(tr, f);
-            }
-
-            function collectRowErrors() {
-                const bad = [];
-                let completeCount = 0;
-
-                rows().forEach(tr => {
-                    if (!isTouched(tr)) return;
-
-                    if (isComplete(tr)) {
-                        const gross = num(val(tr, "Rate")) + num(val(tr, "ServiceRate")) + num(val(tr, "OtherServiceRate"));
-                        if (num(val(tr, "Discount")) > gross) bad.push(ctl(tr, "Discount"));
-                        else completeCount++;
-                        return;
-                    }
-
-                    ["StockItemId", "SizeId", "ColorId"].forEach(f => {
-                        if (val(tr, f) === "") bad.push(visible(tr, f));
-                    });
-                    if (num(val(tr, "Rate")) <= 0) bad.push(ctl(tr, "Rate"));
-                });
-
-                // nothing entered at all -> mark the required boxes of the first row
-                if (!bad.length && completeCount === 0) {
-                    const tr = rows()[0];
-                    ["StockItemId", "SizeId", "ColorId", "Rate"].forEach(f => bad.push(visible(tr, f)));
-                }
-                return bad;
-            }
-
-            // ---- build posted field names (only complete rows) -------------
-            const POST_NAME = {
-                Rate: "Rate",
-                ServiceRate: "ServiceRate",
-                OtherServiceRate: "OtherServiceRate"
-            };
-
-            function prepareForPost() {
-                body.querySelectorAll("[data-field]").forEach(el => el.removeAttribute("name"));
-
-                let idx = 0;
-                rows().forEach(tr => {
-                    if (!isComplete(tr)) return;
-
-                    tr.querySelectorAll("[data-from]").forEach(h => {
-                        h.value = val(tr, h.dataset.from);
-                    });
-
-                    tr.querySelectorAll("[data-field]").forEach(el => {
-                        const f = POST_NAME[el.dataset.field] || el.dataset.field;
-                        el.name = "SalesReturnDetails[" + idx + "]." + f;
-                        el.disabled = false;
-                    });
-                    idx++;
-                });
-            }
-
-            // ---- submit (double-click protected) ---------------------------
-            form.addEventListener("submit", function (e) {
+            form.addEventListener("submit", e => {
                 if (submitting) { e.preventDefault(); return; }
-
-                clearAlert();
                 form.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
 
                 const bad = [];
-                const dateEl = document.getElementById("VoucherDate");
-
-                // header fields, in page order
                 form.querySelectorAll(".sheet-fields [required]").forEach(el => {
-                    if (el.value) return;
-                    // flatpickr hides the real date input, so mark its visible copy
-                    bad.push(el === dateEl && dateEl._flatpickr ? dateEl._flatpickr.altInput : el);
+                    if (!el.value) bad.push(el === dateEl && el._flatpickr ? el._flatpickr.altInput : el);
                 });
 
-                // item rows
-                collectRowErrors().forEach(el => bad.push(el));
+                const used = rows().filter(isTouched);
+                (used.length ? used : [rows()[0]]).forEach(tr => {
+                    ["StockItemId", "ColorId", "TotalQty", "Rate"].forEach(f => {
+                        const el = ctl(tr, f);
+                        const isNumber = f === "TotalQty" || f === "Rate";
+                        if (isNumber ? num(el.value) <= 0 : !el.value) bad.push(el);
+                    });
+                });
 
                 if (bad.length) {
                     e.preventDefault();
@@ -1251,81 +789,40 @@
                     return;
                 }
 
-                prepareForPost();
+                recalc();
+                body.querySelectorAll("[data-field]").forEach(el => el.removeAttribute("name"));
+                used.forEach((tr, i) => {
+                    const text = f => { const s = ctl(tr, f); return s.options[s.selectedIndex].text; };
+                    ctl(tr, "StockItemName").value = text("StockItemId");
+                    ctl(tr, "ColorName").value = text("ColorId");
+                    tr.querySelectorAll("[data-field]").forEach(el => {
+                        el.name = "SalesReturnDetails[" + i + "]." + el.dataset.field;
+                    });
+                });
 
                 submitting = true;
                 submitBtn.disabled = true;
-                submitBtn.innerHTML =
-                    '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+                submitBtn.textContent = "Saving...";
             });
 
-            // remove the red border as soon as the user fixes a header field
-            document.querySelector(".sheet-fields").addEventListener("input", e => e.target.classList.remove("is-invalid"));
-            document.querySelector(".sheet-fields").addEventListener("change", e => e.target.classList.remove("is-invalid"));
-
-            window.addEventListener("pageshow", function (ev) {
-                if (ev.persisted) {
-                    submitting = false;
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Submit';
-                }
+            window.addEventListener("pageshow", e => {
+                if (!e.persisted) return;
+                submitting = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Submit";
             });
 
-            // ---- fit the sheet flush under the navbar and to the space left ----
             const sheet = document.querySelector(".sheet");
-
-            function removeTopSpacing() {
-                // zero top padding / margin on every wrapper above the sheet
-                let el = sheet.parentElement;
-                while (el && el !== document.documentElement) {
-                    el.style.paddingTop = "0px";
-                    el.style.marginTop = "0px";
-                    el = el.parentElement;
-                }
-                // zero bottom margin of anything sitting before the sheet's wrappers
-                el = sheet;
-                while (el && el !== document.documentElement) {
-                    const prev = el.previousElementSibling;
-                    if (prev) prev.style.marginBottom = "0px";
-                    el = el.parentElement;
-                }
-                // navbar / header bottom margin
-                document.querySelectorAll("header, nav, .navbar").forEach(n => {
-                    n.style.marginBottom = "0px";
-                });
-            }
-
-            function headerBottom() {
-                // lowest bottom edge of any header / navbar at the top of the page
-                let bottom = 0;
-                document.querySelectorAll("header, nav, .navbar").forEach(n => {
-                    if (sheet.closest("header, nav, .navbar") === n) return;
-                    const r = n.getBoundingClientRect();
-                    if (r.height > 0 && r.top < 150 && r.bottom > bottom) bottom = r.bottom;
-                });
-                return bottom;
-            }
-
             function fitSheet() {
-                if (window.innerWidth < 992) { sheet.style.height = ""; sheet.style.marginTop = ""; return; }
-
-                removeTopSpacing();
-                sheet.style.marginTop = "0px";
-
-                const gap = sheet.getBoundingClientRect().top - headerBottom();
-                if (gap > 0) sheet.style.marginTop = (-gap) + "px";
-
-                const top = sheet.getBoundingClientRect().top;
+                if (window.innerWidth < 992) { sheet.style.height = ""; return; }
+                const top = sheet.getBoundingClientRect().top + window.pageYOffset;
                 sheet.style.height = Math.max(300, window.innerHeight - top) + "px";
             }
             fitSheet();
             window.addEventListener("resize", fitSheet);
             window.addEventListener("load", fitSheet);
-            setTimeout(fitSheet, 150); // after fonts/icons settle
 
-            // ---- init ------------------------------------------------------
-            for (let i = 0; i < INITIAL_ROWS; i++) addRow();
-            refreshLocks();
+            addRow();
             recalc();
         })();
     </script>

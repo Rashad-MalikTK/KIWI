@@ -1291,7 +1291,6 @@ BEGIN
 
     SELECT
         pim.voucher_master_id AS id,
-        pim.voucher_master_id,
         vm.voucher_date,
         vm.invoice_number,
         vm.total_amount,
@@ -3973,7 +3972,14 @@ PRINT N'Creating Procedure [dbo].[SP_Saas_CreateUser]...';
 
 GO
 
-CREATE   PROCEDURE dbo.SP_Saas_CreateUser
+GO
+/****** Object:  StoredProcedure [dbo].[SP_Saas_CreateUser]    Script Date: 22-12-2026 11:52:59 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+ALTER   PROCEDURE [dbo].[SP_Saas_CreateUser]
 	@CompanyId INT, @BranchId INT, @Username NVARCHAR(100), @PasswordHash NVARCHAR(255),
 	@Email NVARCHAR(254), @Address NVARCHAR(500), @Pincode NVARCHAR(20), @Mobile NVARCHAR(30),
 	@AlternateMobile NVARCHAR(30), @Adhar NVARCHAR(30)
@@ -3983,16 +3989,6 @@ BEGIN
 	SET XACT_ABORT ON;
 	BEGIN TRY
 		BEGIN TRANSACTION;
-		DECLARE @Limit INT;
-		SELECT @Limit = p.NumberOfUsers
-		FROM dbo.Tbl_Company c WITH (UPDLOCK, HOLDLOCK)
-		INNER JOIN dbo.Tbl_Plan p ON p.Id = c.PlanId
-		WHERE c.Id = @CompanyId;
-		IF @Limit IS NULL BEGIN ROLLBACK; SELECT 0; RETURN; END;
-		IF (SELECT COUNT(*) FROM dbo.Tbl_User WITH (UPDLOCK, HOLDLOCK) WHERE CompanyId = @CompanyId AND IsAdmin = 0 AND IsSuperAdmin = 0) >= @Limit
-		BEGIN ROLLBACK; SELECT -1; RETURN; END;
-		IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Branch WHERE id = @BranchId AND CompanyId = @CompanyId)
-			THROW 51006, 'Branch does not belong to this company.', 1;
 		IF EXISTS (SELECT 1 FROM dbo.Tbl_User WHERE user_name = @Username)
 		BEGIN ROLLBACK; SELECT -2; RETURN; END;
 		IF EXISTS (SELECT 1 FROM dbo.Tbl_User WHERE user_email = @Email)
@@ -4017,6 +4013,7 @@ BEGIN
 		THROW;
 	END CATCH;
 END;
+
 GO
 PRINT N'Update complete.';
 
