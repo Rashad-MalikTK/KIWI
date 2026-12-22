@@ -4,11 +4,12 @@
 @{
     ViewData["Title"] = "Create Purchase Invoice";
 
-    var voucherTypes = ViewBag.VoucherType as List<SelectListItem> ?? new List<SelectListItem>();
-    var stockItems = ViewBag.StockItem as List<SelectListItem> ?? new List<SelectListItem>();
-    var sizes = ViewBag.Size as List<SelectListItem> ?? new List<SelectListItem>();
-    var colours = ViewBag.Colour as List<SelectListItem> ?? new List<SelectListItem>();
-    var ledgers = ViewBag.Ledger as List<SelectListItem> ?? new List<SelectListItem>();
+    var voucherTypes = ViewBag.VoucherType as List<SelectListItem> ?? new();
+    var stockItems = ViewBag.StockItem as List<SelectListItem> ?? new();
+    var colours = ViewBag.Colour as List<SelectListItem> ?? new();
+    var ledgers = ViewBag.Ledger as List<SelectListItem> ?? new();
+    var cashLedgers = ViewBag.CashLedger as List<SelectListItem> ?? new();
+    var bankLedgers = ViewBag.BankLedger as List<SelectListItem> ?? new();
 }
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
@@ -24,7 +25,7 @@
         --pi-brand: #4f46e5;
         --pi-accent: #f59e0b;
         --pi-danger: #dc2626;
-        --pi-ctl-h: 32px; /* control height */
+        --pi-ctl-h: 32px;
     }
 
     .container-fluid {
@@ -48,19 +49,13 @@
         color: var(--pi-ink);
         border: 0;
         border-left: 1px solid var(--pi-line);
-        border-radius: 0;
-        box-shadow: none;
         overflow: hidden;
     }
 
-    .sheet-title,
-    .sheet-fields,
-    .sheet-toolbar,
-    .sheet-footer {
+    .sheet-title, .sheet-fields, .sheet-toolbar, .sheet-footer {
         flex-shrink: 0;
     }
 
-    /* ===== title (flush under the navbar) ===== */
     .sheet-title {
         display: flex;
         justify-content: space-between;
@@ -117,7 +112,6 @@
                 color: #3730a3;
             }
 
-    /* ===== invoice fields ===== */
     .sheet-fields {
         padding: .45rem 1rem .55rem;
         background: var(--pi-soft);
@@ -158,8 +152,7 @@
             color: var(--pi-danger);
         }
 
-    .sheet-fields .form-control,
-    .sheet-fields .form-select {
+    .sheet-fields .form-control, .sheet-fields .form-select {
         font-size: .85rem !important;
         height: var(--pi-ctl-h) !important;
         min-height: 0 !important;
@@ -168,36 +161,15 @@
         border-radius: 6px;
     }
 
-    .sheet-fields .form-select {
-        padding-right: 1.75rem !important;
-        background-position: right .45rem center;
-        background-size: 12px 10px;
-    }
-
-    /* validation: only the red border is shown, no text message */
-    .sheet-fields .invalid-feedback {
-        display: none !important;
-    }
-
-    /* date picker input (flatpickr alt input) */
-    .sheet-fields input.date-input {
-        cursor: pointer;
-        background: var(--pi-surface);
-    }
-
-    /* ===== thin hover / focus border (replaces Bootstrap's big glow) ===== */
-    .sheet .form-control,
-    .sheet .form-select {
+    .sheet .form-control, .sheet .form-select {
         transition: border-color .12s ease, box-shadow .12s ease;
     }
 
-        .sheet .form-control:hover:not([readonly]):not(:disabled),
-        .sheet .form-select:hover:not(:disabled) {
+        .sheet .form-control:hover:not([readonly]):not(:disabled), .sheet .form-select:hover:not(:disabled) {
             border-color: #94a3b8;
         }
 
-        .sheet .form-control:focus,
-        .sheet .form-select:focus {
+        .sheet .form-control:focus, .sheet .form-select:focus {
             outline: 0 !important;
             border-color: var(--pi-brand) !important;
             box-shadow: 0 0 0 2px rgba(79, 70, 229, .18) !important;
@@ -208,19 +180,15 @@
             box-shadow: none !important;
         }
 
-        .sheet .form-control.is-invalid:focus,
-        .sheet .form-select.is-invalid:focus {
+        .sheet .form-control.is-invalid, .sheet .form-select.is-invalid {
             border-color: var(--pi-danger) !important;
-            box-shadow: 0 0 0 2px rgba(220, 38, 38, .15) !important;
         }
 
-    .sheet .btn:focus,
-    .sheet .btn:focus-visible {
+    .sheet .btn:focus, .sheet .btn:focus-visible {
         box-shadow: 0 0 0 2px rgba(79, 70, 229, .25) !important;
         outline: 0;
     }
 
-    /* ===== items toolbar ===== */
     .sheet-toolbar {
         display: flex;
         justify-content: space-between;
@@ -247,21 +215,17 @@
             line-height: 1.4;
         }
 
-    /* remove the page's own vertical scrollbar on this screen */
-    html,
-    body {
+    html, body {
         overflow-y: hidden !important;
         scrollbar-width: none;
         -ms-overflow-style: none;
     }
 
-        html::-webkit-scrollbar,
-        body::-webkit-scrollbar {
+        html::-webkit-scrollbar, body::-webkit-scrollbar {
             width: 0 !important;
             display: none;
         }
 
-    /* ===== items region ===== */
     .items-wrap {
         flex: 1 1 0;
         min-height: 0;
@@ -288,7 +252,6 @@
         font-size: .78rem;
     }
 
-        /* light green heading (same on Purchase Invoice, Sales Invoice, Sales Return) */
         .items-table thead th {
             position: sticky;
             top: 0;
@@ -297,9 +260,6 @@
             color: #064e3b !important;
             font-size: .72rem;
             font-weight: 700;
-            text-transform: none;
-            letter-spacing: 0;
-            white-space: normal;
             line-height: 1.15;
             padding: .35rem .3rem;
             border-color: #dcefe2;
@@ -312,53 +272,34 @@
                 text-align: left;
             }
 
-            .items-table thead th.group-selling {
-                background: #fef3c7 !important;
-                color: #78350f !important;
-                border-color: #fcd34d;
-                box-shadow: inset 0 -2px 0 #fbbf24;
-            }
-
         .items-table td {
             padding: .2rem .25rem;
             vertical-align: middle;
             border-color: var(--pi-line);
         }
 
-        .items-table .form-control,
-        .items-table .form-select {
+            .items-table td.act, .items-table td.si {
+                text-align: center;
+            }
+
+        .items-table .form-control, .items-table .form-select {
             width: 100%;
+            min-width: 0;
             font-size: .78rem !important;
             height: 28px !important;
             min-height: 0 !important;
             line-height: 1.2 !important;
-            padding: 0 .45rem !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
             border-radius: 6px;
             text-overflow: ellipsis;
         }
 
-        .items-table .form-select {
-            padding-right: 1.5rem !important;
-            background-position: right .4rem center;
-            background-size: 12px 10px;
+        .items-table input[type=hidden] {
+            display: none;
         }
 
-        .items-table td.si {
-            text-align: center;
-            font-weight: 700;
-            color: var(--pi-brand);
-        }
-
-        .items-table td.act {
-            text-align: center;
-        }
-
-        .items-table td.sell-col {
-            background: rgba(245, 158, 11, .10);
-        }
-
-        .items-table input[type=number]::-webkit-outer-spin-button,
-        .items-table input[type=number]::-webkit-inner-spin-button {
+        .items-table input[type=number]::-webkit-outer-spin-button, .items-table input[type=number]::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
@@ -366,21 +307,6 @@
         .items-table input[type=number] {
             -moz-appearance: textfield;
             appearance: textfield;
-        }
-
-        .items-table .invoice-barcode-print {
-            padding: 0 .4rem;
-            font-size: .7rem;
-            line-height: 1.4;
-            margin-top: .1rem !important;
-        }
-
-        .items-table tr.row-locked {
-            opacity: .55;
-        }
-
-        .items-table tr.row-selected > td {
-            background-color: var(--bs-primary-bg-subtle);
         }
 
     .btn-row-remove {
@@ -404,12 +330,6 @@
             border-color: var(--pi-danger);
         }
 
-        .btn-row-remove:disabled {
-            opacity: .4;
-            cursor: not-allowed;
-        }
-
-    /* ===== fixed footer ===== */
     .sheet-footer {
         display: flex;
         flex-wrap: nowrap;
@@ -470,6 +390,7 @@
         background: #d97706;
         border: 0;
         box-shadow: 0 3px 8px rgba(217, 119, 6, .3);
+        white-space: nowrap;
     }
 
         .btn-save:hover:not(:disabled) {
@@ -479,69 +400,22 @@
             box-shadow: 0 8px 20px rgba(217, 119, 6, .45);
         }
 
-        .btn-save:disabled {
-            opacity: .75;
-        }
-
-    /* ===== Flatpickr (green theme + year dropdown) ===== */
-    .flatpickr-months, .flatpickr-months .flatpickr-month, .flatpickr-weekdays, span.flatpickr-weekday,
-    .flatpickr-current-month .flatpickr-monthDropdown-months {
-        background: #12664a;
-        color: #fff;
+    .flatpickr-months .flatpickr-month, .flatpickr-months, .flatpickr-weekdays, span.flatpickr-weekday, .flatpickr-monthDropdown-months {
+        background: #12664a !important;
+        color: #fff !important;
         fill: #fff;
     }
 
-        .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month, .flatpickr-current-month input.cur-year {
-            color: #fff;
-            fill: #fff;
+        .flatpickr-current-month input.cur-year, .flatpickr-months .flatpickr-prev-month, .flatpickr-months .flatpickr-next-month {
+            color: #fff !important;
+            fill: #fff !important;
         }
-
-    .flatpickr-months {
-        border-radius: 5px 5px 0 0;
-    }
 
     .flatpickr-day.selected, .flatpickr-day.selected:hover {
         background: #12664a;
         border-color: #12664a;
-        color: #fff;
     }
 
-    .flatpickr-day.today {
-        border-color: #12664a;
-    }
-
-    .flatpickr-calendar {
-        width: 238px;
-        font-size: 12px;
-    }
-
-    .flatpickr-days, .dayContainer {
-        width: 238px;
-        min-width: 238px;
-        max-width: 238px;
-    }
-
-    .flatpickr-day {
-        max-width: 34px;
-        height: 28px;
-        line-height: 28px;
-    }
-
-    .fp-year {
-        border: 0;
-        background: #12664a;
-        color: #fff;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-        .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month, .fp-year option {
-            background-color: #12664a !important;
-            color: #fff;
-        }
-
-    /* ===== small screens ===== */
     @@media (max-width: 991.98px) {
         .sheet {
             height: auto;
@@ -554,7 +428,7 @@
         }
 
         .items-table {
-            min-width: 1500px;
+            min-width: 1000px;
         }
 
         .sheet-footer {
@@ -563,17 +437,107 @@
     }
 </style>
 
+<style>
+    /* ===== payment button + popup ===== */
+    .btn-pay {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .35rem .9rem;
+        font-size: .88rem;
+        font-weight: 600;
+        white-space: nowrap;
+        border-radius: 8px;
+        color: #fff;
+        background: #0f766e;
+        border: 0;
+    }
+
+        .btn-pay:hover {
+            color: #fff;
+            background: #134e4a;
+        }
+
+        .btn-pay .pay-badge {
+            background: #f59e0b;
+            color: #1f2937;
+            border-radius: 20px;
+            padding: 0 .45rem;
+            font-size: .72rem;
+        }
+
+    .pay-modal .modal-content {
+        border: 0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .pay-modal .modal-header {
+        color: #fff;
+        padding: .6rem 1rem;
+        background: linear-gradient(120deg, #0f172a 0%, #134e4a 55%, #0f766e 100%);
+        border-bottom: 2px solid var(--pi-accent);
+    }
+
+    .pay-modes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .6rem;
+    }
+
+    .pay-mode {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        padding: .6rem .8rem;
+        border: 1px solid var(--pi-line);
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+        .pay-mode:has(input:checked) {
+            border-color: #0f766e;
+            background: rgba(15,118,110,.10);
+        }
+
+        .pay-mode input {
+            margin: 0;
+            accent-color: #0f766e;
+            width: 16px;
+            height: 16px;
+        }
+
+    .pay-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: .5rem;
+        background: var(--pi-soft);
+        border-radius: 10px;
+        padding: .55rem .75rem;
+    }
+
+        .pay-summary small {
+            display: block;
+            color: var(--bs-secondary-color);
+            font-size: .68rem;
+        }
+
+        .pay-summary strong {
+            font-variant-numeric: tabular-nums;
+        }
+</style>
 
 <div class="container-fluid">
     <div class="pi-page">
-
         <div id="formAlert"></div>
 
-        <form asp-controller="Voucher" asp-action="CreatePurchaseInvoice" method="post"
-              id="invoiceForm" novalidate autocomplete="off">
+        <form asp-controller="Voucher" asp-action="CreatePurchaseInvoice" method="post" id="invoiceForm" novalidate autocomplete="off">
+            <input type="hidden" name="PaymentMode" id="PaymentMode" />
+            <input type="hidden" name="PaymentLedgerId" id="PaymentLedgerId" />
+            <input type="hidden" name="PaymentAmount" id="PaymentAmount" />
 
             <div class="sheet">
-
                 <div class="sheet-title">
                     <div class="t-wrap">
                         <div class="t-icon"><i class="bi bi-receipt-cutoff"></i></div>
@@ -582,15 +546,13 @@
                             <small>New entry</small>
                         </div>
                     </div>
-                    <a asp-controller="Voucher" asp-action="PurchaseInvoice" class="btn btn-back">
-                        <i class="bi bi-arrow-left me-1"></i> Back to list
-                    </a>
+                    <a asp-controller="Voucher" asp-action="PurchaseInvoice" class="btn btn-back"><i class="bi bi-arrow-left me-1"></i> Back to list</a>
                 </div>
 
                 <div class="sheet-fields">
                     <div class="fields-row">
                         <div class="fld-md">
-                            <div class="pi-label req"><i class="bi bi-tag me-1"></i>Voucher Type</div>
+                            <div class="pi-label req">Voucher Type</div>
                             <select name="VoucherTypeId" class="form-select form-select-sm" required>
                                 <option value="">-- Select --</option>
                                 @foreach (var v in voucherTypes)
@@ -600,16 +562,15 @@
                             </select>
                         </div>
                         <div class="fld-sm">
-                            <div class="pi-label"><i class="bi bi-hash me-1"></i>Invoice Number</div>
+                            <div class="pi-label">Invoice Number</div>
                             <input type="text" name="InvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
                         </div>
                         <div class="fld-sm">
-                            <div class="pi-label req"><i class="bi bi-calendar-event me-1"></i>Transaction Date</div>
-                            <input type="text" id="VoucherDate" name="VoucherDate" class="form-control form-control-sm"
-                                   value="@ViewBag.CurrentDate" required />
+                            <div class="pi-label req">Transaction Date</div>
+                            <input type="text" id="VoucherDate" name="VoucherDate" class="form-control form-control-sm" value="@ViewBag.CurrentDate" required />
                         </div>
                         <div class="fld-lg">
-                            <div class="pi-label req"><i class="bi bi-shop me-1"></i>Supplier</div>
+                            <div class="pi-label req">Supplier</div>
                             <select name="LedgerId" class="form-select form-select-sm" required>
                                 <option value="">-- Select Supplier --</option>
                                 @foreach (var l in ledgers)
@@ -624,9 +585,7 @@
                 <div class="sheet-toolbar">
                     <span class="tb-title"><i class="bi bi-box-seam me-1"></i>Items</span>
                     <div class="tb-actions">
-                        <button type="button" id="addItemBtn" class="btn btn-sm btn-primary">
-                            <i class="bi bi-plus-circle me-1"></i>Add Item
-                        </button>
+                        <button type="button" id="addItemBtn" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle me-1"></i>Add Item</button>
                     </div>
                 </div>
 
@@ -667,23 +626,74 @@
                         <div class="pi-label">Total Amount</div>
                         <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="0.00" readonly />
                     </div>
-                    <div class="footer-action">
-                        <button type="submit" id="submitBtn" class="btn btn-save">
-                            <i class="bi bi-check2-circle me-1"></i> Submit
+                    <div class="footer-action d-flex gap-2">
+                        <button type="button" id="paymentBtn" class="btn btn-pay" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                            <i class="bi bi-wallet2"></i> Payment <span id="payBadge" class="pay-badge d-none"></span>
                         </button>
+                        <button type="submit" id="submitBtn" class="btn btn-save"><i class="bi bi-check2-circle me-1"></i> Submit</button>
                     </div>
                 </div>
-
             </div>
         </form>
     </div>
 </div>
 
+<div class="modal fade pay-modal" id="paymentModal" tabindex="-1" aria-labelledby="paymentTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold" id="paymentTitle"><i class="bi bi-wallet2 me-2"></i>Payment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body d-grid gap-3">
+                <div class="pay-modes">
+                    <label class="pay-mode"><input type="checkbox" id="payCash" value="Cash" /><i class="bi bi-cash-stack"></i>Cash</label>
+                    <label class="pay-mode"><input type="checkbox" id="payBank" value="Bank" /><i class="bi bi-bank"></i>Bank</label>
+                </div>
+                <div>
+                    <label for="payLedger" class="form-label small fw-semibold mb-1">Cash / bank ledger</label>
+                    <select id="payLedger" class="form-select" disabled></select>
+                </div>
+                <div>
+                    <label for="payAmount" class="form-label small fw-semibold mb-1">Amount</label>
+                    <div class="input-group">
+                        <span class="input-group-text">₹</span>
+                        <input type="number" id="payAmount" class="form-control text-end" min="0" step="0.01" placeholder="0.00" />
+                        <button type="button" id="payFull" class="btn btn-outline-secondary">Full</button>
+                    </div>
+                </div>
+                <div class="pay-summary">
+                    <div><small>Invoice total</small><strong id="payTotal">0.00</strong></div>
+                    <div><small>Paying now</small><strong id="payNow">0.00</strong></div>
+                    <div><small id="payBalanceLabel">Balance due</small><strong id="payBalance">0.00</strong></div>
+                </div>
+                <div id="payError" class="small text-danger" role="alert"></div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" id="payClear" class="btn btn-sm btn-link text-danger me-auto">Remove payment</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="paySave" class="btn btn-sm btn-pay">Save payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="cashOptions">
+    @foreach (var l in cashLedgers)
+    {
+        <option value="@l.Value">@l.Text</option>
+    }
+</template>
+<template id="bankOptions">
+    @foreach (var l in bankLedgers)
+    {
+        <option value="@l.Value">@l.Text</option>
+    }
+</template>
+
 <template id="rowTemplate">
     <tr>
-        <td class="act">
-            <button type="button" class="btn-row-remove" title="Remove this row"><i class="bi bi-trash"></i></button>
-        </td>
+        <td class="act"><button type="button" class="btn-row-remove" title="Remove this row"><i class="bi bi-trash"></i></button></td>
         <td class="si"></td>
         <td>
             <select class="form-select form-select-sm" data-field="StockItemId">
@@ -706,582 +716,145 @@
         <td><input type="text" class="form-control form-control-sm" data-field="BoxNumber" /></td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Qty" /></td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="PurchaseRate" /></td>
-        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-field="Amount" value="0.00" readonly tabindex="-1" /></td>
-    </tr>
-</template>
-
-@* =====================================================================
-   BLOCK 2: inside @section Scripts, replace only the SECOND <script>.
-   Keep the flatpickr library and date picker script as they are.
-   ===================================================================== *@
-<script>
-    (function () {
-        const form = document.getElementById("invoiceForm");
-        const body = document.getElementById("itemsBody");
-        const tpl = document.getElementById("rowTemplate");
-        const addItemBtn = document.getElementById("addItemBtn");
-        const submitBtn = document.getElementById("submitBtn");
-        const alertBox = document.getElementById("formAlert");
-        const header = document.querySelector(".sheet-fields");
-
-        let submitting = false;
-        let selectedRow = null;
-
-        const num = v => parseFloat(v) || 0;
-        const rows = () => Array.from(body.querySelectorAll("tr"));
-        const ctl = (tr, f) => tr.querySelector('[data-field="' + f + '"]');
-        const val = (tr, f) => ctl(tr, f).value;
-
-        const REQUIRED = ["StockItemId", "ColorId", "Qty", "PurchaseRate"];
-        const isFilled = (tr, f) => num(val(tr, f)) > 0;
-        const isComplete = tr => REQUIRED.every(f => isFilled(tr, f));
-        const isTouched = tr => REQUIRED.some(f => isFilled(tr, f)) || val(tr, "BoxNumber").trim() !== "";
-
-        function setLocked(tr, locked) {
-            tr.classList.toggle("row-locked", locked);
-            tr.querySelectorAll("select, input, button").forEach(el => {
-                if (!el.readOnly) el.disabled = locked;
-            });
-        }
-
-        function renumber() {
-            rows().forEach((tr, i) => tr.querySelector(".si").textContent = i + 1);
-        }
-
-        function addRow(focus) {
-            body.appendChild(tpl.content.cloneNode(true));
-            renumber();
-            if (focus) {
-                const last = rows().pop();
-                last.scrollIntoView({ block: "nearest" });
-                const first = last.querySelector("select");
-                if (!first.disabled) first.focus();
-            }
-        }
-
-        function refreshLocks() {
-            let list = rows();
-            while (list.length > 1 && !isTouched(list[list.length - 1]) && !isTouched(list[list.length - 2])) {
-                const last = list[list.length - 1];
-                if (last === selectedRow) selectedRow = null;
-                last.remove();
-                list = rows();
-            }
-            renumber();
-
-            let allPrevComplete = true;
-            list.forEach(tr => {
-                setLocked(tr, !allPrevComplete);
-                allPrevComplete = allPrevComplete && isComplete(tr);
-            });
-
-            if (list.length && isComplete(list[list.length - 1])) {
-                addRow(false);
-                refreshLocks();
-            }
-        }
-
-        function recalc() {
-            let totalQty = 0, totalAmount = 0;
-            rows().forEach(tr => {
-                const qty = num(val(tr, "Qty"));
-                const amount = Math.round(qty * num(val(tr, "PurchaseRate")) * 100) / 100;
-                ctl(tr, "Amount").value = amount.toFixed(2);
-                if (isComplete(tr)) {
-                    totalQty += qty;
-                    totalAmount += amount;
-                }
-            });
-            document.getElementById("totalQty").value = totalQty.toFixed(2);
-            document.getElementById("totalAmount").value = totalAmount.toFixed(2);
-        }
-
-        addItemBtn.addEventListener("click", () => {
-            const last = rows().pop();
-            if (last && !isTouched(last)) {
-                last.querySelector("select").focus();
-                return;
-            }
-            addRow(true);
-            refreshLocks();
-        });
-
-        body.addEventListener("click", e => {
-            const tr = e.target.closest("tr");
-            if (!tr) return;
-
-            if (e.target.closest(".btn-row-remove")) {
-                if (tr === selectedRow) selectedRow = null;
-                tr.remove();
-                if (rows().length === 0) addRow();
-                refreshLocks();
-                recalc();
-                return;
-            }
-
-            if (tr.classList.contains("row-locked")) return;
-            rows().forEach(r => r.classList.remove("row-selected"));
-            tr.classList.add("row-selected");
-            selectedRow = tr;
-        });
-
-        function onChange(e) {
-            e.target.classList.remove("is-invalid");
-            recalc();
-            refreshLocks();
-        }
-        body.addEventListener("input", onChange);
-        body.addEventListener("change", onChange);
-
-        function collectRowErrors() {
-            const bad = [];
-            const touched = rows().filter(isTouched);
-            (touched.length ? touched : [rows()[0]]).forEach(tr => {
-                REQUIRED.forEach(f => { if (!isFilled(tr, f)) bad.push(ctl(tr, f)); });
-            });
-            return bad;
-        }
-
-        function prepareForPost() {
-            body.querySelectorAll("[data-field]").forEach(el => el.removeAttribute("name"));
-            rows().filter(isComplete).forEach((tr, i) => {
-                tr.querySelectorAll("[data-field]").forEach(el => {
-                    el.name = "purchaseInvoiceDetails[" + i + "]." + el.dataset.field;
-                    el.disabled = false;
-                });
-            });
-        }
-
-        form.addEventListener("submit", e => {
-            if (submitting) { e.preventDefault(); return; }
-
-            alertBox.innerHTML = "";
-            form.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
-
-            const bad = [];
-            const dateEl = document.getElementById("VoucherDate");
-            header.querySelectorAll("[required]").forEach(el => {
-                if (el.value) return;
-                bad.push(el === dateEl && dateEl._flatpickr ? dateEl._flatpickr.altInput : el);
-            });
-            bad.push(...collectRowErrors());
-
-            if (bad.length) {
-                e.preventDefault();
-                bad.forEach(el => el.classList.add("is-invalid"));
-                bad[0].focus();
-                return;
-            }
-
-            recalc();
-            prepareForPost();
-            submitting = true;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
-        });
-
-        header.addEventListener("input", e => e.target.classList.remove("is-invalid"));
-        header.addEventListener("change", e => e.target.classList.remove("is-invalid"));
-
-        window.addEventListener("pageshow", ev => {
-            if (ev.persisted) {
-                submitting = false;
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Submit';
-            }
-        });
-
-        // ---- fit the sheet flush under the navbar and to the space left ----
-        const sheet = document.querySelector(".sheet");
-
-        function removeTopSpacing() {
-            let el = sheet.parentElement;
-            while (el && el !== document.documentElement) {
-                el.style.paddingTop = "0px";
-                el.style.marginTop = "0px";
-                el = el.parentElement;
-            }
-            el = sheet;
-            while (el && el !== document.documentElement) {
-                const prev = el.previousElementSibling;
-                if (prev) prev.style.marginBottom = "0px";
-                el = el.parentElement;
-            }
-            document.querySelectorAll("header, nav, .navbar").forEach(n => { n.style.marginBottom = "0px"; });
-        }
-
-        function headerBottom() {
-            let bottom = 0;
-            document.querySelectorAll("header, nav, .navbar").forEach(n => {
-                if (sheet.closest("header, nav, .navbar") === n) return;
-                const r = n.getBoundingClientRect();
-                if (r.height > 0 && r.top < 150 && r.bottom > bottom) bottom = r.bottom;
-            });
-            return bottom;
-        }
-
-        function fitSheet() {
-            if (window.innerWidth < 992) { sheet.style.height = ""; sheet.style.marginTop = ""; return; }
-            removeTopSpacing();
-            sheet.style.marginTop = "0px";
-            const gap = sheet.getBoundingClientRect().top - headerBottom();
-            if (gap > 0) sheet.style.marginTop = (-gap) + "px";
-            const top = sheet.getBoundingClientRect().top;
-            sheet.style.height = Math.max(300, window.innerHeight - top) + "px";
-        }
-        fitSheet();
-        window.addEventListener("resize", fitSheet);
-        window.addEventListener("load", fitSheet);
-        setTimeout(fitSheet, 150);
-
-        addRow();
-        refreshLocks();
-        recalc();
-    })();
-</script>
-
-<!-- ================= ROW TEMPLATE ================= -->
-<template id="rowTemplate">
-    <tr>
-        <td class="act">
-            <button type="button" class="btn-row-remove" title="Remove this row">
-                <i class="bi bi-trash"></i>
-            </button>
-        </td>
-        <td class="si"></td>
-        <td>
-            <select class="form-select form-select-sm" data-group="pd" data-field="StockItemId">
-                <option value="">-- Item --</option>
-                @foreach (var s in stockItems)
-                {
-                    <option value="@s.Value">@s.Text</option>
-                }
-            </select>
-        </td>
-        <td>
-            <select class="form-select form-select-sm" data-group="pd" data-field="SizeId">
-                <option value="">-- Size --</option>
-                @foreach (var s in sizes)
-                {
-                    <option value="@s.Value">@s.Text</option>
-                }
-            </select>
-        </td>
-        <td>
-            <select class="form-select form-select-sm" data-group="pd" data-field="ColorId">
-                <option value="">-- Colour --</option>
-                @foreach (var c in colours)
-                {
-                    <option value="@c.Value">@c.Text</option>
-                }
-            </select>
-        </td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end calc" data-group="pd" data-field="Rate" /></td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end calc" data-group="pd" data-field="ServiceRate" value="0" /></td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end calc" data-group="pd" data-field="OtherServiceRate" value="0" /></td>
-        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end calc" data-group="pd" data-field="Discount" value="0" /></td>
-        <td class="sell-col"><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-group="pd" data-field="SellingRate" value="0" /></td>
-        <td class="sell-col"><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-group="pd" data-field="SellingServiceRate" value="0" /></td>
-        <td class="sell-col">
-            <input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-group="pd" data-field="SellingOtherServiceRate" value="0" />
-            <!-- mirrors Discount into PurchaseDiscount (filled on submit) -->
-            <input type="hidden" data-group="pd" data-field="PurchaseDiscount" data-from="Discount" />
-        </td>
-        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-group="pd" data-field="TotalAmount" value="0.00" readonly tabindex="-1" /></td>
-        <td><input type="text" class="form-control form-control-sm text-end calc-out" data-group="pd" data-field="NetAmount" value="0.00" readonly tabindex="-1" /></td>
-        <td>
-            <input type="text" class="form-control form-control-sm" data-group="pd" data-field="Barcode" placeholder="On save" readonly />
-            <button type="button" class="btn btn-sm btn-outline-primary mt-1 invoice-barcode-print" hidden>
-                <i class="bi bi-printer me-1"></i>Print
-            </button>
-        </td>
+        <td><input type="text" class="form-control form-control-sm text-end" data-field="Amount" value="0.00" readonly tabindex="-1" /></td>
     </tr>
 </template>
 
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
-
-    <script>
-        // ---- Transaction Date picker (green header + year dropdown) ----
-        (function () {
-            if (!window.flatpickr) return;
-
-            var el = document.getElementById("VoucherDate");
-            if (!el) return;
-
-            var earliest = new Date(new Date().getFullYear() - 10, 0, 1);
-            var latest = new Date(); latest.setHours(0, 0, 0, 0);   // no future dates
-
-            // Replace the year number box with a dropdown of years
-            function yearList(fp) {
-                var box = fp.currentYearElement.parentNode;
-                var sel = box.parentNode.querySelector(".fp-year");
-                if (!sel) {
-                    sel = document.createElement("select");
-                    sel.className = "fp-year";
-                    sel.setAttribute("aria-label", "Year");
-                    sel.onchange = function () { fp.changeYear(Number(sel.value)); };
-                    box.style.display = "none";
-                    box.parentNode.appendChild(sel);
-                }
-                var min = fp.config.minDate ? fp.config.minDate.getFullYear() : earliest.getFullYear();
-                var max = fp.config.maxDate ? fp.config.maxDate.getFullYear() : latest.getFullYear();
-                sel.innerHTML = "";
-                for (var y = max; y >= min; y--) sel.add(new Option(y, y));
-                sel.value = fp.currentYear;
-            }
-            var refresh = function (d, str, fp) { yearList(fp); };
-
-            var fp = flatpickr(el, {
-                dateFormat: "Y-m-d",      // value posted to the server
-                altInput: true,           // what the user sees
-                altFormat: "d-m-Y",
-                altInputClass: "form-control form-control-sm date-input",
-                minDate: earliest,
-                maxDate: latest,
-                disableMobile: true,
-                allowInput: false,
-                onReady: refresh, onOpen: refresh, onMonthChange: refresh, onYearChange: refresh,
-                onChange: function () { fp.altInput.classList.remove("is-invalid"); }
-            });
-        })();
-    </script>
-
     <script>
         (function () {
-            const INITIAL_ROWS = 1;
-
-            const form = document.getElementById("invoiceForm");
-            const body = document.getElementById("itemsBody");
-            const tpl = document.getElementById("rowTemplate");
-            const addItemBtn = document.getElementById("addItemBtn");
-            const submitBtn = document.getElementById("submitBtn");
-            const alertBox = document.getElementById("formAlert");
-
+            const $ = id => document.getElementById(id);
+            const form = $("invoiceForm"), body = $("itemsBody"), tpl = $("rowTemplate"), submitBtn = $("submitBtn");
+            const header = document.querySelector(".sheet-fields"), dateEl = $("VoucherDate");
             let submitting = false;
-            let selectedRow = null;
+
+            if (window.flatpickr) {
+                flatpickr(dateEl, { dateFormat: "Y-m-d", altInput: true, altFormat: "d-m-Y", altInputClass: "form-control form-control-sm date-input", maxDate: "today", disableMobile: true });
+            }
 
             const num = v => parseFloat(v) || 0;
             const rows = () => Array.from(body.querySelectorAll("tr"));
+            const ctl = (tr, f) => tr.querySelector('[data-field="' + f + '"]');
+            const REQUIRED = ["StockItemId", "ColorId", "Qty", "PurchaseRate"];
+            const isFilled = (tr, f) => num(ctl(tr, f).value) > 0;
+            const isComplete = tr => REQUIRED.every(f => isFilled(tr, f));
+            const isTouched = tr => REQUIRED.some(f => isFilled(tr, f)) || ctl(tr, "BoxNumber").value.trim() !== "";
 
-            // visible control of a row by field name
-            const ctl = (tr, f) => tr.querySelector('[data-field="' + f + '"]:not([type="hidden"])');
-            const val = (tr, f) => ctl(tr, f).value;
+            function renumber() { rows().forEach((tr, i) => tr.querySelector(".si").textContent = i + 1); }
+            function addRow() { body.appendChild(tpl.content.cloneNode(true)); renumber(); return rows().pop(); }
 
-            function clearAlert() { alertBox.innerHTML = ""; }
-
-            // ---- row state -------------------------------------------------
-            function isComplete(tr) {
-                return val(tr, "StockItemId") !== "" &&
-                    val(tr, "SizeId") !== "" &&
-                    val(tr, "ColorId") !== "" &&
-                    num(val(tr, "Rate")) > 0;
-            }
-
-            function isTouched(tr) {
-                return val(tr, "StockItemId") !== "" || val(tr, "SizeId") !== "" ||
-                    val(tr, "ColorId") !== "" || num(val(tr, "Rate")) > 0;
-            }
-
-            function setLocked(tr, locked) {
-                tr.classList.toggle("row-locked", locked);
-                tr.querySelectorAll("select, input:not([type='hidden']), button").forEach(el => {
-                    if (el.readOnly) return;           // calc outputs stay readonly
-                    el.disabled = locked;
-                });
-            }
-
-            function renumber() {
-                rows().forEach((tr, i) => tr.querySelector(".si").textContent = i + 1);
-            }
-
-            function addRow(focus) {
-                body.appendChild(tpl.content.cloneNode(true));
-                renumber();
-                if (focus) {
-                    const last = rows().pop();
-                    last.scrollIntoView({ block: "nearest" });
-                    const first = last.querySelector("select");
-                    if (first && !first.disabled) first.focus();
-                }
-            }
-
-            addItemBtn.addEventListener("click", function () {
-                const list = rows();
-                const last = list[list.length - 1];
-                if (last && !isTouched(last)) {
-                    const first = last.querySelector("select");
-                    if (first) first.focus();
-                    return;
-                }
-                addRow(true);
-                refreshLocks();
-            });
-
-            function refreshLocks() {
-                let list = rows();
-                while (list.length > 1 &&
-                    !isTouched(list[list.length - 1]) &&
-                    !isTouched(list[list.length - 2])) {
-                    const last = list[list.length - 1];
-                    if (last === selectedRow) selectedRow = null;
-                    last.remove();
-                    list = rows();
-                }
-                renumber();
-
-                let allPrevComplete = true;
-                list.forEach(tr => {
-                    setLocked(tr, !allPrevComplete);
-                    allPrevComplete = allPrevComplete && isComplete(tr);
-                });
-
-                if (list.length && isComplete(list[list.length - 1])) {
-                    addRow(false);
-                    refreshLocks();
-                }
-            }
-
-            // ---- calculations ----------------------------------------------
             function recalc() {
-                let sService = 0, sOther = 0, sDiscount = 0, sTotal = 0, sNet = 0;
-
+                let qtyTotal = 0, amountTotal = 0;
                 rows().forEach(tr => {
-                    const rate = num(val(tr, "Rate"));
-                    const service = num(val(tr, "ServiceRate"));
-                    const other = num(val(tr, "OtherServiceRate"));
-                    const discount = num(val(tr, "Discount"));
-
-                    const total = rate;                              // Total Amount = Rate
-                    const net = rate + service + other - discount;   // Net = Rate + services - discount
-
-                    ctl(tr, "TotalAmount").value = total.toFixed(2);
-                    ctl(tr, "NetAmount").value = net.toFixed(2);
-
-                    if (isComplete(tr)) {
-                        sService += service; sOther += other; sDiscount += discount;
-                        sTotal += total; sNet += net;
-                    }
+                    const qty = num(ctl(tr, "Qty").value);
+                    const amount = Math.round(qty * num(ctl(tr, "PurchaseRate").value) * 100) / 100;
+                    ctl(tr, "Amount").value = amount.toFixed(2);
+                    if (isComplete(tr)) { qtyTotal += qty; amountTotal += amount; }
                 });
-
-                document.getElementById("totalServiceCharge").value = sService.toFixed(2);
-                document.getElementById("totalOtherServiceCharge").value = sOther.toFixed(2);
-                document.getElementById("totalDiscount").value = sDiscount.toFixed(2);
-                document.getElementById("totalAmount").value = sTotal.toFixed(2);
-                document.getElementById("netAmount").value = sNet.toFixed(2);
+                $("totalQty").value = qtyTotal.toFixed(2);
+                $("totalAmount").value = amountTotal.toFixed(2);
             }
 
-            // ---- selection + per-row remove --------------------------------
-            function selectRow(tr) {
-                if (tr.classList.contains("row-locked")) return;
-                rows().forEach(r => r.classList.remove("row-selected"));
-                tr.classList.add("row-selected");
-                selectedRow = tr;
-            }
-
+            $("addItemBtn").addEventListener("click", () => {
+                const last = rows().pop();
+                const row = last && !isTouched(last) ? last : addRow();
+                ctl(row, "StockItemId").focus();
+            });
             body.addEventListener("click", e => {
-                const tr = e.target.closest("tr");
-                if (!tr) return;
+                if (!e.target.closest(".btn-row-remove")) return;
+                e.target.closest("tr").remove();
+                if (!rows().length) addRow();
+                renumber();
+                recalc();
+            });
+            body.addEventListener("keydown", e => {
+                if (e.key !== "Enter") return;
+                e.preventDefault();
+                if (e.target.dataset.field === "PurchaseRate") ctl(addRow(), "StockItemId").focus();
+            });
+            const onEdit = e => { e.target.classList.remove("is-invalid"); recalc(); };
+            body.addEventListener("input", onEdit);
+            body.addEventListener("change", onEdit);
+            header.addEventListener("change", e => e.target.classList.remove("is-invalid"));
 
-                // trash button on this row
-                if (e.target.closest(".btn-row-remove")) {
-                    if (tr === selectedRow) selectedRow = null;
-                    tr.remove();
-                    if (rows().length === 0) addRow();
-                    renumber();
-                    refreshLocks();
-                    recalc();
-                    return;
-                }
+            // ---------- payment ----------
+            const cash = $("payCash"), bank = $("payBank"), ledger = $("payLedger"), amountBox = $("payAmount");
+            const mode = () => cash.checked ? "Cash" : bank.checked ? "Bank" : "";
 
-                selectRow(tr);
+            function fillLedgers(selected) {
+                const m = mode();
+                ledger.innerHTML = "";
+                ledger.add(new Option(m ? "-- Select " + m.toLowerCase() + " ledger --" : "Choose Cash or Bank first", ""));
+                if (m) ledger.appendChild($(m === "Cash" ? "cashOptions" : "bankOptions").content.cloneNode(true));
+                ledger.disabled = !m;
+                ledger.value = selected || "";
+                if (m && !selected && ledger.options.length === 2) ledger.selectedIndex = 1;
+            }
+
+            function summary() {
+                const total = num($("totalAmount").value), paying = num(amountBox.value), balance = total - paying;
+                $("payTotal").textContent = total.toFixed(2);
+                $("payNow").textContent = paying.toFixed(2);
+                $("payBalance").textContent = Math.abs(balance).toFixed(2);
+                $("payBalanceLabel").textContent = balance < 0 ? "Excess paid" : "Balance due";
+            }
+
+            function showBadge() {
+                const paid = num($("PaymentAmount").value);
+                $("payBadge").textContent = "₹" + paid.toFixed(2);
+                $("payBadge").classList.toggle("d-none", !paid);
+            }
+
+            // checkboxes behave as one choice, because there is one ledger dropdown
+            [cash, bank].forEach(box => box.addEventListener("change", () => {
+                if (box.checked) (box === cash ? bank : cash).checked = false;
+                fillLedgers();
+                $("payError").textContent = "";
+            }));
+            amountBox.addEventListener("input", summary);
+            $("payFull").addEventListener("click", () => { amountBox.value = $("totalAmount").value; summary(); });
+
+            $("paymentModal").addEventListener("show.bs.modal", () => {
+                cash.checked = $("PaymentMode").value === "Cash";
+                bank.checked = $("PaymentMode").value === "Bank";
+                fillLedgers($("PaymentLedgerId").value);
+                amountBox.value = $("PaymentAmount").value;
+                $("payError").textContent = "";
+                summary();
             });
 
-            // ---- change handling -------------------------------------------
-            function onChange(e) {
-                const el = e.target;
-                if (el.classList.contains("is-invalid")) el.classList.remove("is-invalid");
-                recalc();
-                refreshLocks();
-            }
-            body.addEventListener("input", onChange);
-            body.addEventListener("change", onChange);
+            const closeModal = () => bootstrap.Modal.getInstance($("paymentModal")).hide();
+            $("paySave").addEventListener("click", () => {
+                const error = !mode() ? "Choose Cash or Bank."
+                    : !ledger.value ? "Select a ledger."
+                        : num(amountBox.value) <= 0 ? "Enter an amount greater than zero." : "";
+                $("payError").textContent = error;
+                if (error) return;
+                $("PaymentMode").value = mode();
+                $("PaymentLedgerId").value = ledger.value;
+                $("PaymentAmount").value = num(amountBox.value).toFixed(2);
+                showBadge();
+                closeModal();
+            });
+            $("payClear").addEventListener("click", () => {
+                $("PaymentMode").value = $("PaymentLedgerId").value = $("PaymentAmount").value = "";
+                showBadge();
+                closeModal();
+            });
 
-            // ---- validation ------------------------------------------------
-            function collectRowErrors() {
-                const bad = [];
-                let completeCount = 0;
-
-                rows().forEach(tr => {
-                    if (!isTouched(tr)) return;
-
-                    if (isComplete(tr)) {
-                        const gross = num(val(tr, "Rate")) + num(val(tr, "ServiceRate")) + num(val(tr, "OtherServiceRate"));
-                        if (num(val(tr, "Discount")) > gross) bad.push(ctl(tr, "Discount"));
-                        else completeCount++;
-                        return;
-                    }
-
-                    ["StockItemId", "SizeId", "ColorId"].forEach(f => {
-                        if (val(tr, f) === "") bad.push(ctl(tr, f));
-                    });
-                    if (num(val(tr, "Rate")) <= 0) bad.push(ctl(tr, "Rate"));
-                });
-
-                // nothing entered at all -> mark the required boxes of the first row
-                if (!bad.length && completeCount === 0) {
-                    const tr = rows()[0];
-                    ["StockItemId", "SizeId", "ColorId", "Rate"].forEach(f => bad.push(ctl(tr, f)));
-                }
-                return bad;
-            }
-
-            // ---- build posted field names (only complete rows) -------------
-            const POST_NAME = {
-                Rate: "PurchaseRate",
-                ServiceRate: "PurchaseServiceRate",
-                OtherServiceRate: "PurchaseOtherServiceRate"
-            };
-
-            function prepareForPost() {
-                body.querySelectorAll("[data-field]").forEach(el => el.removeAttribute("name"));
-
-                let idx = 0;
-                rows().forEach(tr => {
-                    if (!isComplete(tr)) return;
-
-                    tr.querySelectorAll("[data-from]").forEach(h => {
-                        h.value = val(tr, h.dataset.from);
-                    });
-
-                    tr.querySelectorAll("[data-field]").forEach(el => {
-                        const f = POST_NAME[el.dataset.field] || el.dataset.field;
-                        el.name = "purchaseInvoiceDetails[" + idx + "]." + f;
-                        el.disabled = false;
-                    });
-                    idx++;
-                });
-            }
-
-            // ---- submit (double-click protected) ---------------------------
-            form.addEventListener("submit", function (e) {
+            // ---------- submit ----------
+            form.addEventListener("submit", e => {
                 if (submitting) { e.preventDefault(); return; }
-
-                clearAlert();
                 form.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
 
                 const bad = [];
-                const dateEl = document.getElementById("VoucherDate");
-
-                // header fields, in page order
-                form.querySelectorAll(".sheet-fields [required]").forEach(el => {
-                    if (el.value) return;
-                    // flatpickr hides the real date input, so mark its visible copy
-                    bad.push(el === dateEl && dateEl._flatpickr ? dateEl._flatpickr.altInput : el);
+                header.querySelectorAll("[required]").forEach(el => {
+                    if (!el.value) bad.push(el === dateEl && el._flatpickr ? el._flatpickr.altInput : el);
                 });
-
-                // item rows
-                collectRowErrors().forEach(el => bad.push(el));
+                const touched = rows().filter(isTouched);
+                (touched.length ? touched : [rows()[0]]).forEach(tr =>
+                    REQUIRED.forEach(f => { if (!isFilled(tr, f)) bad.push(ctl(tr, f)); }));
 
                 if (bad.length) {
                     e.preventDefault();
@@ -1290,82 +863,27 @@
                     return;
                 }
 
-                prepareForPost();
-
+                recalc();
+                body.querySelectorAll("[data-field]").forEach(el => el.removeAttribute("name"));
+                rows().filter(isComplete).forEach((tr, i) => tr.querySelectorAll("[data-field]").forEach(el => {
+                    el.name = "purchaseInvoiceDetails[" + i + "]." + el.dataset.field;
+                }));
                 submitting = true;
                 submitBtn.disabled = true;
-                submitBtn.innerHTML =
-                    '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+                submitBtn.textContent = "Saving...";
             });
 
-            // remove the red border as soon as the user fixes a header field
-            document.querySelector(".sheet-fields").addEventListener("input", e => e.target.classList.remove("is-invalid"));
-            document.querySelector(".sheet-fields").addEventListener("change", e => e.target.classList.remove("is-invalid"));
-
-            // Re-enable the button if the user comes back via the browser Back button
-            window.addEventListener("pageshow", function (ev) {
-                if (ev.persisted) {
-                    submitting = false;
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Submit';
-                }
-            });
-
-            // ---- fit the sheet flush under the navbar and to the space left ----
             const sheet = document.querySelector(".sheet");
-
-            function removeTopSpacing() {
-                // zero top padding / margin on every wrapper above the sheet
-                let el = sheet.parentElement;
-                while (el && el !== document.documentElement) {
-                    el.style.paddingTop = "0px";
-                    el.style.marginTop = "0px";
-                    el = el.parentElement;
-                }
-                // zero bottom margin of anything sitting before the sheet's wrappers
-                el = sheet;
-                while (el && el !== document.documentElement) {
-                    const prev = el.previousElementSibling;
-                    if (prev) prev.style.marginBottom = "0px";
-                    el = el.parentElement;
-                }
-                // navbar / header bottom margin
-                document.querySelectorAll("header, nav, .navbar").forEach(n => {
-                    n.style.marginBottom = "0px";
-                });
-            }
-
-            function headerBottom() {
-                // lowest bottom edge of any header / navbar at the top of the page
-                let bottom = 0;
-                document.querySelectorAll("header, nav, .navbar").forEach(n => {
-                    if (sheet.closest("header, nav, .navbar") === n) return;
-                    const r = n.getBoundingClientRect();
-                    if (r.height > 0 && r.top < 150 && r.bottom > bottom) bottom = r.bottom;
-                });
-                return bottom;
-            }
-
             function fitSheet() {
-                if (window.innerWidth < 992) { sheet.style.height = ""; sheet.style.marginTop = ""; return; }
-
-                removeTopSpacing();
-                sheet.style.marginTop = "0px";
-
-                const gap = sheet.getBoundingClientRect().top - headerBottom();
-                if (gap > 0) sheet.style.marginTop = (-gap) + "px";
-
-                const top = sheet.getBoundingClientRect().top;
+                if (window.innerWidth < 992) { sheet.style.height = ""; return; }
+                const top = sheet.getBoundingClientRect().top + window.pageYOffset;
                 sheet.style.height = Math.max(300, window.innerHeight - top) + "px";
             }
             fitSheet();
             window.addEventListener("resize", fitSheet);
             window.addEventListener("load", fitSheet);
-            setTimeout(fitSheet, 150); // after fonts/icons settle
 
-            // ---- init ------------------------------------------------------
-            for (let i = 0; i < INITIAL_ROWS; i++) addRow();
-            refreshLocks();
+            addRow();
             recalc();
         })();
     </script>

@@ -1,4 +1,5 @@
 @using KIWI.Models.IpModels
+@using Microsoft.AspNetCore.Mvc.Rendering
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @model Ip_PurchaseReturn
 @{
@@ -40,8 +41,6 @@
         color: var(--pi-ink);
         border: 0;
         border-left: 1px solid var(--pi-line);
-        border-radius: 0;
-        box-shadow: none;
         overflow: hidden;
     }
 
@@ -49,7 +48,6 @@
         flex-shrink: 0;
     }
 
-    /* ===== title ===== */
     .sheet-title {
         display: flex;
         justify-content: space-between;
@@ -106,7 +104,6 @@
                 color: #3730a3;
             }
 
-    /* ===== header fields ===== */
     .sheet-fields {
         padding: .45rem 1rem .55rem;
         background: var(--pi-soft);
@@ -142,8 +139,12 @@
         white-space: nowrap;
     }
 
-    .sheet-fields .form-control,
-    .sheet-fields .form-select {
+        .pi-label.req::after {
+            content: " *";
+            color: var(--pi-danger);
+        }
+
+    .sheet-fields .form-control, .sheet-fields .form-select {
         font-size: .85rem !important;
         height: var(--pi-ctl-h) !important;
         min-height: 0 !important;
@@ -152,13 +153,11 @@
         border-radius: 6px;
     }
 
-    /* ===== thin hover / focus border ===== */
     .sheet .form-control, .sheet .form-select {
         transition: border-color .12s ease, box-shadow .12s ease;
     }
 
-        .sheet .form-control:hover:not([readonly]):not(:disabled),
-        .sheet .form-select:hover:not(:disabled) {
+        .sheet .form-control:hover:not([readonly]):not(:disabled), .sheet .form-select:hover:not(:disabled) {
             border-color: #94a3b8;
         }
 
@@ -173,12 +172,15 @@
             box-shadow: none !important;
         }
 
+        .sheet .form-control.is-invalid, .sheet .form-select.is-invalid {
+            border-color: var(--pi-danger) !important;
+        }
+
     .sheet .btn:focus, .sheet .btn:focus-visible {
         box-shadow: 0 0 0 2px rgba(79, 70, 229, .25) !important;
         outline: 0;
     }
 
-    /* ===== items toolbar ===== */
     .sheet-toolbar {
         display: flex;
         justify-content: space-between;
@@ -205,7 +207,6 @@
             line-height: 1.4;
         }
 
-    /* remove the page's own vertical scrollbar on this screen */
     html, body {
         overflow-y: hidden !important;
         scrollbar-width: none;
@@ -217,7 +218,6 @@
             display: none;
         }
 
-    /* ===== items region ===== */
     .items-wrap {
         flex: 1 1 0;
         min-height: 0;
@@ -252,9 +252,6 @@
             color: #064e3b !important;
             font-size: .72rem;
             font-weight: 700;
-            text-transform: none;
-            letter-spacing: 0;
-            white-space: normal;
             line-height: 1.15;
             padding: .35rem .3rem;
             border-color: #dcefe2;
@@ -273,18 +270,19 @@
             border-color: var(--pi-line);
         }
 
-            .items-table td.act {
+            .items-table td.act, .items-table td.si {
                 text-align: center;
             }
 
-        .items-table .form-control {
+        .items-table .form-control, .items-table .form-select {
             width: 100%;
             min-width: 0;
             font-size: .78rem !important;
             height: 28px !important;
             min-height: 0 !important;
             line-height: 1.2 !important;
-            padding: 0 .45rem !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
             border-radius: 6px;
             text-overflow: ellipsis;
         }
@@ -293,8 +291,7 @@
             display: none;
         }
 
-        .items-table input[type=number]::-webkit-outer-spin-button,
-        .items-table input[type=number]::-webkit-inner-spin-button {
+        .items-table input[type=number]::-webkit-outer-spin-button, .items-table input[type=number]::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
@@ -325,7 +322,6 @@
             border-color: var(--pi-danger);
         }
 
-    /* ===== fixed footer ===== */
     .sheet-footer {
         display: flex;
         flex-wrap: nowrap;
@@ -396,7 +392,6 @@
             box-shadow: 0 8px 20px rgba(217, 119, 6, .45);
         }
 
-    /* ===== small screens ===== */
     @@media (max-width: 991.98px) {
         .sheet {
             height: auto;
@@ -418,29 +413,35 @@
     }
 </style>
 
+@{
+    var stockItems = ViewBag.StockItem as List<SelectListItem> ?? new();
+    var colours = ViewBag.Colour as List<SelectListItem> ?? new();
+    var ledgers = ViewBag.Ledger as List<SelectListItem> ?? new();
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+}
+
 <div class="container-fluid">
     <div class="pi-page">
+        <div id="formAlert"></div>
 
-        <form asp-action="EditPurchaseReturn" method="post" autocomplete="off">
-            @Html.AntiForgeryToken()
-            <input asp-for="PurchaseReturnMasterId" type="hidden" />
-            <input asp-for="VoucherMasterId" type="hidden" />
-            <input asp-for="InvoiceNumber" type="hidden" />
-            <input asp-for="VoucherTypeId" type="hidden" />
-            <input asp-for="BranchId" type="hidden" />
+        <form asp-controller="Voucher" asp-action="EditPurchaseReturn" method="post"
+              id="invoiceForm" novalidate autocomplete="off">
+            <input type="hidden" asp-for="PurchaseReturnMasterId" />
+            <input type="hidden" asp-for="VoucherMasterId" />
+            <input type="hidden" asp-for="VoucherTypeId" />
+            <input type="hidden" asp-for="BranchId" />
+            <input type="hidden" asp-for="InvoiceNumber" />
 
             <div class="sheet">
-
-                <!-- ===== FIXED TOP ===== -->
                 <div class="sheet-title">
                     <div class="t-wrap">
                         <div class="t-icon"><i class="bi bi-pencil-square"></i></div>
                         <div>
                             <h4>Edit Purchase Return</h4>
-                            <small>Update submitted return details</small>
+                            <small>Edit entry</small>
                         </div>
                     </div>
-                    <a asp-action="PurchaseReturn" class="btn btn-back">
+                    <a asp-controller="Voucher" asp-action="PurchaseReturn" class="btn btn-back">
                         <i class="bi bi-arrow-left me-1"></i> Back to list
                     </a>
                 </div>
@@ -448,184 +449,279 @@
                 <div class="sheet-fields">
                     <div class="fields-row">
                         <div class="fld-sm">
-                            <div class="pi-label"><i class="bi bi-receipt me-1"></i>Return Invoice</div>
-                            <input asp-for="InvoiceNumber" class="form-control form-control-sm" readonly tabindex="-1" />
+                            <div class="pi-label"><i class="bi bi-hash me-1"></i>Invoice Number</div>
+                            <input type="text" class="form-control form-control-sm" value="@Model.InvoiceNumber" readonly tabindex="-1" />
                         </div>
-
+                        <div class="fld-sm">
+                            <div class="pi-label req"><i class="bi bi-calendar-event me-1"></i>Transaction Date</div>
+                            <input type="date" id="VoucherDate" name="VoucherDate" class="form-control form-control-sm"
+                                   value="@Model.VoucherDate.ToString("yyyy-MM-dd")" required />
+                        </div>
                         <div class="fld-lg">
-                            <div class="pi-label"><i class="bi bi-person-vcard me-1"></i>Ledger</div>
-                            <input asp-for="LedgerName" class="form-control form-control-sm" />
+                            <div class="pi-label req"><i class="bi bi-shop me-1"></i>Supplier</div>
+                            <select asp-for="LedgerId" asp-items="ledgers" class="form-select form-select-sm" required>
+                                <option value="">-- Select Supplier --</option>
+                            </select>
                         </div>
                     </div>
                 </div>
 
-                <!-- ===== Items toolbar (fixed) ===== -->
                 <div class="sheet-toolbar">
                     <span class="tb-title"><i class="bi bi-box-seam me-1"></i>Items</span>
                     <div class="tb-actions">
-                        <button type="button" id="openBarcodeLookup" class="btn btn-sm btn-primary">
-                            <i class="bi bi-upc-scan me-1"></i>Scan barcode
+                        <button type="button" class="btn btn-sm btn-primary" id="addRowBtn">
+                            <i class="bi bi-plus-lg me-1"></i>Add row
                         </button>
                     </div>
                 </div>
 
-                <!-- ===== MIDDLE: all columns fit the width ===== -->
                 <div class="items-wrap">
-                    <table class="table table-bordered items-table" id="detailsTable">
+                    <table class="table table-bordered items-table" id="itemsTable">
                         <colgroup>
-                            <col style="width: 4%" />    @* Action *@
-                            <col style="width: 17.5%" /> @* Item *@
-                            <col style="width: 9%" />    @* Color *@
-                            <col style="width: 8.5%" />  @* Rate *@
-                            <col style="width: 8%" />    @* Discount *@
-                            <col style="width: 8%" />    @* Total *@
+                            <col style="width: 6%" />
+                            <col style="width: 4%" />
+                            <col style="width: 30%" />
+                            <col style="width: 15%" />
+                            <col style="width: 12%" />
+                            <col style="width: 10%" />
+                            <col style="width: 10%" />
+                            <col style="width: 13%" />
                         </colgroup>
                         <thead>
                             <tr>
                                 <th>Action</th>
-                                <th class="th-left">Item</th>
-                                <th class="th-left">Color</th>
-                                <th>Rate</th>
-                                <th>Qty</th>
-                                <th>Total</th>
+                                <th>SI</th>
+                                <th class="th-left">Stock Item *</th>
+                                <th class="th-left">Colour *</th>
+                                <th class="th-left">Box Number</th>
+                                <th>Qty *</th>
+                                <th>Rate *</th>
+                                <th>Amount</th>
                             </tr>
                         </thead>
-                        <tbody id="detailsBody">
-                            @for (var i = 0; i < Model.PurchaseReturnDetails.Count; i++)
+                        <tbody id="itemsBody">
+                            @foreach (var d in Model.PurchaseReturnDetails)
                             {
-                                <tr data-detail-row>
-                                    <td class="act"><button type="button" class="btn-row-remove remove-row" title="Remove this row"><i class="bi bi-trash"></i></button></td>
+                                <tr>
+                                    <td class="act">
+                                        <button type="button" class="btn-row-remove" title="Remove this row"><i class="bi bi-trash"></i></button>
+                                    </td>
+                                    <td class="si"></td>
                                     <td>
-                                        <input asp-for="PurchaseReturnDetails[i].PurchaseReturnDetailsId" type="hidden" />
-                                        <input asp-for="PurchaseReturnDetails[i].StockItemId" type="hidden" />
-                                        <input asp-for="PurchaseReturnDetails[i].StockItemName" class="form-control form-control-sm identity" readonly />
+                                        <input type="hidden" data-field="PurchaseReturnDetailsId" value="@d.PurchaseReturnDetailsId" />
+                                        <select class="form-select form-select-sm" data-field="StockItemId">
+                                            <option value="">-- Select --</option>
+                                            @if (!stockItems.Any(x => x.Value == d.StockItemId.ToString()))
+                                            {
+                                                <option value="@d.StockItemId" selected>@d.StockItemName</option>
+                                            }
+                                            @foreach (var x in stockItems)
+                                            {
+                                                <option value="@x.Value" selected="@(x.Value == d.StockItemId.ToString())">@x.Text</option>
+                                            }
+                                        </select>
+                                        <input type="hidden" data-field="StockItemName" />
                                     </td>
                                     <td>
-                                        <input asp-for="PurchaseReturnDetails[i].ColorId" type="hidden" />
-                                        <input asp-for="PurchaseReturnDetails[i].ColorName" class="form-control form-control-sm identity" readonly />
+                                        <select class="form-select form-select-sm" data-field="ColorId">
+                                            <option value="">-- Select --</option>
+                                            @if (!colours.Any(x => x.Value == d.ColorId.ToString()))
+                                            {
+                                                <option value="@d.ColorId" selected>@d.ColorName</option>
+                                            }
+                                            @foreach (var x in colours)
+                                            {
+                                                <option value="@x.Value" selected="@(x.Value == d.ColorId.ToString())">@x.Text</option>
+                                            }
+                                        </select>
+                                        <input type="hidden" data-field="ColorName" />
                                     </td>
-                                    <td><input asp-for="PurchaseReturnDetails[i].Rate" class="form-control form-control-sm text-end" step="0.01" /></td>
-                                    <td><input asp-for="PurchaseReturnDetails[i].Amount" class="form-control form-control-sm text-end" step="0.01" /></td>
+                                    <td><input type="text" class="form-control form-control-sm" data-field="BoxNumber" value="@d.BoxNumber" maxlength="50" /></td>
+                                    <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Qty" value="@d.Qty.ToString("0.00", inv)" /></td>
+                                    <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Rate" value="@d.Rate.ToString("0.00", inv)" /></td>
+                                    <td><input type="text" class="form-control form-control-sm text-end" data-field="Amount" value="@d.Amount.ToString("0.00", inv)" readonly tabindex="-1" /></td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
 
-                <!-- ===== FIXED BOTTOM: Totals bar ===== -->
                 <div class="sheet-footer">
-                    
                     <div class="stat">
-                        <div class="pi-label">Total Amount</div>
-                        <input asp-for="TotalAmount" id="totalAmount" class="form-control" readonly />
+                        <div class="pi-label">Total Qty</div>
+                        <input type="text" name="TotalQty" id="totalQty" class="form-control" value="@Model.TotalQty.ToString("0.00", inv)" readonly />
                     </div>
                     <div class="stat net">
-                        <div class="pi-label">Net Amount</div>
-                        <input asp-for="TotalQty" id="netAmount" class="form-control" readonly />
+                        <div class="pi-label">Total Amount</div>
+                        <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="@Model.TotalAmount.ToString("0.00", inv)" readonly />
                     </div>
                     <div class="footer-action">
-                        <button type="submit" class="btn btn-save"><i class="bi bi-check2-circle me-1"></i>Save Changes</button>
+                        <button type="submit" id="submitBtn" class="btn btn-save">
+                            <i class="bi bi-check2-circle me-1"></i> Save Changes
+                        </button>
                     </div>
                 </div>
-
             </div>
         </form>
     </div>
 </div>
 
-<!-- ================= MODAL (outside the form / sheet) ================= -->
-<div class="modal fade" id="purchaseReturnBarcodeModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-upc-scan me-2"></i>Scan purchase return barcode</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <label for="purchaseReturnBarcodeInput" class="form-label">Barcode number</label>
-                <input type="text" class="form-control" id="purchaseReturnBarcodeInput" autocomplete="off" placeholder="Scan or enter barcode" />
-                <div id="purchaseReturnBarcodeMessage" class="small mt-2" role="status"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="findPurchaseReturnBarcode"><i class="bi bi-plus-lg me-1"></i>Add item</button>
-            </div>
-        </div>
-    </div>
-</div>
+<template id="rowTemplate">
+    <tr>
+        <td class="act">
+            <button type="button" class="btn-row-remove" title="Remove this row"><i class="bi bi-trash"></i></button>
+        </td>
+        <td class="si"></td>
+        <td>
+            <input type="hidden" data-field="PurchaseReturnDetailsId" value="0" />
+            <select class="form-select form-select-sm" data-field="StockItemId">
+                <option value="">-- Select --</option>
+                @foreach (var s in stockItems)
+                {
+                    <option value="@s.Value">@s.Text</option>
+                }
+            </select>
+            <input type="hidden" data-field="StockItemName" />
+        </td>
+        <td>
+            <select class="form-select form-select-sm" data-field="ColorId">
+                <option value="">-- Select --</option>
+                @foreach (var c in colours)
+                {
+                    <option value="@c.Value">@c.Text</option>
+                }
+            </select>
+            <input type="hidden" data-field="ColorName" />
+        </td>
+        <td><input type="text" class="form-control form-control-sm" data-field="BoxNumber" maxlength="50" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Qty" /></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Rate" /></td>
+        <td><input type="text" class="form-control form-control-sm text-end" data-field="Amount" value="0.00" readonly tabindex="-1" /></td>
+    </tr>
+</template>
 
 @section Scripts {
     <script>
-        (() => {
-            const body = document.getElementById('detailsBody');
-            const modal = new bootstrap.Modal(document.getElementById('purchaseReturnBarcodeModal'));
-            const input = document.getElementById('purchaseReturnBarcodeInput');
-            const message = document.getElementById('purchaseReturnBarcodeMessage');
-            const field = (name, value, type, readonly) => `<input name="${name}" value="${value ?? ''}" class="form-control form-control-sm ${type === 'number' ? 'text-end' : ''} ${readonly ? 'identity' : ''}" type="${type || 'text'}" ${readonly ? 'readonly' : ''}>`;
-            const rowCount = () => body.querySelectorAll('tr[data-detail-row]').length;
-            const setMessage = (text, type) => { message.className = 'small mt-2 text-' + (type || 'muted'); message.textContent = text || ''; };
-            const number = value => parseFloat(value) || 0;
-            const recalculate = () => { let service = 0, other = 0, discount = 0, total = 0, net = 0; body.querySelectorAll('tr[data-detail-row]').forEach(row => { const rate = number(row.querySelector('[name$=".Rate"]')?.value), serviceRate = number(row.querySelector('[name$=".ServiceRate"]')?.value), otherRate = number(row.querySelector('[name$=".OtherServiceRate"]')?.value), rowDiscount = number(row.querySelector('[name$=".Discount"]')?.value); const rowTotal = rate, rowNet = rate + serviceRate + otherRate - rowDiscount; row.querySelector('[name$=".TotalAmount"]').value = rowTotal.toFixed(2); row.querySelector('[name$=".NetAmount"]').value = rowNet.toFixed(2); service += serviceRate; other += otherRate; discount += rowDiscount; total += rowTotal; net += rowNet; }); document.getElementById('totalServiceCharge').value = service.toFixed(2); document.getElementById('totalOtherServiceCharge').value = other.toFixed(2); document.getElementById('totalDiscount').value = discount.toFixed(2); document.getElementById('totalAmount').value = total.toFixed(2); document.getElementById('netAmount').value = net.toFixed(2); };
-            const addRow = d => {
-                if ([...body.querySelectorAll('[name$=".BarcodeDetailsId"]')].some(x => x.value === String(d.barcodeDetailsId))) return false;
-                const i = rowCount(), p = `PurchaseReturnDetails[${i}]`;
-                body.insertAdjacentHTML('beforeend', `<tr data-detail-row><td class="act"><button type="button" class="btn-row-remove remove-row" title="Remove this row"><i class="bi bi-trash"></i></button></td><td>${field(p + '.PurchaseReturnDetailsId', 0, 'hidden')}${field(p + '.StockItemId', d.stockItemId, 'hidden')}${field(p + '.StockItemName', d.stockItemName, 'text', true)}</td><td>${field(p + '.SizeId', d.sizeId, 'hidden')}${field(p + '.SizeName', d.sizeName, 'text', true)}</td><td>${field(p + '.ColorId', d.colorId, 'hidden')}${field(p + '.ColorName', d.colorName, 'text', true)}</td><td>${field(p + '.BarcodeDetailsId', d.barcodeDetailsId, 'hidden')}${field(p + '.Barcode', d.barcode, 'text', true)}</td><td>${field(p + '.Rate', Number(d.sellingRate || 0).toFixed(2), 'number')}</td><td>${field(p + '.ServiceRate', Number(d.sellingServiceRate || 0).toFixed(2), 'number')}</td><td>${field(p + '.OtherServiceRate', Number(d.sellingOtherServiceRate || 0).toFixed(2), 'number')}</td><td>${field(p + '.Discount', Number(d.sellingDiscount || 0).toFixed(2), 'number')}</td><td>${field(p + '.TotalAmount', '0.00', 'number')}</td><td>${field(p + '.NetAmount', '0.00', 'number')}</td></tr>`);
-                return true;
-            };
-            body.addEventListener('click', e => { const button = e.target.closest('.remove-row'); if (button) { button.closest('tr').remove(); recalculate(); } });
-            body.addEventListener('input', recalculate);
-            async function lookup() { const barcode = input.value.trim(); if (!barcode) { setMessage('Scan or enter a barcode.', 'danger'); return; } setMessage('Searching...', 'secondary'); const response = await fetch('@Url.Action("LookupBarcodeForPurchaseReturn", "Voucher")?barcode=' + encodeURIComponent(barcode)); const result = await response.json(); if (!response.ok) { setMessage(result.message || 'Barcode was not found.', 'danger'); return; } if (!addRow(result)) { setMessage('This barcode is already in the return.', 'danger'); return; } recalculate(); modal.hide(); }
-            document.getElementById('openBarcodeLookup').addEventListener('click', () => { input.value = ''; setMessage('', 'muted'); modal.show(); setTimeout(() => input.focus(), 250); });
-            document.getElementById('findPurchaseReturnBarcode').addEventListener('click', lookup);
-            input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lookup(); } });
+        (function () {
+            const form = document.getElementById("invoiceForm");
+            const body = document.getElementById("itemsBody");
+            const tpl = document.getElementById("rowTemplate");
+            const submitBtn = document.getElementById("submitBtn");
+            let submitting = false;
 
-            // ---- fit the sheet flush under the navbar and to the space left ----
-            const sheet = document.querySelector(".sheet");
+            const num = v => parseFloat(v) || 0;
+            const rows = () => Array.from(body.querySelectorAll("tr"));
+            const ctl = (tr, f) => tr.querySelector('[data-field="' + f + '"]');
+            const isTouched = tr => ["StockItemId", "ColorId", "BoxNumber", "Qty", "Rate"].some(f => ctl(tr, f).value !== "");
 
-            function removeTopSpacing() {
-                let el = sheet.parentElement;
-                while (el && el !== document.documentElement) {
-                    el.style.paddingTop = "0px";
-                    el.style.marginTop = "0px";
-                    el = el.parentElement;
-                }
-                el = sheet;
-                while (el && el !== document.documentElement) {
-                    const prev = el.previousElementSibling;
-                    if (prev) prev.style.marginBottom = "0px";
-                    el = el.parentElement;
-                }
-                document.querySelectorAll("header, nav, .navbar").forEach(n => { n.style.marginBottom = "0px"; });
+            function renumber() {
+                rows().forEach((tr, i) => tr.querySelector(".si").textContent = i + 1);
             }
 
-            function headerBottom() {
-                let bottom = 0;
-                document.querySelectorAll("header, nav, .navbar").forEach(n => {
-                    if (sheet.closest("header, nav, .navbar") === n) return;
-                    const r = n.getBoundingClientRect();
-                    if (r.height > 0 && r.top < 150 && r.bottom > bottom) bottom = r.bottom;
+            function addRow() {
+                body.appendChild(tpl.content.cloneNode(true));
+                renumber();
+                return rows().pop();
+            }
+
+            function recalc() {
+                let qtyTotal = 0, amountTotal = 0;
+                rows().forEach(tr => {
+                    const qty = num(ctl(tr, "Qty").value);
+                    const amount = Math.round(qty * num(ctl(tr, "Rate").value) * 100) / 100;
+                    ctl(tr, "Amount").value = amount.toFixed(2);
+                    qtyTotal += qty;
+                    amountTotal += amount;
                 });
-                return bottom;
+                document.getElementById("totalQty").value = qtyTotal.toFixed(2);
+                document.getElementById("totalAmount").value = amountTotal.toFixed(2);
             }
 
+            document.getElementById("addRowBtn").addEventListener("click", () => ctl(addRow(), "StockItemId").focus());
+
+            body.addEventListener("click", e => {
+                if (!e.target.closest(".btn-row-remove")) return;
+                e.target.closest("tr").remove();
+                if (!rows().length) addRow();
+                renumber();
+                recalc();
+            });
+
+            body.addEventListener("keydown", e => {
+                if (e.key !== "Enter") return;
+                e.preventDefault();
+                if (e.target.dataset.field === "Rate") ctl(addRow(), "StockItemId").focus();
+            });
+
+            function onEdit(e) {
+                e.target.classList.remove("is-invalid");
+                recalc();
+            }
+            body.addEventListener("input", onEdit);
+            body.addEventListener("change", onEdit);
+            document.querySelector(".sheet-fields").addEventListener("change", e => e.target.classList.remove("is-invalid"));
+
+            form.addEventListener("submit", e => {
+                if (submitting) { e.preventDefault(); return; }
+                form.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
+
+                const bad = [];
+                form.querySelectorAll(".sheet-fields [required]").forEach(el => {
+                    if (!el.value) bad.push(el);
+                });
+
+                const used = rows().filter(isTouched);
+                (used.length ? used : [rows()[0]]).forEach(tr => {
+                    ["StockItemId", "ColorId", "Qty", "Rate"].forEach(f => {
+                        const el = ctl(tr, f);
+                        const isNumber = f === "Qty" || f === "Rate";
+                        if (isNumber ? num(el.value) <= 0 : !el.value) bad.push(el);
+                    });
+                });
+
+                if (bad.length) {
+                    e.preventDefault();
+                    bad.forEach(el => el.classList.add("is-invalid"));
+                    bad[0].focus();
+                    return;
+                }
+
+                recalc();
+                body.querySelectorAll("[data-field]").forEach(el => el.removeAttribute("name"));
+                used.forEach((tr, i) => {
+                    const text = f => { const s = ctl(tr, f); return s.options[s.selectedIndex].text; };
+                    ctl(tr, "StockItemName").value = text("StockItemId");
+                    ctl(tr, "ColorName").value = text("ColorId");
+                    tr.querySelectorAll("[data-field]").forEach(el => {
+                        el.name = "PurchaseReturnDetails[" + i + "]." + el.dataset.field;
+                    });
+                });
+
+                submitting = true;
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Saving...";
+            });
+
+            window.addEventListener("pageshow", e => {
+                if (!e.persisted) return;
+                submitting = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Save Changes";
+            });
+
+            const sheet = document.querySelector(".sheet");
             function fitSheet() {
-                if (window.innerWidth < 992) { sheet.style.height = ""; sheet.style.marginTop = ""; return; }
-
-                removeTopSpacing();
-                sheet.style.marginTop = "0px";
-
-                const gap = sheet.getBoundingClientRect().top - headerBottom();
-                if (gap > 0) sheet.style.marginTop = (-gap) + "px";
-
-                const top = sheet.getBoundingClientRect().top;
+                if (window.innerWidth < 992) { sheet.style.height = ""; return; }
+                const top = sheet.getBoundingClientRect().top + window.pageYOffset;
                 sheet.style.height = Math.max(300, window.innerHeight - top) + "px";
             }
             fitSheet();
             window.addEventListener("resize", fitSheet);
             window.addEventListener("load", fitSheet);
-            setTimeout(fitSheet, 150);
 
-            recalculate();
+            if (!rows().length) addRow();
+            renumber();
+            recalc();
         })();
     </script>
 }

@@ -485,6 +485,8 @@ namespace KIWI.Controllers
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Supplier"));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
             return View("~/Views/Voucher/CreatePurchaseInvoice.cshtml");
         }
 
