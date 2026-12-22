@@ -4235,3 +4235,318 @@ BEGIN
 END;
 GO
 GO
+
+-- Zeroth row (key = 0) for every table. Safe to run again: existing rows are skipped.
+SET NOCOUNT ON;
+SET XACT_ABORT ON;   -- any error rolls back everything
+BEGIN TRANSACTION;
+
+-- Tbl_Company
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Company WHERE [Id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Company'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Company ON;
+
+    INSERT INTO dbo.Tbl_Company ([Id], [CompanyName], [Address], [Logopath], [GstNumber], [Pincode], [MobileNumber], [Mail], [DbName])
+    VALUES (0, N'', N'', N'', N'', N'', N'', N'', N'');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Company'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Company OFF;
+END;
+
+-- Tbl_Branch
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Branch WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Branch'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Branch ON;
+
+    INSERT INTO dbo.Tbl_Branch ([id], [name], [code], [address], [gst_number], [email], [user_id], [created_Date], [CompanyId])
+    VALUES (0, '', '', N'', N'', N'', 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Branch'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Branch OFF;
+END;
+
+-- Tbl_User
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_User WHERE [user_id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_User'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_User ON;
+
+    INSERT INTO dbo.Tbl_User ([user_id], [user_name], [user_password], [user_email], [user_address], [user_pincode], [user_mobile], [user_alt_mobile], [user_aadhar_number], [user_created_date], [user_branch_id], [CompanyId], [IsAdmin], [IsSuperAdmin], [TokenNumber])
+    VALUES (0, N'', N'', N'', N'', N'', N'', N'', N'', '2015-05-05T00:00:00.000', 0, 0, 0, 0, N'');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_User'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_User OFF;
+END;
+
+-- Tbl_Settings
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Settings WHERE [SettingsId] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Settings'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Settings ON;
+
+    INSERT INTO dbo.Tbl_Settings ([SettingsId], [UserId], [ModeType], [CreatedDate], [ModifiedDate])
+    VALUES (0, 0, 0, '2015-05-05T00:00:00.000', '2015-05-05T00:00:00.000');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Settings'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Settings OFF;
+END;
+
+-- Tbl_User_cradential
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_User_cradential WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_User_cradential'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_User_cradential ON;
+
+    INSERT INTO dbo.Tbl_User_cradential ([id], [user_id], [credential_form_ids])
+    VALUES (0, 0, N'');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_User_cradential'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_User_cradential OFF;
+END;
+
+-- Tbl_Credential_form
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Credential_form WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Credential_form'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Credential_form ON;
+
+    INSERT INTO dbo.Tbl_Credential_form ([id], [function_name], [category], [head])
+    VALUES (0, '', '', '');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Credential_form'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Credential_form OFF;
+END;
+
+-- Tbl_Financial_year
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Financial_year WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Financial_year'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Financial_year ON;
+
+    INSERT INTO dbo.Tbl_Financial_year ([id], [name], [start_date], [end_date], [is_current], [created_date], [user_id])
+    VALUES (0, N'', '2015-05-05T00:00:00.000', '2015-05-05T00:00:00.000', 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Financial_year'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Financial_year OFF;
+END;
+
+-- Tbl_Account_group
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Account_group WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Account_group'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Account_group ON;
+
+    INSERT INTO dbo.Tbl_Account_group ([id], [name], [code], [account_nature_id], [created_date], [user_id], [account_group_master_id], [branch_id])
+    VALUES (0, N'', N'', 0, '2015-05-05T00:00:00.000', 0, 0, 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Account_group'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Account_group OFF;
+END;
+
+-- Tbl_Ledger
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Ledger WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Ledger'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Ledger ON;
+
+    INSERT INTO dbo.Tbl_Ledger ([id], [name], [code], [account_group_id], [ledger_kind], [phone], [email], [Address], [is_active], [created_date], [user_id])
+    VALUES (0, N'', N'', 0, N'', N'', N'', N'', 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Ledger'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Ledger OFF;
+END;
+
+-- Tbl_Duties_and_taxes
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Duties_and_taxes WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Duties_and_taxes'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Duties_and_taxes ON;
+
+    INSERT INTO dbo.Tbl_Duties_and_taxes ([id], [name], [code], [output_ledger_id], [input_ledger_id], [created_date], [user_id])
+    VALUES (0, N'', N'', 0, 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Duties_and_taxes'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Duties_and_taxes OFF;
+END;
+
+-- Tbl_Voucher_type
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Voucher_type WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Voucher_type'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Voucher_type ON;
+
+    INSERT INTO dbo.Tbl_Voucher_type ([id], [name], [code], [voucher_type_master_id], [is_active], [voucher_account_ledger_id], [user_id], [created_date], [row_date], [round_off_ledger_id])
+    VALUES (0, N'', N'', 0, 0, 0, 0, '2015-05-05T00:00:00.000', '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Voucher_type'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Voucher_type OFF;
+END;
+
+-- Tbl_Item_group
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Item_group WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Item_group'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Item_group ON;
+
+    INSERT INTO dbo.Tbl_Item_group ([id], [name], [code], [created_date], [user_id])
+    VALUES (0, N'', N'', '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Item_group'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Item_group OFF;
+END;
+
+-- Tbl_Stock_item
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Stock_item WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Stock_item'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Stock_item ON;
+
+    INSERT INTO dbo.Tbl_Stock_item ([id], [stock_item_name], [stock_item_code], [item_group_id], [created_date], [user_id], [is_active])
+    VALUES (0, N'', N'', 0, '2015-05-05T00:00:00.000', 0, 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Stock_item'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Stock_item OFF;
+END;
+
+-- Tbl_Color
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Color WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Color'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Color ON;
+
+    INSERT INTO dbo.Tbl_Color ([id], [name], [code], [created_date], [user_id])
+    VALUES (0, N'', N'', '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Color'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Color OFF;
+END;
+
+-- Tbl_Voucher_master
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Voucher_master WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Voucher_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Voucher_master ON;
+
+    INSERT INTO dbo.Tbl_Voucher_master ([id], [invoice_number], [voucher_type_id], [ledger_id], [total_qty], [total_amount], [voucher_date], [user_id], [branch_id], [rowdate])
+    VALUES (0, '', 0, 0, 0, 0, '2015-05-05T00:00:00.000', 0, 0, '2015-05-05T00:00:00.000');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Voucher_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Voucher_master OFF;
+END;
+
+-- Tbl_Account_ledger_posting
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Account_ledger_posting WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Account_ledger_posting'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Account_ledger_posting ON;
+
+    INSERT INTO dbo.Tbl_Account_ledger_posting ([id], [voucher_master_id], [ledger_id], [voucher_type_id], [credit], [debit], [user_id], [branch_id], [row_date], [Delete_Status])
+    VALUES (0, 0, 0, 0, 0, 0, 0, 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Account_ledger_posting'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Account_ledger_posting OFF;
+END;
+
+-- Tbl_Payment
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Payment WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Payment'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Payment ON;
+
+    INSERT INTO dbo.Tbl_Payment ([id], [payment_mode], [payment_date], [from_ledger_id], [to_ledger_id], [amount], [description], [invoice_number], [user_id], [branch_id])
+    VALUES (0, '', '2015-05-05T00:00:00.000', 0, 0, 0, N'', '', 0, 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Payment'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Payment OFF;
+END;
+
+-- Tbl_Reciept
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Reciept WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Reciept'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Reciept ON;
+
+    INSERT INTO dbo.Tbl_Reciept ([id], [Reciept_mode], [Reciept_date], [from_ledger_id], [to_ledger_id], [amount], [description], [invoice_number], [user_id], [branch_id])
+    VALUES (0, '', '2015-05-05T00:00:00.000', 0, 0, 0, N'', '', 0, 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Reciept'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Reciept OFF;
+END;
+
+-- Tbl_Purchase_invoice_master
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Purchase_invoice_master WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Purchase_invoice_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Purchase_invoice_master ON;
+
+    INSERT INTO dbo.Tbl_Purchase_invoice_master ([id], [voucher_master_id], [ledger_id], [user_id], [branch_id], [row_date])
+    VALUES (0, 0, 0, 0, 0, '2015-05-05T00:00:00.000');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Purchase_invoice_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Purchase_invoice_master OFF;
+END;
+
+-- Tbl_Purchase_invoice_details
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Purchase_invoice_details WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Purchase_invoice_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Purchase_invoice_details ON;
+
+    INSERT INTO dbo.Tbl_Purchase_invoice_details ([id], [purchase_invoice_master_id], [stock_item_id], [color_id], [qty], [Box_number], [rate], [amount], [user_id], [row_date], [DeleteStatus])
+    VALUES (0, 0, 0, 0, 0, '', 0, 0, 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Purchase_invoice_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Purchase_invoice_details OFF;
+END;
+
+-- Tbl_Purchase_return_master
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Purchase_return_master WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Purchase_return_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Purchase_return_master ON;
+
+    INSERT INTO dbo.Tbl_Purchase_return_master ([id], [voucher_master_id], [ledger_id], [user_id], [branch_id], [row_date])
+    VALUES (0, 0, 0, 0, 0, '2015-05-05T00:00:00.000');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Purchase_return_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Purchase_return_master OFF;
+END;
+
+-- Tbl_Purchase_return_details
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Purchase_return_details WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Purchase_return_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Purchase_return_details ON;
+
+    INSERT INTO dbo.Tbl_Purchase_return_details ([id], [purchase_return_master_id], [stock_item_id], [color_id], [rate], [qty], [Box_number], [amount], [user_id], [row_date], [DeleteStatus])
+    VALUES (0, 0, 0, 0, 0, 0, '', 0, 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Purchase_return_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Purchase_return_details OFF;
+END;
+
+-- Tbl_Sales_invoice_master
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Sales_invoice_master WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Sales_invoice_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Sales_invoice_master ON;
+
+    INSERT INTO dbo.Tbl_Sales_invoice_master ([id], [voucher_master_id], [ledger_id], [user_id], [branch_id], [row_date], [deletestatus])
+    VALUES (0, 0, 0, 0, 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Sales_invoice_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Sales_invoice_master OFF;
+END;
+
+-- Tbl_Sales_invoice_details
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Sales_invoice_details WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Sales_invoice_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Sales_invoice_details ON;
+
+    INSERT INTO dbo.Tbl_Sales_invoice_details ([id], [sales_invoice_master_id], [stock_item_id], [color_id], [qty], [Box_number], [rate], [amount], [user_id], [row_date], [DeleteStatus])
+    VALUES (0, 0, 0, 0, 0, '', 0, 0, 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Sales_invoice_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Sales_invoice_details OFF;
+END;
+
+-- Tbl_Sales_return_master
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Sales_return_master WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Sales_return_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Sales_return_master ON;
+
+    INSERT INTO dbo.Tbl_Sales_return_master ([id], [voucher_master_id], [ledger_id], [user_id], [branch_id], [row_date])
+    VALUES (0, 0, 0, 0, 0, '2015-05-05T00:00:00.000');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Sales_return_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Sales_return_master OFF;
+END;
+
+-- Tbl_Sales_return_details
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Sales_return_details WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Sales_return_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Sales_return_details ON;
+
+    INSERT INTO dbo.Tbl_Sales_return_details ([id], [sales_return_master_id], [stock_item_id], [color_id], [qty], [Box_number], [rate], [amount], [user_id], [row_date], [DeleteStatus])
+    VALUES (0, 0, 0, 0, 0, '', 0, 0, 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Sales_return_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Sales_return_details OFF;
+END;
+
+-- Tbl_Damage_master
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Damage_master WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Damage_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Damage_master ON;
+
+    INSERT INTO dbo.Tbl_Damage_master ([id], [voucher_master_id], [ledger_id], [user_id], [branch_id], [row_date])
+    VALUES (0, 0, 0, 0, 0, '2015-05-05T00:00:00.000');
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Damage_master'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Damage_master OFF;
+END;
+
+-- Tbl_Damage_details
+IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Damage_details WHERE [id] = 0)
+BEGIN
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Damage_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Damage_details ON;
+
+    INSERT INTO dbo.Tbl_Damage_details ([id], [damage_master_id], [stock_item_id], [color_id], [qty], [Box_number], [rate], [amount], [user_id], [row_date], [DeleteStatus])
+    VALUES (0, 0, 0, 0, 0, '', 0, 0, 0, '2015-05-05T00:00:00.000', 0);
+
+    IF OBJECTPROPERTY(OBJECT_ID('dbo.Tbl_Damage_details'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT dbo.Tbl_Damage_details OFF;
+END;
+
+COMMIT TRANSACTION;
