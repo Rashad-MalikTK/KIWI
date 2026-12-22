@@ -16,7 +16,6 @@ try
     builder.Services.AddScoped<IThemeSettingsService, ThemeSettingsService>();
     builder.Services.AddScoped<ISessionTokenService, SessionTokenService>();
     builder.Services.AddScoped<ISaasManagementService, SaasManagementService>();
-    builder.Services.AddScoped<IInventoryNotificationService, InventoryNotificationService>();
     //builder.Services.AddDistributedMemoryCache();
     //builder.Services.AddSession();
     builder.Services.AddDistributedMemoryCache();

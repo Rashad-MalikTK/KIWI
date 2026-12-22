@@ -13,28 +13,6 @@ namespace KIWI.Services
             _dbHelper = dbHelper;
         }
 
-        public DataTable GetPlans(bool includeInactive) => _dbHelper.ExecuteDataTable("SP_Saas_GetPlans", new[]
-        {
-            new SqlParameter("@IncludeInactive", SqlDbType.Bit) { Value = includeInactive }
-        });
-
-        public int SavePlan(PlanModel model) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Saas_SavePlan", new[]
-        {
-            new SqlParameter("@Id", SqlDbType.Int) { Value = model.Id },
-            new SqlParameter("@Name", SqlDbType.NVarChar, 100) { Value = model.Name.Trim() },
-            new SqlParameter("@NumberOfUsers", SqlDbType.Int) { Value = model.NumberOfUsers },
-            new SqlParameter("@Amount", SqlDbType.Decimal) { Precision = 18, Scale = 2, Value = model.Amount },
-            new SqlParameter("@Discount", SqlDbType.Decimal) { Precision = 5, Scale = 2, Value = model.Discount },
-            new SqlParameter("@Description", SqlDbType.NVarChar, 1000) { Value = model.Description ?? string.Empty },
-            new SqlParameter("@IsActive", SqlDbType.Bit) { Value = model.IsActive }
-        }) ?? 0);
-
-        public int SetPlanActive(int planId, bool isActive) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Saas_SetPlanActive", new[]
-        {
-            new SqlParameter("@Id", SqlDbType.Int) { Value = planId },
-            new SqlParameter("@IsActive", SqlDbType.Bit) { Value = isActive }
-        }) ?? 0);
-
         public DataTable GetCompanies() => _dbHelper.ExecuteDataTable("SP_Saas_GetCompanies");
 
         public CompanyModel? GetCompany(int companyId)
@@ -55,8 +33,7 @@ namespace KIWI.Services
                 Pincode = Convert.ToString(row["Pincode"]) ?? string.Empty,
                 MobileNumber = Convert.ToString(row["MobileNumber"]) ?? string.Empty,
                 Mail = Convert.ToString(row["Mail"]) ?? string.Empty,
-                DbName = Convert.ToString(row["DbName"]) ?? string.Empty,
-                PlanId = Convert.ToInt32(row["PlanId"])
+                DbName = Convert.ToString(row["DbName"]) ?? string.Empty
             };
         }
 
@@ -70,8 +47,7 @@ namespace KIWI.Services
             new SqlParameter("@Pincode", SqlDbType.NVarChar, 20) { Value = model.Pincode ?? string.Empty },
             new SqlParameter("@MobileNumber", SqlDbType.NVarChar, 30) { Value = model.MobileNumber ?? string.Empty },
             new SqlParameter("@Mail", SqlDbType.NVarChar, 254) { Value = model.Mail ?? string.Empty },
-            new SqlParameter("@DbName", SqlDbType.NVarChar, 128) { Value = model.DbName.Trim() },
-            new SqlParameter("@PlanId", SqlDbType.Int) { Value = model.PlanId }
+            new SqlParameter("@DbName", SqlDbType.NVarChar, 128) { Value = model.DbName.Trim() }
         }) ?? 0);
 
         public int CreateCompany(CompanyModel model) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Saas_CreateCompany", new[]
@@ -83,8 +59,7 @@ namespace KIWI.Services
             new SqlParameter("@Pincode", SqlDbType.NVarChar, 20) { Value = model.Pincode ?? string.Empty },
             new SqlParameter("@MobileNumber", SqlDbType.NVarChar, 30) { Value = model.MobileNumber ?? string.Empty },
             new SqlParameter("@Mail", SqlDbType.NVarChar, 254) { Value = model.Mail ?? string.Empty },
-            new SqlParameter("@DbName", SqlDbType.NVarChar, 128) { Value = model.DbName.Trim() },
-            new SqlParameter("@PlanId", SqlDbType.Int) { Value = model.PlanId }
+            new SqlParameter("@DbName", SqlDbType.NVarChar, 128) { Value = model.DbName.Trim() }
         }) ?? 0);
 
         public DataTable GetAdmins() => _dbHelper.ExecuteDataTable("SP_Saas_GetAdmins");

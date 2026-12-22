@@ -99,35 +99,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    var planLimitModal = document.getElementById("planLimitModal");
-    if (planLimitModal) {
-        var backdrop;
-        function showPlanLimitModal() {
-            planLimitModal.classList.add("show");
-            planLimitModal.style.display = "block";
-            planLimitModal.setAttribute("aria-modal", "true");
-            planLimitModal.removeAttribute("aria-hidden");
-            document.body.classList.add("modal-open");
-            backdrop = document.createElement("div");
-            backdrop.className = "modal-backdrop fade show";
-            document.body.appendChild(backdrop);
-        }
-        function hidePlanLimitModal() {
-            planLimitModal.classList.remove("show");
-            planLimitModal.style.display = "none";
-            planLimitModal.removeAttribute("aria-modal");
-            planLimitModal.setAttribute("aria-hidden", "true");
-            document.body.classList.remove("modal-open");
-            if (backdrop) backdrop.remove();
-        }
-        document.querySelectorAll('[data-show-plan-limit="true"]').forEach(function (button) {
-            button.addEventListener("click", showPlanLimitModal);
-        });
-        planLimitModal.querySelectorAll('[data-close-plan-limit="true"]').forEach(function (button) {
-            button.addEventListener("click", hidePlanLimitModal);
-        });
-        if (planLimitModal.dataset.autoShow === "true") showPlanLimitModal();
-    }
+
+
 
     // Animate numeric workspace metrics without changing the displayed billing data.
     document.querySelectorAll(".health-item strong").forEach(function (element) {

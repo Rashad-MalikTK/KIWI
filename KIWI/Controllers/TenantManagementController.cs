@@ -30,7 +30,7 @@ namespace KIWI.Controllers
         public IActionResult CreateCompany()
         {
             if (!RequireSuperAdmin()) return RedirectToAction("Login", "Account");
-            LoadPlans();
+            
             return View(new CompanyModel());
         }
 
@@ -40,7 +40,6 @@ namespace KIWI.Controllers
             if (!RequireSuperAdmin()) return RedirectToAction("Login", "Account");
             if (!ModelState.IsValid)
             {
-                LoadPlans();
                 return View(model);
             }
 
@@ -48,7 +47,6 @@ namespace KIWI.Controllers
             if (uploadError != null)
             {
                 ModelState.AddModelError(nameof(model.LogoFile), uploadError);
-                LoadPlans();
                 return View(model);
             }
             model.LogoPath = logoPath ?? string.Empty;
@@ -61,7 +59,7 @@ namespace KIWI.Controllers
                     ? "This database name is already assigned to another company. Enter a unique database name."
                     : "The selected plan is no longer active. Select an active plan and try again.";
                 ModelState.AddModelError(string.Empty, errorMessage);
-                LoadPlans();
+
                 return View(model);
             }
             TempData["SuccessMessage"] = "Company created. Create its administrator next.";
@@ -74,7 +72,6 @@ namespace KIWI.Controllers
             if (!RequireSuperAdmin()) return RedirectToAction("Login", "Account");
             CompanyModel? model = _service.GetCompany(id);
             if (model == null) return NotFound();
-            LoadPlans(includeInactive: true);
             return View(model);
         }
 
@@ -88,7 +85,6 @@ namespace KIWI.Controllers
             if (!ModelState.IsValid)
             {
                 model.LogoPath = currentCompany.LogoPath;
-                LoadPlans(includeInactive: true);
                 return View(model);
             }
 
@@ -97,7 +93,6 @@ namespace KIWI.Controllers
             {
                 ModelState.AddModelError(nameof(model.LogoFile), uploadError);
                 model.LogoPath = currentCompany.LogoPath;
-                LoadPlans(includeInactive: true);
                 return View(model);
             }
             model.LogoPath = newLogoPath ?? currentCompany.LogoPath;
@@ -113,7 +108,6 @@ namespace KIWI.Controllers
                     _ => "The selected plan is unavailable or the company could not be updated."
                 });
                 model.LogoPath = currentCompany.LogoPath;
-                LoadPlans(includeInactive: true);
                 return View(model);
             }
 
@@ -181,71 +175,6 @@ namespace KIWI.Controllers
             return RedirectToAction(nameof(Admins));
         }
 
-        [HttpGet]
-        public IActionResult Plans()
-        {
-            if (!RequireSuperAdmin()) return RedirectToAction("Login", "Account");
-            return View(_service.GetPlans(includeInactive: true));
-        }
-
-        [HttpGet]
-        public IActionResult CreatePlan()
-        {
-            if (!RequireSuperAdmin()) return RedirectToAction("Login", "Account");
-            return View(new PlanModel());
-        }
-
-        [HttpGet]
-        public IActionResult EditPlan(int id)
-        {
-            if (!RequireSuperAdmin()) return RedirectToAction("Login", "Account");
-            DataRow? row = _service.GetPlans(includeInactive: true).AsEnumerable()
-                .FirstOrDefault(item => item.Field<int>("Id") == id);
-            if (row == null) return NotFound();
-            return View("CreatePlan", new PlanModel
-            {
-                Id = id,
-                Name = Convert.ToString(row["PlanName"]) ?? string.Empty,
-                NumberOfUsers = Convert.ToInt32(row["NumberOfUsers"]),
-                Amount = Convert.ToDecimal(row["Amount"]),
-                Discount = Convert.ToDecimal(row["Discount"]),
-                Description = Convert.ToString(row["Description"]) ?? string.Empty,
-                IsActive = Convert.ToBoolean(row["IsActive"])
-            });
-        }
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult CreatePlan(PlanModel model)
-        {
-            if (!RequireSuperAdmin()) return RedirectToAction("Login", "Account");
-            if (!ModelState.IsValid) return View(model);
-
-            if (model.Id == 0)
-            {
-                model.IsActive = true;
-            }
-            else if (!_service.GetPlans(includeInactive: true).AsEnumerable()
-                .Any(row => row.Field<int>("Id") == model.Id))
-            {
-                return NotFound();
-            }
-            int result = _service.SavePlan(model);
-            if (result <= 0)
-            {
-                ModelState.AddModelError(string.Empty, "Plan could not be saved.");
-                return View(model);
-            }
-            TempData["SuccessMessage"] = "Plan saved.";
-            return RedirectToAction(nameof(Plans));
-        }
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult TogglePlan(int id, bool isActive)
-        {
-            if (!RequireSuperAdmin()) return RedirectToAction("Login", "Account");
-            _service.SetPlanActive(id, isActive);
-            return RedirectToAction(nameof(Plans));
-        }
 
         [HttpGet]
         public IActionResult Branches()
@@ -465,8 +394,7 @@ namespace KIWI.Controllers
             return HttpContext.Session.GetInt32("IsAdmin") == 1 && companyId > 0 && userId > 0;
         }
 
-        private void LoadPlans(bool includeInactive = false) => ViewBag.PlanList = new SelectList(_service.GetPlans(includeInactive).AsEnumerable()
-            .Select(row => new { Id = row.Field<int>("Id"), Name = row.Field<string>("PlanName") }), "Id", "Name");
+
 
         private void LoadCompanies() => ViewBag.CompanyList = new SelectList(_service.GetCompanies().AsEnumerable()
             .Select(row => new { Id = row.Field<int>("Id"), Name = row.Field<string>("CompanyName") }), "Id", "Name");

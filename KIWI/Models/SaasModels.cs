@@ -2,27 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace KIWI.Models
 {
-    public class PlanModel
-    {
-        public int Id { get; set; }
 
-        [Required, StringLength(100)]
-        public string Name { get; set; } = string.Empty;
-
-        [Range(1, int.MaxValue)]
-        public int NumberOfUsers { get; set; }
-
-        [Range(0, double.MaxValue)]
-        public decimal Amount { get; set; }
-
-        [Range(0, 100)]
-        public decimal Discount { get; set; }
-
-        [StringLength(1000)]
-        public string Description { get; set; } = string.Empty;
-
-        public bool IsActive { get; set; } = true;
-    }
 
     public class CompanyModel
     {
@@ -54,8 +34,6 @@ namespace KIWI.Models
         [Required, StringLength(128)]
         public string DbName { get; set; } = string.Empty;
 
-        [Range(1, int.MaxValue, ErrorMessage = "Select an active plan.")]
-        public int PlanId { get; set; }
     }
 
     public class TenantAdminModel

@@ -468,7 +468,6 @@
                             {
                                 <a asp-controller="TenantManagement" asp-action="Companies" class="submenu-link @On("Companies", "CreateCompany")"><i class="bi bi-buildings"></i> Companies</a>
                                 <a asp-controller="TenantManagement" asp-action="Admins" class="submenu-link @On("Admins", "CreateAdmin")"><i class="bi bi-person-badge"></i> Company Admins</a>
-                                <a asp-controller="TenantManagement" asp-action="Plans" class="submenu-link @On("Plans", "CreatePlan", "EditPlan")"><i class="bi bi-card-list"></i> Plans</a>
                             }
                             @if (isAdmin && !isSuperAdmin)
                             {

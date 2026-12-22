@@ -5,9 +5,7 @@ namespace KIWI.Services
 {
     public interface ISaasManagementService
     {
-        DataTable GetPlans(bool includeInactive);
-        int SavePlan(PlanModel model);
-        int SetPlanActive(int planId, bool isActive);
+
         DataTable GetCompanies();
         CompanyModel? GetCompany(int companyId);
         int CreateCompany(CompanyModel model);

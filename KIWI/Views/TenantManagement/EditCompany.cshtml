@@ -144,16 +144,7 @@
                         <span asp-validation-for="CompanyName" class="text-danger small"></span>
                     </div>
 
-                    <!-- PLAN -->
-                    <div class="col-md-6">
-                        <label asp-for="PlanId" class="form-label">
-                            Current Plan <span class="text-danger">*</span>
-                        </label>
-                        <select asp-for="PlanId" asp-items="ViewBag.PlanList" class="form-select" required>
-                            <option value="">Select plan</option>
-                        </select>
-                        <span asp-validation-for="PlanId" class="text-danger small"></span>
-                    </div>
+
 
                     <!-- DATABASE NAME -->
                     <div class="col-md-6">

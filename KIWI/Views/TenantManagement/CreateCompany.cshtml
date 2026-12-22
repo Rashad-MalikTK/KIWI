@@ -98,12 +98,6 @@
         </div>
     }
 
-    @if (((Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.PlanList).Count() == 0)
-    {
-        <div class="alert alert-warning">
-            There are no active plans available. Create or activate a plan before creating a company.
-        </div>
-    }
 
     <div class="form-card">
 
@@ -132,16 +126,7 @@
                         <span asp-validation-for="CompanyName" class="text-danger small"></span>
                     </div>
 
-                    <!-- PLAN -->
-                    <div class="col-md-6">
-                        <label asp-for="PlanId" class="form-label">
-                            Plan <span class="text-danger">*</span>
-                        </label>
-                        <select asp-for="PlanId" asp-items="ViewBag.PlanList" class="form-select" required>
-                            <option value="">Select plan</option>
-                        </select>
-                        <span asp-validation-for="PlanId" class="text-danger small"></span>
-                    </div>
+                 
 
                     <!-- DATABASE NAME -->
                     <div class="col-md-6">
