@@ -1013,8 +1013,10 @@ namespace KIWI.Services
                 new SqlParameter("@voucherdate", obj.VoucherDate),
                 new SqlParameter("@userid", obj.UserId),
                 new SqlParameter("@branchid", obj.BranchId),
+                new SqlParameter("@paymentmode", obj.PaymentMode),
+                new SqlParameter("@paymentledgerid", obj.PaymentLedgerId),
+                new SqlParameter("@paymentamount", obj.PaymentAmount),
             };
-
             object? result = _dbHelper.ExecuteScalar("SP_InsertVoucherMaster", parameters);
             return Convert.ToInt64(result);
         }
@@ -1027,6 +1029,7 @@ namespace KIWI.Services
                 new SqlParameter("@ledger_id", obj.LedgerId),
                 new SqlParameter("@user_id", obj.UserId),
                 new SqlParameter("@branch_id", obj.BranchId),
+
             };
             object? result = _dbHelper.ExecuteScalar("SP_InsertPurchaseInvoiceMaster", parameters);
             return Convert.ToInt64(result);

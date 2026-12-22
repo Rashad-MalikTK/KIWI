@@ -12,6 +12,9 @@
         public int UserId { get; set; }
         public int BranchId { get; set; }
         public long PurchaseInvoiceMasterId { get; set; }
+        public string PaymentMode { get; set; }
+        public int PaymentLedgerId { get; set; }
+        public decimal PaymentAmount { get; set; }
         public List<Ip_PurchaseInvoiceDetails> purchaseInvoiceDetails { get; set; }
     }
 
