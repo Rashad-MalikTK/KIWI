@@ -1,7 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using KIWI.Models;
 using KIWI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.Design;
 using System.Data;
 using System.IO;
 
@@ -193,12 +194,13 @@ namespace KIWI.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public IActionResult CreateBranch(string name, string code, string address)
         {
-            if (!RequireAdmin(out int companyId, out int userId)) return RedirectToAction("Login", "Account");
+            if (!RequireAdmin(out int isadmin, out int userId)) return RedirectToAction("Login", "Account");
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(code))
             {
                 ModelState.AddModelError(string.Empty, "Branch name and code are required.");
                 return View();
             }
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             int result = _service.CreateBranch(companyId, userId, name, code, address ?? string.Empty);
             if (result <= 0)
             {
