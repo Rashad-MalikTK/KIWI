@@ -13,12 +13,13 @@ namespace KIWI.Controllers
         private const long MaxCompanyLogoSize = 5 * 1024 * 1024;
         private readonly ISaasManagementService _service;
         private readonly IWebHostEnvironment _environment;
-        private readonly IItemGroupService _itemgroup;
+        private readonly IItemGroupService _Voucherservice;
 
-        public TenantManagementController(ISaasManagementService service, IWebHostEnvironment environment)
+        public TenantManagementController(ISaasManagementService service,IWebHostEnvironment environment,IItemGroupService voucherService)
         {
             _service = service;
             _environment = environment;
+            _Voucherservice = voucherService;
         }
 
         [HttpGet]
@@ -190,7 +191,8 @@ namespace KIWI.Controllers
         public IActionResult CreateUser()
         {
             if (!RequireAdmin(out int companyId)) return RedirectToAction("Login", "Account");
-            if (_itemgroup.GetAllBranch(companyId).Rows.Count == 0)
+            DataTable data = _Voucherservice.GetAllBranch(companyId);
+            if (data.Rows.Count == 0)
             {
                 TempData["ErrorMessage"] = "Create a branch before creating users.";
                 return View(new TenantUserModel { CompanyId = companyId });
@@ -328,7 +330,7 @@ namespace KIWI.Controllers
         private void LoadCompanies() => ViewBag.CompanyList = new SelectList(_service.GetCompanies().AsEnumerable()
             .Select(row => new { Id = row.Field<int>("Id"), Name = row.Field<string>("CompanyName") }), "Id", "Name");
 
-        private void LoadBranches(int companyId) => ViewBag.BranchList = new SelectList(_itemgroup.GetAllBranch(companyId).AsEnumerable()
+        private void LoadBranches(int companyId) => ViewBag.BranchList = new SelectList(_Voucherservice.GetAllBranch(companyId).AsEnumerable()
             .Select(row => new { Id = row.Field<int>("Id"), Name = row.Field<string>("Name") }), "Id", "Name");
     }
 }
