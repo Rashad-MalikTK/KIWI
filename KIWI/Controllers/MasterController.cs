@@ -54,6 +54,7 @@ namespace KIWI.Controllers
 
             try
             {
+                input.CompanyId=HttpContext.Session.GetInt32("CompanyId") ?? 0;
                 input.UserId = userId.Value;
                 int result = _itemGroupService.CreateBranch(input);
                 if (result > 0)
