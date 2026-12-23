@@ -19,7 +19,8 @@ namespace KIWI.Controllers
 
         public IActionResult Dashboard()
         {
-            var branches = GetBranches();
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            var branches = GetBranches(companyId);
             bool isAdmin = HttpContext.Session.GetInt32("IsAdmin") == 1
                 || HttpContext.Session.GetInt32("IsSuperAdmin") == 1;
             int? branchId = InitializeBranchSelection(branches, isAdmin);
@@ -39,7 +40,6 @@ namespace KIWI.Controllers
             ViewBag.BranchSelectionRequired = branchSelectionRequired;
             ViewBag.SelectedBranchId = branchId;
             HttpContext.Session.SetString("BranchOptions", JsonSerializer.Serialize(branches));
-            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             var model = new DashboardViewModel();
 
             if (!branchSelectionRequired && branchId.HasValue)
@@ -81,8 +81,8 @@ namespace KIWI.Controllers
             if (HttpContext.Session.GetInt32("IsAdmin") != 1
                 && HttpContext.Session.GetInt32("IsSuperAdmin") != 1)
                 return Forbid();
-
-            var branches = GetBranches();
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            var branches = GetBranches(companyId);
             if (branches.Count <= 1)
                 return BadRequest(new { message = "Branch selection is not available." });
 
@@ -96,13 +96,13 @@ namespace KIWI.Controllers
             return Json(new { success = true, branchId = branch.Id, branchName = branch.Name });
         }
 
-        private List<Ip_Branch> GetBranches()
+        private List<Ip_Branch> GetBranches(int companyId)
         {
             var branches = new List<Ip_Branch>();
             DataTable data;
             try
             {
-                data = _itemGroupService.GetAllBranch();
+                data = _itemGroupService.GetAllBranch(companyId);
             }
             catch
             {

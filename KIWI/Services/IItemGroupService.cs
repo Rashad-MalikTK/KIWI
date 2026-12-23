@@ -27,7 +27,7 @@ namespace KIWI.Services
         int CreateBranch(Ip_Branch model);
         int UpdateBranch(Ip_Branch model);
         int DeleteBranch(int id);
-        DataTable GetAllBranch();
+        DataTable GetAllBranch(int companyId);
         Ip_Branch GetBranchById(int id);
         #endregion
 

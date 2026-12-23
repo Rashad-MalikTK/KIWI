@@ -13,6 +13,7 @@ namespace KIWI.Controllers
         private const long MaxCompanyLogoSize = 5 * 1024 * 1024;
         private readonly ISaasManagementService _service;
         private readonly IWebHostEnvironment _environment;
+        private readonly IItemGroupService _itemgroup;
 
         public TenantManagementController(ISaasManagementService service, IWebHostEnvironment environment)
         {
@@ -175,73 +176,6 @@ namespace KIWI.Controllers
             TempData["SuccessMessage"] = "Company administrator updated.";
             return RedirectToAction(nameof(Admins));
         }
-
-
-        [HttpGet]
-        public IActionResult Branches()
-        {
-            if (!RequireAdmin(out int companyId)) return RedirectToAction("Login", "Account");
-            return View(_service.GetBranches(companyId));
-        }
-
-        [HttpGet]
-        public IActionResult CreateBranch()
-        {
-            if (!RequireAdmin()) return RedirectToAction("Login", "Account");
-            return View();
-        }
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult CreateBranch(string name, string code, string address)
-        {
-            if (!RequireAdmin(out int isadmin, out int userId)) return RedirectToAction("Login", "Account");
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(code))
-            {
-                ModelState.AddModelError(string.Empty, "Branch name and code are required.");
-                return View();
-            }
-            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            int result = _service.CreateBranch(companyId, userId, name, code, address ?? string.Empty);
-            if (result <= 0)
-            {
-                ModelState.AddModelError(string.Empty, "Branch could not be created. Check that its code is unique.");
-                return View();
-            }
-            TempData["SuccessMessage"] = "Branch created.";
-            return RedirectToAction(nameof(Branches));
-        }
-
-        [HttpGet]
-        public IActionResult EditBranch(int id)
-        {
-            if (!RequireAdmin(out int companyId)) return RedirectToAction("Login", "Account");
-            DataRow? row = _service.GetBranches(companyId).AsEnumerable()
-                .FirstOrDefault(item => item.Field<int>("Id") == id);
-            if (row == null) return NotFound();
-            return View(new TenantBranchModel
-            {
-                Id = id,
-                Name = Convert.ToString(row["Name"]) ?? string.Empty,
-                Code = Convert.ToString(row["Code"]) ?? string.Empty,
-                Address = Convert.ToString(row["Address"]) ?? string.Empty
-            });
-        }
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public IActionResult EditBranch(TenantBranchModel model)
-        {
-            if (!RequireAdmin(out int companyId)) return RedirectToAction("Login", "Account");
-            if (!ModelState.IsValid) return View(model);
-            int result = _service.UpdateBranch(companyId, model);
-            if (result <= 0)
-            {
-                ModelState.AddModelError(string.Empty, "Branch could not be updated. Check that its name and code are unique.");
-                return View(model);
-            }
-            TempData["SuccessMessage"] = "Branch updated.";
-            return RedirectToAction(nameof(Branches));
-        }
-
         [HttpGet]
         public IActionResult Users(bool limitReached = false)
         {
@@ -256,10 +190,10 @@ namespace KIWI.Controllers
         public IActionResult CreateUser()
         {
             if (!RequireAdmin(out int companyId)) return RedirectToAction("Login", "Account");
-            if (_service.GetBranches(companyId).Rows.Count == 0)
+            if (_itemgroup.GetAllBranch(companyId).Rows.Count == 0)
             {
                 TempData["ErrorMessage"] = "Create a branch before creating users.";
-                return RedirectToAction(nameof(Branches));
+                return View(new TenantUserModel { CompanyId = companyId });
             }
             LoadBranches(companyId);
             return View(new TenantUserModel { CompanyId = companyId });
@@ -394,7 +328,7 @@ namespace KIWI.Controllers
         private void LoadCompanies() => ViewBag.CompanyList = new SelectList(_service.GetCompanies().AsEnumerable()
             .Select(row => new { Id = row.Field<int>("Id"), Name = row.Field<string>("CompanyName") }), "Id", "Name");
 
-        private void LoadBranches(int companyId) => ViewBag.BranchList = new SelectList(_service.GetBranches(companyId).AsEnumerable()
+        private void LoadBranches(int companyId) => ViewBag.BranchList = new SelectList(_itemgroup.GetAllBranch(companyId).AsEnumerable()
             .Select(row => new { Id = row.Field<int>("Id"), Name = row.Field<string>("Name") }), "Id", "Name");
     }
 }

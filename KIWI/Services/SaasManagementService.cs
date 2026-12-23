@@ -121,30 +121,6 @@ namespace KIWI.Services
                 new SqlParameter("@Mobile", SqlDbType.NVarChar, 30) { Value = model.Mobile ?? string.Empty }
             }) ?? 0);
         }
-
-        public DataTable GetBranches(int companyId) => _dbHelper.ExecuteDataTable("SP_Saas_GetBranches", new[]
-        {
-            new SqlParameter("@CompanyId", SqlDbType.Int) { Value = companyId }
-        });
-
-        public int CreateBranch(int companyId, int userId, string name, string code, string address) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Saas_CreateBranch", new[]
-        {
-            new SqlParameter("@CompanyId", SqlDbType.Int) { Value = companyId },
-            new SqlParameter("@UserId", SqlDbType.Int) { Value = userId },
-            new SqlParameter("@Name", SqlDbType.NVarChar, 100) { Value = name.Trim() },
-            new SqlParameter("@Code", SqlDbType.NVarChar, 30) { Value = code.Trim() },
-            new SqlParameter("@Address", SqlDbType.NVarChar, 500) { Value = address ?? string.Empty }
-        }) ?? 0);
-
-        public int UpdateBranch(int companyId, TenantBranchModel model) => Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Saas_UpdateBranch", new[]
-        {
-            new SqlParameter("@CompanyId", SqlDbType.Int) { Value = companyId },
-            new SqlParameter("@BranchId", SqlDbType.Int) { Value = model.Id },
-            new SqlParameter("@Name", SqlDbType.NVarChar, 100) { Value = model.Name.Trim() },
-            new SqlParameter("@Code", SqlDbType.NVarChar, 30) { Value = model.Code.Trim() },
-            new SqlParameter("@Address", SqlDbType.NVarChar, 500) { Value = model.Address ?? string.Empty }
-        }) ?? 0);
-
         public DataTable GetUsers(int companyId) => _dbHelper.ExecuteDataTable("SP_Saas_GetUsers", new[]
         {
             new SqlParameter("@CompanyId", SqlDbType.Int) { Value = companyId }

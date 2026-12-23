@@ -224,6 +224,7 @@ namespace KIWI.Services
         new SqlParameter("@gst_number", (object?)model.GstNumber ?? DBNull.Value),
         new SqlParameter("@email", (object?)model.Email ?? DBNull.Value),
         new SqlParameter("@user_id", model.UserId),
+        new SqlParameter("@company_id", model.CompanyId),
     };
             object? result = _dbHelper.ExecuteScalar("SP_InsertBranch", parameters);
             return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
@@ -254,9 +255,12 @@ namespace KIWI.Services
             return Convert.ToInt32(result);
         }
 
-        public DataTable GetAllBranch()
+        public DataTable GetAllBranch(int companyId)
         {
-            return _dbHelper.ExecuteDataTable("sp_GetAllBranch");
+            return _dbHelper.ExecuteDataTable("sp_GetAllBranch", new[]
+            {
+                new SqlParameter("@company_id", companyId)
+            });
         }
 
         public Ip_Branch GetBranchById(int id)

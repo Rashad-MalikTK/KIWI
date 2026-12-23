@@ -81,21 +81,6 @@ namespace KIWI.Models
         [Required, StringLength(30)]
         public string Mobile { get; set; } = string.Empty;
     }
-
-    public class TenantBranchModel
-    {
-        public int Id { get; set; }
-
-        [Required, StringLength(100)]
-        public string Name { get; set; } = string.Empty;
-
-        [Required, StringLength(30)]
-        public string Code { get; set; } = string.Empty;
-
-        [StringLength(500)]
-        public string Address { get; set; } = string.Empty;
-    }
-
     public class TenantUserModel : TenantAdminModel
     {
         [Range(1, int.MaxValue)]

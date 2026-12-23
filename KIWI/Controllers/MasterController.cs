@@ -28,8 +28,8 @@ namespace KIWI.Controllers
         {
             if (HttpContext.Session.GetInt32("UserId") == null)
                 return RedirectToAction("Login", "Account");
-
-            DataTable data = _itemGroupService.GetAllBranch();
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            DataTable data = _itemGroupService.GetAllBranch(companyId);
             return View("~/Views/Master/Branch.cshtml", data);
         }
 

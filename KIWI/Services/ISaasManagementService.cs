@@ -14,9 +14,6 @@ namespace KIWI.Services
         TenantAdminEditModel? GetAdmin(int userId);
         int CreateAdmin(TenantAdminModel model);
         int UpdateAdmin(TenantAdminEditModel model);
-        DataTable GetBranches(int companyId);
-        int CreateBranch(int companyId, int userId, string name, string code, string address);
-        int UpdateBranch(int companyId, TenantBranchModel model);
         DataTable GetUsers(int companyId);
         TenantUserEditModel? GetUser(int companyId, int userId);
         int UpdateUser(int companyId, TenantUserEditModel model);
