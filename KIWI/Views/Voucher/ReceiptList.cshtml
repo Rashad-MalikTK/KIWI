@@ -24,7 +24,7 @@
     /* ===== Page ===== */
     .receipt-list {
         font-family: 'IBM Plex Sans', sans-serif;
-        color: #14211d;
+        color: #172033;
         font-size: 12px;
         display: flex;
         flex-direction: column;
@@ -48,8 +48,8 @@
             gap: 8px;
             align-items: center;
             padding: 8px;
-            background: #e8f1ed;
-            border: 1px solid #d3e0da;
+            background: #eef2ff;
+            border: 1px solid #cbd5e1;
             border-bottom: 0;
             border-radius: 8px 8px 0 0;
         }
@@ -57,7 +57,7 @@
             .receipt-list .bar .title {
                 font-size: 13px;
                 font-weight: 600;
-                color: #4a5753;
+                color: #475467;
                 margin: 0;
             }
 
@@ -77,8 +77,8 @@
                 min-height: 30px;
                 padding: 0 12px;
                 border-radius: 6px;
-                background: #12664a;
-                border: 1px solid #0b4532;
+                background: #2563eb;
+                border: 1px solid #1d4ed8;
                 color: #fff;
                 cursor: pointer;
                 white-space: nowrap;
@@ -86,8 +86,8 @@
             }
 
                 .receipt-list .bar .btn-green:hover {
-                    background: #0b4532;
-                    border-color: #041f16;
+                    background: #1d4ed8;
+                    border-color: #0f172a;
                 }
 
                 .receipt-list .bar .btn-green:focus-visible,
@@ -102,7 +102,7 @@
             min-height: 0;
             overflow: auto;
             background: #fff;
-            border: 1px solid #e3e8e6;
+            border: 1px solid #e2e8f0;
             border-bottom: 0;
         }
 
@@ -117,7 +117,7 @@
             padding: 4px 10px;
             white-space: nowrap;
             text-align: left;
-            border-bottom: 1px solid #e3e8e6;
+            border-bottom: 1px solid #e2e8f0;
         }
 
             .receipt-list th.num, .receipt-list td.num {
@@ -130,17 +130,17 @@
             z-index: 2;
             font-size: 12px;
             font-weight: 600;
-            color: #4a5753;
-            background: #f4f4f2;
+            color: #475467;
+            background: #f8faff;
         }
 
         .receipt-list tbody tr:hover {
-            background: #f7f7f5;
+            background: #eef2ff;
         }
 
         .receipt-list tbody td.inv-no {
             font-weight: 600;
-            color: #12664a;
+            color: #2563eb;
         }
 
         /* Total row stays visible at the bottom while scrolling */
@@ -149,8 +149,8 @@
             bottom: 0;
             z-index: 2;
             font-weight: 700;
-            background: #e8f1ed;
-            border-top: 1px solid #d3e0da;
+            background: #eef2ff;
+            border-top: 1px solid #cbd5e1;
         }
 
         .receipt-list .btn-details {
@@ -160,75 +160,75 @@
             font-size: 11px;
             font-weight: 600;
             padding: 1px 8px;
-            border: 1px solid #12664a;
+            border: 1px solid #2563eb;
             border-radius: 6px;
-            color: #12664a;
+            color: #2563eb;
             text-decoration: none;
         }
 
             .receipt-list .btn-details:hover {
-                background: #12664a;
+                background: #2563eb;
                 color: #fff;
             }
 
         .receipt-list .empty-row td {
             text-align: center;
-            color: #4a5753;
+            color: #475467;
             padding: 28px 10px;
         }
 
     /* ===== Dark theme ===== */
     html[data-theme="dark"] .receipt-list {
-        color: #daf1de;
+        color: #eaf0ff;
     }
 
         html[data-theme="dark"] .receipt-list .bar {
-            background: #123a32 !important;
-            border-color: #235347 !important;
+            background: #0f1d3d !important;
+            border-color: #1b2c55 !important;
         }
 
             html[data-theme="dark"] .receipt-list .bar .title,
             html[data-theme="dark"] .receipt-list .empty-row td {
-                color: #8eb69b !important;
+                color: #3b82f6 !important;
             }
 
         html[data-theme="dark"] .receipt-list .list-scroll {
-            background: #0b2b26 !important;
-            border-color: #235347 !important;
+            background: #0b1630 !important;
+            border-color: #1b2c55 !important;
         }
 
         html[data-theme="dark"] .receipt-list table th,
         html[data-theme="dark"] .receipt-list table td {
-            color: #daf1de;
-            border-color: #235347 !important;
+            color: #eaf0ff;
+            border-color: #1b2c55 !important;
         }
 
         html[data-theme="dark"] .receipt-list thead th,
         html[data-theme="dark"] .receipt-list tfoot td {
-            color: #daf1de !important;
-            background: #163b32 !important;
+            color: #eaf0ff !important;
+            background: #14264d !important;
         }
 
         html[data-theme="dark"] .receipt-list tbody tr {
-            background: #0b2b26 !important;
+            background: #0b1630 !important;
         }
 
             html[data-theme="dark"] .receipt-list tbody tr:hover {
-                background: #163b32 !important;
+                background: #14264d !important;
             }
 
         html[data-theme="dark"] .receipt-list tbody td.inv-no {
-            color: #8eb69b !important;
+            color: #3b82f6 !important;
         }
 
         html[data-theme="dark"] .receipt-list .btn-details {
-            color: #8eb69b;
-            border-color: #8eb69b;
+            color: #3b82f6;
+            border-color: #3b82f6;
         }
 
             html[data-theme="dark"] .receipt-list .btn-details:hover {
-                background: #8eb69b;
-                color: #0b2b26;
+                background: #3b82f6;
+                color: #0b1630;
             }
 
     /* ===== Filters ===== */
@@ -243,7 +243,7 @@
     .receipt-list .bar label {
         margin: 0;
         font-weight: 600;
-        color: #4a5753;
+        color: #475467;
     }
 
     .receipt-list .bar input {
@@ -254,14 +254,14 @@
         font: inherit;
         font-size: 13px;
         border-radius: 6px;
-        border: 1px solid #12664a;
+        border: 1px solid #2563eb;
         background: #fff;
-        color: #14211d;
+        color: #172033;
     }
 
     .receipt-list .bar #invoiceSearch {
         width: 180px;
-        border-color: #c9d2cf;
+        border-color: #cbd5e1;
     }
 
     .receipt-list .bar a.btn-green {
@@ -270,19 +270,19 @@
     }
 
     html[data-theme="dark"] .receipt-list .bar label {
-        color: #8eb69b;
+        color: #3b82f6;
     }
 
     html[data-theme="dark"] .receipt-list .bar input {
-        color: #daf1de;
-        background: #0b2b26;
-        border-color: #235347;
+        color: #eaf0ff;
+        background: #0b1630;
+        border-color: #1b2c55;
     }
 
     /* ===== Flatpickr green theme ===== */
     .flatpickr-months, .flatpickr-months .flatpickr-month, .flatpickr-weekdays, span.flatpickr-weekday,
     .flatpickr-current-month .flatpickr-monthDropdown-months {
-        background: #12664a;
+        background: #2563eb;
         color: #fff;
         fill: #fff;
     }
@@ -294,17 +294,17 @@
         }
 
     .flatpickr-day.selected, .flatpickr-day.selected:hover {
-        background: #12664a;
-        border-color: #12664a;
+        background: #2563eb;
+        border-color: #2563eb;
     }
 
     .flatpickr-day.today {
-        border-color: #12664a;
+        border-color: #2563eb;
     }
 
     .fp-year {
         border: 0;
-        background: #12664a;
+        background: #2563eb;
         color: #fff;
         font: inherit;
         font-weight: 600;

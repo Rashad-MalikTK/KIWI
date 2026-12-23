@@ -15,14 +15,14 @@
     }
 
     .payment-page {
-        --ink: #14211d;
-        --muted: #4a5753;
-        --line: #e3e8e6;
-        --field: #c9d2cf;
+        --ink: #172033;
+        --muted: #475467;
+        --line: #e2e8f0;
+        --field: #cbd5e1;
         --panel: #fff;
-        --bar: #e8f1ed;
-        --bar-line: #d3e0da;
-        --green: #12664a;
+        --bar: #eef2ff;
+        --bar-line: #cbd5e1;
+        --green: #2563eb;
         display: flex;
         flex-direction: column;
         box-sizing: border-box;
@@ -35,13 +35,13 @@
     }
 
     html[data-theme="dark"] .payment-page {
-        --ink: #daf1de;
-        --muted: #8eb69b;
-        --line: #235347;
-        --field: #235347;
-        --panel: #0b2b26;
-        --bar: #123a32;
-        --bar-line: #235347;
+        --ink: #eaf0ff;
+        --muted: #3b82f6;
+        --line: #1b2c55;
+        --field: #1b2c55;
+        --panel: #0b1630;
+        --bar: #0f1d3d;
+        --bar-line: #1b2c55;
         color-scheme: dark;
     }
 
@@ -83,8 +83,8 @@
         min-height: 30px;
         padding: 0 14px;
         border-radius: 6px;
-        background: #12664a;
-        border: 1px solid #0b4532;
+        background: #2563eb;
+        border: 1px solid #1d4ed8;
         color: #fff;
         font: inherit;
         font-size: 13px;
@@ -93,7 +93,7 @@
     }
 
         .payment-page .btn-green:hover {
-            background: #0b4532;
+            background: #1d4ed8;
         }
 
         .payment-page .btn-green:focus-visible {
@@ -152,7 +152,7 @@
 
         .payment-page .form-control:focus, .payment-page .form-select:focus {
             border-color: var(--green);
-            box-shadow: 0 0 0 .2rem rgba(18, 102, 74, .2);
+            box-shadow: 0 0 0 .2rem rgba(18, 56, 102, .2);
             background-color: var(--panel);
             color: var(--ink);
         }

@@ -1,0 +1,476 @@
+﻿/* Navy + neon blue theme. Load LAST, after theme.css */
+html[data-theme="dark"] {
+    --page-bg: #050b1a;
+    --surface: #0b1630;
+    --surface-subtle: #0f1d3d;
+    --surface-soft: #14264d;
+    --surface-light: #0f1d3d;
+    --text: #eaf0ff;
+    --muted: #8d9cc0;
+    --border: #1b2c55;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-contrast: #fff;
+    --table-heading: #0f1d3d;
+    --topbar-bg: rgba(7,14,33,.94);
+    --theme-page: #050b1a;
+    --theme-surface: #0b1630;
+    --theme-surface-soft: #0f1d3d;
+    --theme-surface-raised: #14264d;
+    --theme-text: #eaf0ff;
+    --theme-muted: #8d9cc0;
+    --theme-border: #1b2c55;
+    --theme-accent: #3b82f6;
+    --theme-accent-hover: #60a5fa;
+    --theme-accent-text: #fff;
+    --pi-ink: #eaf0ff;
+    --pi-muted: #8d9cc0;
+    --pi-line: #1b2c55;
+    --pi-bg: #050b1a;
+    --pi-surface: #0b1630;
+    --pi-brand: #3b82f6;
+    --pi-brand-soft: #0f1d3d;
+    --pr-ink: #eaf0ff;
+    --pr-muted: #8d9cc0;
+    --pr-line: #1b2c55;
+    --pr-bg: #050b1a;
+    --pr-brand: #3b82f6;
+}
+
+    html[data-theme="dark"] body .sidebar {
+        background: #081128 !important;
+        border-color: var(--border) !important
+    }
+
+    html[data-theme="dark"] .sidebar::after {
+        background: #2563eb
+    }
+
+    html[data-theme="dark"] body .menu-link.active {
+        background: linear-gradient(90deg,#1d4ed8,#2563eb) !important;
+        color: #fff !important;
+        box-shadow: 0 0 18px rgba(37,99,235,.45)
+    }
+
+    html[data-theme="dark"] .menu-link.active i {
+        color: #fff
+    }
+
+    html[data-theme="dark"] .submenu-link.active {
+        color: #93c5fd;
+        background: rgba(37,99,235,.2);
+        box-shadow: inset 2px 0 #3b82f6
+    }
+
+    html[data-theme="dark"] :is(.menu-link,.submenu-link) i, html[data-theme="dark"] .menu-heading > span > i {
+        color: #7f9be0
+    }
+
+    html[data-theme="dark"] .brand-icon, html[data-theme="dark"] .user-avatar {
+        background: linear-gradient(135deg,#2266ee,#2563eb);
+        color: #fff
+    }
+
+    html[data-theme="dark"] body .topbar select.topbar-branch-picker, html[data-theme="dark"] body .topbar input.topbar-assigned-branch {
+        background-color: var(--surface) !important;
+        border-color: var(--border) !important;
+        color: var(--text) !important
+    }
+
+    html[data-theme="dark"] .topbar-search {
+        width: 300px
+    }
+
+@media(max-width:768px) {
+    html[data-theme="dark"] .topbar-search {
+        display: none
+    }
+}
+
+/* Panels on all pages */
+html[data-theme="dark"] body :is(.card,.form-card,.billing-kpi,.dashboard-panel,.dashboard-actions) {
+    background: linear-gradient(160deg,#0d1a39,#09122a) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important
+}
+/* theme.css makes every button white in dark mode; this restores blue */
+html[data-theme="dark"] body .page-content :is(button,.btn):not(.btn-close):not(.btn-back) {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #fff !important
+}
+
+html[data-theme="dark"] body .page-content :is(.btn-light,.btn-outline-secondary):not(.btn-close) {
+    background: var(--surface) !important;
+    border-color: var(--border) !important
+}
+
+/* Dashboard */
+.billing-dashboard .billing-kpi {
+    display: flex;
+    gap: 14px;
+    min-height: 0;
+    padding: 18px;
+    height: 100%
+}
+
+.billing-dashboard .kpi-icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 50%;
+    font-size: 19px
+}
+
+.kpi-icon.indigo {
+    background: #1d4ed8
+}
+
+.kpi-icon.emerald {
+    background: #2563eb
+}
+
+.kpi-icon.amber {
+    background: #be3455
+}
+
+.kpi-icon.violet {
+    background: #6d3fd1
+}
+
+.billing-dashboard .kpi-label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px
+}
+
+.billing-dashboard .kpi-value {
+    margin: 2px 0 6px;
+    font-size: 23px
+}
+
+.trend {
+    font-size: 12px;
+    font-weight: 700;
+    color: #346de0
+}
+
+    .trend.down {
+        color: #ff6b7d
+    }
+
+    .trend small {
+        display: block;
+        color: var(--muted);
+        font-weight: 400
+    }
+
+.area-chart {
+    width: 100%;
+    height: 210px;
+    display: block;
+    overflow: visible
+}
+
+.chart-x {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 10px
+}
+
+.donut {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    margin: 0 auto 18px
+}
+
+    .donut::after {
+        content: "";
+        position: absolute;
+        inset: 24px;
+        border-radius: 50%;
+        background: #0b1630
+    }
+
+.legend-row, .summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 12px
+}
+
+    .legend-row i {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 8px
+    }
+
+.billing-dashboard .demo-invoice-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1.5fr .9fr .8fr;
+    gap: 12px;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px
+}
+
+.status-pill {
+    justify-self: end;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #172b55;
+    color: #93c5fd
+}
+
+    .status-pill.paid {
+        background: #172b55;
+        color: #346de0
+    }
+
+    .status-pill.pending {
+        background: #3d3115;
+        color: #fbbf24
+    }
+
+    .status-pill.overdue {
+        background: #421c2c;
+        color: #ff6b7d
+    }
+
+.billing-dashboard .bar {
+    height: 8px;
+    border-radius: 8px;
+    background: #16264a;
+    overflow: hidden;
+    margin-bottom: 16px
+}
+
+    .billing-dashboard .bar span {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg,#2563eb,#346de0)
+    }
+
+@media(max-width:575px) {
+    .billing-dashboard .demo-invoice-row {
+        grid-template-columns: 1fr 1fr
+    }
+}
+
+/* =========================================================
+   Cross-view theme normalization
+   Page-specific styles may use fixed light colors. These
+   selectors keep every Razor view consistent in both themes.
+   ========================================================= */
+
+html[data-theme="light"] body {
+    color: #172033;
+    background: radial-gradient(circle at 85% 4%, #d7dff0 0, #f5f7fb 34%, #cbd1dc 100%) !important;
+}
+
+html[data-theme="light"] .topbar {
+    background: rgba(224, 228, 237, .84) !important;
+    color: #18294a;
+    border-color: rgba(8, 29, 70, .12) !important;
+}
+
+html[data-theme="dark"] .page-content,
+html[data-theme="dark"] body {
+    color: var(--text);
+}
+
+html[data-theme="dark"] .page-content h1,
+html[data-theme="dark"] .page-content h2,
+html[data-theme="dark"] .page-content h3,
+html[data-theme="dark"] .page-content h4,
+html[data-theme="dark"] .page-content h5,
+html[data-theme="dark"] .page-content h6,
+html[data-theme="dark"] .page-content .section-title,
+html[data-theme="dark"] .page-content .panel-heading h2 {
+    color: var(--text) !important;
+}
+
+html[data-theme="dark"] .page-content .text-muted,
+html[data-theme="dark"] .page-content .section-caption,
+html[data-theme="dark"] .page-content .dashboard-subtitle,
+html[data-theme="dark"] .page-content .page-subtitle,
+html[data-theme="dark"] .page-content small {
+    color: var(--muted) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.card,.form-card,.dashboard-panel,.dashboard-actions,.page-empty-state) {
+    color: var(--text) !important;
+    background: linear-gradient(160deg, #0d1a39, #09122a) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .18) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.form-card-header,.form-actions,.panel-heading,.card-footer) {
+    background: transparent !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.form-control,.form-select,textarea,select,input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"])) {
+    color: var(--text) !important;
+    background-color: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.form-control,.form-select)::placeholder,
+html[data-theme="dark"] .page-content input::placeholder,
+html[data-theme="dark"] .page-content textarea::placeholder {
+    color: var(--muted) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.form-control,.form-select,textarea,select):focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .18) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.form-select,select) option {
+    color: var(--text);
+    background: var(--surface);
+}
+
+html[data-theme="dark"] .page-content :is(.table,table) {
+    --bs-table-color: var(--text);
+    --bs-table-bg: var(--surface);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-color: var(--text);
+    --bs-table-striped-bg: var(--surface-subtle);
+    --bs-table-hover-color: var(--text);
+    --bs-table-hover-bg: var(--surface-soft);
+    color: var(--text) !important;
+    background: var(--surface) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.table,table) thead th,
+html[data-theme="dark"] .page-content :is(.table,table) tfoot td {
+    color: var(--text) !important;
+    background: var(--table-heading) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.table,table) tbody td,
+html[data-theme="dark"] .page-content :is(.table,table) tbody th,
+html[data-theme="dark"] .page-content :is(.table,table) td,
+html[data-theme="dark"] .page-content :is(.table,table) th {
+    color: var(--text);
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.table,table) tbody tr,
+html[data-theme="dark"] .page-content :is(.table,table) tbody tr:nth-child(even) {
+    background: var(--surface) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.table,table) tbody tr:hover {
+    background: var(--surface-soft) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.bar,.list-scroll,.items-wrap,.pr-table-wrap,.sheet-fields,.sheet-toolbar,.sheet-footer,.receipt-sheet,.payment-sheet,.pl-sheet,.pl-section,.credential-sheet,.credential-details-sheet) {
+    color: var(--text) !important;
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.item-list,.account-group-list,.account-ledger-list,.colour-list,.item-group-list,.voucher-type-list,.branch-list,.company-list,.user-list,.sales-invoice-list,.purchase-invoice-list,.sales-return-list,.purchase-return-list,.receipt-list,.payment-list,.report-page,.credential-page,.pi-page,.pr-page,.receipt-page,.payment-page,.pl-page) {
+    color: var(--text) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.bar,.sheet-toolbar) :is(label,.title,.tb-title,.tb-hint) {
+    color: var(--muted) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.sheet-title,.pr-title,.receipt-title,.payment-title,.pl-header) {
+    color: var(--text) !important;
+    background: linear-gradient(120deg, #050b1a, #0b1630 58%, #0f1d3d) !important;
+    border-color: var(--accent) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.sheet,.pr-sheet,.receipt-sheet,.payment-sheet,.pl-sheet,.credential-details-sheet) {
+    color: var(--text) !important;
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.pi-label,.pr-label,.receipt-label,.payment-label,.pl-card-label,.stat .form-control) {
+    color: var(--muted) !important;
+}
+
+html[data-theme="dark"] .page-content :is(.empty-row td,.name-col,.inv-no,.net-col) {
+    color: var(--text) !important;
+}
+
+html[data-theme="dark"] .flash-success {
+    background: #172b55 !important;
+    color: #346de0 !important;
+}
+
+html[data-theme="dark"] .flash-error {
+    background: #421c2c !important;
+    color: #ffb4ae !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) .panel {
+    color: var(--text) !important;
+    background: linear-gradient(160deg, #0d1a39, #09122a) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .18) !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) :is(.panel-head,.panel-foot) {
+    color: var(--text) !important;
+    background: var(--surface-subtle) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) :is(h1,.form-label) {
+    color: var(--text) !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) :is(.form-control,.form-select) {
+    color: var(--text) !important;
+    background-color: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) :is(.form-control,.form-select):focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .2) !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) .btn-green {
+    color: #fff !important;
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) .btn-green:hover {
+    color: #fff !important;
+    background: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) .btn-plain {
+    color: var(--text) !important;
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] body .page-content :is(.item-group-form,.colour-form) .btn-plain:hover {
+    color: #fff !important;
+    background: var(--surface-soft) !important;
+    border-color: var(--accent) !important;
+}

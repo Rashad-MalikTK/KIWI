@@ -82,7 +82,7 @@
     int modeType = Context.Session.GetInt32("ModeType") ?? 1;
 }
 <!DOCTYPE html>
-<html lang="en" data-theme="@(modeType == 2 ? "dark" : null)">
+<html lang="en" data-theme="@(modeType == 2 ? "dark" : "light")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -107,9 +107,10 @@
 
     @RenderSection("Styles", required: false)
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/finwise.css" asp-append-version="true" />
     <style>
-        .topbar-assigned-branch, .topbar-branch-picker { min-width: 190px; border: 1px solid rgba(113,220,213,.25); border-radius: 9px; color: #d9f6f3; background: #103c37; font-size: 12px; }
-        .topbar-branch-picker:focus { border-color: #6be6b8; box-shadow: 0 0 0 .2rem rgba(107,230,184,.15); }
+        .topbar-assigned-branch, .topbar-branch-picker { min-width: 190px; border: 1px solid rgba(113, 149, 220,.25); border-radius: 9px; color: #d9e3f6; background: #0f1d3d; font-size: 12px; }
+        .topbar-branch-picker:focus { border-color: #60a5fa; box-shadow: 0 0 0 .2rem rgba(107, 127, 230,.15); }
     </style>
 </head>
 <body>
