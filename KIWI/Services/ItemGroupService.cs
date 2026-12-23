@@ -580,7 +580,7 @@ namespace KIWI.Services
                 obj.IsActive = Convert.ToBoolean(dt.Rows[0]["is_active"]);
                 obj.VoucherAccountLedgerId = Convert.ToInt32(dt.Rows[0]["voucher_account_ledger_id"]);
                 obj.VoucherAccountLedgerName = dt.Rows[0]["voucheraccountledgername"].ToString();
-                obj.RoundOffLedgerId = Convert.ToInt32(dt.Rows[0]["roundOff_ledger_id"]);
+                obj.RoundOffLedgerId = Convert.ToInt32(dt.Rows[0]["round_Off_ledger_id"]);
                 obj.RoundOffLedgerName = dt.Rows[0]["roundoffledgername"].ToString();
             }
             return obj;
@@ -628,7 +628,7 @@ namespace KIWI.Services
                 VoucherTypeMasterId = Convert.ToInt32(row["voucher_type_master_id"]),
                 IsActive = Convert.ToBoolean(row["is_active"]),
                 VoucherAccountLedgerId = Convert.ToInt32(row["voucher_account_ledger_id"]),
-                RoundOffLedgerId = Convert.ToInt32(row["roundOff_ledger_id"]),
+                RoundOffLedgerId = Convert.ToInt32(row["round_Off_ledger_id"]),
             };
         }
 
@@ -1213,7 +1213,7 @@ namespace KIWI.Services
                 new SqlParameter("@stockitemid", obj.StockItemId),
                 new SqlParameter("@colorid", obj.ColorId),
                 new SqlParameter("@rate", obj.PurchaseRate),
-                new SqlParameter("@totalamount", obj.Amount),
+                new SqlParameter("@amount", obj.Amount),
                 new SqlParameter("@qty", obj.Qty),
                 new SqlParameter("@boxnumber", obj.BoxNumber),
             };
@@ -1250,7 +1250,7 @@ namespace KIWI.Services
             if (dt.Rows.Count > 0)
             {
                 obj.VoucherAccountLedgerId = Convert.ToInt32(dt.Rows[0]["voucher_account_ledger_id"]);
-                obj.RoundOffLedgerId = Convert.ToInt32(dt.Rows[0]["roundOff_ledger_id"]);
+                obj.RoundOffLedgerId = Convert.ToInt32(dt.Rows[0]["round_Off_ledger_id"]);
             }
             return obj;
         }
@@ -1270,6 +1270,10 @@ namespace KIWI.Services
                 obj.LedgerId = Convert.ToInt32(dt.Rows[0]["LedgerId"]);
                 obj.TotalAmount = Convert.ToDecimal(dt.Rows[0]["TotalAmount"]);
                 obj.TotalQty = Convert.ToDecimal(dt.Rows[0]["totalqty"]);
+                obj.PaymentMode = Convert.ToString(dt.Rows[0]["PaymentMode"]);
+                obj.PaymentLedgerId = Convert.ToInt32(dt.Rows[0]["PaymentLedgerId"]);
+                obj.PaymentAmount = Convert.ToDecimal(dt.Rows[0]["PaymentAmount"]);
+                obj.RoundOff = Convert.ToDecimal(dt.Rows[0]["RoundOff"]);
             }
             object? purchaseInvoiceMasterId = _dbHelper.ExecuteScalar(
                 "SP_GetPurchaseInvoiceMasterIdByVoucherMaster",
