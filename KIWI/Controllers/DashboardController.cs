@@ -51,7 +51,7 @@ namespace KIWI.Controllers
                         ItemGroupCount = GetRowCount(() => _itemGroupService.GetAll()),
                         StockItemCount = GetRowCount(() => _itemGroupService.GetAllStockItem(branchId.Value, companyId)),
                         AccountGroupCount = GetRowCount(() => _itemGroupService.GetAllAccountGroup(branchId.Value, companyId)),
-                        AccountLedgerCount = GetRowCount(() => _itemGroupService.GetAllLedger(branchId.Value, companyId, ""))
+                        AccountLedgerCount = GetRowCount(() => _itemGroupService.GetAllLedger(branchId.Value, companyId, 0))
                     };
                 }
                 catch

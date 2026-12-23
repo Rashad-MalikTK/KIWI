@@ -337,7 +337,6 @@
                     <th>Name</th>
                     <th>Code</th>
                     <th>Created Date</th>
-                    <th>Status</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -350,16 +349,6 @@
                         <td class="name-col">@row["name"]</td>
                         <td>@row["code"]</td>
                         <td>@created?.ToString("dd-MM-yyyy")</td>
-                        <td>
-                            @if (row["is_active"] != DBNull.Value && Convert.ToBoolean(row["is_active"]))
-                            {
-                                <span class="badge bg-success">Active</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-danger">Inactive</span>
-                            }
-                        </td>
                         <td>
                             <div class="actions">
                                 <a asp-controller="Master" asp-action="EditItemGroup" asp-route-id="@row["id"]"

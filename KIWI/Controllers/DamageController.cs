@@ -191,7 +191,7 @@ namespace KIWI.Controllers
             ViewBag.VoucherTypes = ToSelectList(_service.GetAllVoucherType(branchId, companyId, 0));
             ViewBag.StockItems = ToSelectList(_service.GetAllStockItem(branchId, companyId));
             ViewBag.Colours = ToSelectList(_service.GetAllColors(branchId, companyId));
-            ViewBag.Ledgers = ToSelectList(_service.GetAllLedger(branchId, companyId, string.Empty));
+            ViewBag.Ledgers = ToSelectList(_service.GetAllLedger(branchId, companyId,0));
         }
 
         private static List<SelectListItem> ToSelectList(DataTable data)

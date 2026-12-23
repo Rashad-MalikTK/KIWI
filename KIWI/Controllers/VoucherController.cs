@@ -82,7 +82,7 @@ namespace KIWI.Controllers
         {
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, ""));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 0));
             return View("~/Views/Voucher/Payment.cshtml", new Ip_Payment
             {
                 PaymentDate = DateTime.Today,
@@ -105,7 +105,7 @@ namespace KIWI.Controllers
                 return NotFound();
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, ""));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 0));
             return View("~/Views/Voucher/EditPayment.cshtml", model);
         }
 
@@ -121,7 +121,7 @@ namespace KIWI.Controllers
 
             if (!ModelState.IsValid)
             {
-                ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(model.BranchId, companyId, ""));
+                ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(model.BranchId, companyId, 0));
                 return View("~/Views/Voucher/Payment.cshtml", model);
             }
 
@@ -181,7 +181,7 @@ namespace KIWI.Controllers
 
             if (!ModelState.IsValid)
             {
-                ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(model.BranchId, companyId, ""));
+                ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(model.BranchId, companyId, 0));
                 return View("~/Views/Voucher/EditPayment.cshtml", model);
             }
 
@@ -289,7 +289,7 @@ namespace KIWI.Controllers
         {
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, ""));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 0));
             return View("~/Views/Voucher/Receipt.cshtml", new Ip_Receipt
             {
                 ReceiptDate = DateTime.Today,
@@ -312,7 +312,7 @@ namespace KIWI.Controllers
 
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, ""));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 0));
             return View("~/Views/Voucher/EditReceipt.cshtml", model);
         }
 
@@ -328,7 +328,7 @@ namespace KIWI.Controllers
 
             if (!ModelState.IsValid)
             {
-                ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(BranchId, companyId, ""));
+                ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(BranchId, companyId, 0));
                 return View("~/Views/Voucher/Receipt.cshtml", model);
             }
 
@@ -388,7 +388,7 @@ namespace KIWI.Controllers
             if (!ModelState.IsValid)
             {
                 int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-                ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(BranchId, companyId, ""));
+                ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(BranchId, companyId, 0));
                 return View("~/Views/Voucher/EditReceipt.cshtml", model);
             }
 
@@ -485,9 +485,9 @@ namespace KIWI.Controllers
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 2));
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Supplier"));
-            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
-            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 3));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
             return View("~/Views/Voucher/CreatePurchaseInvoice.cshtml");
         }
 
@@ -624,9 +624,9 @@ namespace KIWI.Controllers
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 2));
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Supplier"));
-            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
-            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 3));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
 
             return View("~/Views/Voucher/EditPurchaseInvoice.cshtml", model);
         }
@@ -876,9 +876,9 @@ namespace KIWI.Controllers
                 return NotFound();
 
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 1));
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
-            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
-            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 2));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
             return View("~/Views/Voucher/EditSalesInvoice.cshtml", model);
         }
 
@@ -1050,9 +1050,9 @@ namespace KIWI.Controllers
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 1));
             ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
             ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
-            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
-            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 2));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
             return View("~/Views/Voucher/CreateSalesInvoice.cshtml");
         }
 
@@ -1241,9 +1241,9 @@ namespace KIWI.Controllers
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 3));
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
-            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
-            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 2));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
             return View("~/Views/Voucher/EditSalesReturn.cshtml", model);
         }
 
@@ -1254,9 +1254,9 @@ namespace KIWI.Controllers
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 3));
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Customer"));
-            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
-            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 2));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
             return View("~/Views/Voucher/CreateSalesReturn.cshtml");
         }
         [HttpPost]
@@ -1578,9 +1578,9 @@ namespace KIWI.Controllers
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 4));
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId,"Supplier"));
-            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
-            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 3));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
             return View("~/Views/Voucher/CreatePurchaseReturn.cshtml");
         }
         
@@ -1727,9 +1727,9 @@ namespace KIWI.Controllers
             if (model == null)
                 return NotFound();
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 4));
-            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Supplier"));
-            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Cash"));
-            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, "Bank"));
+            ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 3));
+            ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
+            ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
             return View("~/Views/Voucher/EditPurchaseReturn.cshtml", model);
         }
 

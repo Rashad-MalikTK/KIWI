@@ -288,7 +288,7 @@ namespace KIWI.Services
         #region ItemGroup
         public DataTable GetAll()
         {
-            return _dbHelper.ExecuteDataTable("SP_ItemGroup_GetAll");
+            return _dbHelper.ExecuteDataTable("SP_GetAllItemGroup");
         }
         public DataTable GetAllStockItem(int branchId, int companyId)
         {
@@ -316,7 +316,6 @@ namespace KIWI.Services
                 new SqlParameter("@Code", model.Code ?? ""),
                 new SqlParameter("@UserId", model.UserId),
                 new SqlParameter("@CreatedDate", model.CreatedDate),
-                new SqlParameter("@IsActive", model.IsActive)
             };
             object? result = _dbHelper.ExecuteScalar("SP_ItemGroup_Create", parameters);
             return Convert.ToInt32(result);
@@ -328,7 +327,6 @@ namespace KIWI.Services
                 new SqlParameter("@Name", model.StockItemName ?? ""),
                 new SqlParameter("@Code", model.StockItemCode ?? ""),
                 new SqlParameter("@ItemGroupId", model.ItemGroupId),
-                new SqlParameter("@DesignstyleId", model.DesignstyleId),
                 new SqlParameter("@UserId", model.UserId),
                 new SqlParameter("@CreatedDate", model.CreatedDate),
                 new SqlParameter("@IsActive", model.IsActive)
@@ -388,8 +386,7 @@ namespace KIWI.Services
                 new SqlParameter("@Name", model.Name ?? ""),
                 new SqlParameter("@Code", model.Code ?? ""),
                 new SqlParameter("@UserId", model.UserId),
-                new SqlParameter("@RowDate", model.UpdatedDate),
-                new SqlParameter("@IsActive", model.IsActive)
+                new SqlParameter("@RowDate", model.UpdatedDate)
             };
             return _dbHelper.ExecuteNonQuery("SP_ItemGroup_Update", parameters);
         }
@@ -774,13 +771,13 @@ namespace KIWI.Services
             return Convert.ToInt32(result);
         }
 
-        public DataTable GetAllLedger(int branchId, int companyId, string ledgerType)
+        public DataTable GetAllLedger(int branchId, int companyId, int accountgroupmasterid)
         {
             SqlParameter[] parameters =
             {
                 new SqlParameter("@branchId", branchId),
                 new SqlParameter("@companyId", companyId),
-                new SqlParameter("@ledgerType", ledgerType)
+                new SqlParameter("@accountgroupmasterid", accountgroupmasterid)
             };
             return _dbHelper.ExecuteDataTable("SP_GetAllLedger", parameters);
         }
@@ -996,8 +993,6 @@ namespace KIWI.Services
                 obj.Phone = dt.Rows[0]["phone"].ToString();
                 obj.Email = dt.Rows[0]["email"].ToString();
                 obj.Address = dt.Rows[0]["Address"].ToString();
-                obj.State = dt.Rows[0]["state"].ToString();
-                obj.GstNumber = dt.Rows[0]["gst_number"].ToString();
                 obj.IsActive = Convert.ToBoolean(dt.Rows[0]["is_active"]);
             }
             return obj;
@@ -1157,7 +1152,7 @@ namespace KIWI.Services
                 new SqlParameter("@stockitemid", obj.StockItemId),
                 new SqlParameter("@colorid", obj.ColorId),
                 new SqlParameter("@rate", obj.PurchaseRate),
-                new SqlParameter("@totalamount", obj.Amount),
+                new SqlParameter("@amount", obj.Amount),
                 new SqlParameter("@qty", obj.Qty),
                 new SqlParameter("@boxnumber", obj.BoxNumber),
                 new SqlParameter("@userid",userid),

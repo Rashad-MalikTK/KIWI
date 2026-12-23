@@ -34,7 +34,7 @@ namespace KIWI.Controllers
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             List<SelectListItem> ledgers = new List<SelectListItem>();
-            var ledgerData = _itemGroupService.GetAllLedger(branchId, companyId, "");
+            var ledgerData = _itemGroupService.GetAllLedger(branchId, companyId, 0);
 
             foreach (System.Data.DataRow row in ledgerData.Rows)
             {

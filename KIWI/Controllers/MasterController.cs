@@ -240,7 +240,6 @@ namespace KIWI.Controllers
                 Code = row["Code"].ToString(),
                 UserId = Convert.ToInt32(row["user_id"]),
                 CreatedDate = Convert.ToDateTime(row["created_date"]),
-                IsActive = Convert.ToBoolean(row["is_active"])
             };
 
             return View(
@@ -290,6 +289,15 @@ namespace KIWI.Controllers
 
 
             return View("~/Views/Master/Item.cshtml", data);
+        }
+        [HttpGet]
+        public IActionResult CreateItem()
+        {
+            ViewBag.ItemGroups = LoadItemGroups();
+            return View("~/Views/Master/CreateItem.cshtml", new Ip_ItemStock
+            {
+                IsActive = true
+            });
         }
 
         [HttpPost]
@@ -452,10 +460,8 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "6", Text = "Receipt" },
                 };
             ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
-            ViewBag.ServiceLedgers = ToSelectList(_itemGroupService.GetServiceAccountLedgers());
-            ViewBag.OtherServiceLedgers = ToSelectList(_itemGroupService.GetOtherServiceAccountLedgers());
-            ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
-            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetRoundOffAccountLedgers());
+            // ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
+            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
             return View("~/Views/Master/CreateVoucherType.cshtml");
         }
         [HttpPost]
@@ -506,10 +512,8 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "6", Text = "Receipt" },
                 };
             ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
-            ViewBag.ServiceLedgers = ToSelectList(_itemGroupService.GetServiceAccountLedgers());
-            ViewBag.OtherServiceLedgers = ToSelectList(_itemGroupService.GetOtherServiceAccountLedgers());
-            ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
-            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetRoundOffAccountLedgers());
+            //ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
+            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
             return View("~/Views/Master/EditVoucherType.cshtml", model);
         }
 
@@ -826,7 +830,7 @@ namespace KIWI.Controllers
 
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            DataTable data = _itemGroupService.GetAllLedger(branchId, companyId, "");
+            DataTable data = _itemGroupService.GetAllLedger(branchId, companyId, 0);
             return View("~/Views/Master/AccountLedger.cshtml", data);
         }
 

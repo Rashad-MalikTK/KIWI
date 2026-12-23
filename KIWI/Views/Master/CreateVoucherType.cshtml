@@ -7,9 +7,7 @@
 
     var voucherTypeMasters = ViewBag.VoucherTypeMasters as IEnumerable<SelectListItem>;
     var salesLedgers = ViewBag.SalesLedgers as IEnumerable<SelectListItem>;
-    var serviceLedgers = ViewBag.ServiceLedgers as IEnumerable<SelectListItem>;
-    var otherServiceLedgers = ViewBag.OtherServiceLedgers as IEnumerable<SelectListItem>;
-    var discountLedgers = ViewBag.DiscountLedgers as IEnumerable<SelectListItem>;
+    // var discountLedgers = ViewBag.DiscountLedgers as IEnumerable<SelectListItem>;
     var roundOffLedgers = ViewBag.RoundOffLedgers as IEnumerable<SelectListItem>;
 }
 
@@ -453,9 +451,6 @@
             Code: "Voucher type code is required.",
             VoucherTypeMasterId: "Please select a voucher type master.",
             VoucherAccountLedgerId: "Please select a voucher account ledger.",
-            ServiceAccountLedgerId: "Please select a service account ledger.",
-            OtherServiceAccountLedgerId: "Please select an other service account ledger.",
-            DiscountLedgerId: "Please select a discount ledger.",
             RoundOffLedgerId: "Please select a round off ledger."
         };
 
