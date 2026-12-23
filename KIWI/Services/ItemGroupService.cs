@@ -1369,7 +1369,7 @@ namespace KIWI.Services
                 new SqlParameter("@rate", obj.Rate),
                 new SqlParameter("@amount", obj.Amount),
                 new SqlParameter("@qty", obj.Qty),
-                new SqlParameter("@box_number", obj.BoxNumber),
+                new SqlParameter("@boxnumber", obj.BoxNumber),
                 new SqlParameter("@user_id", userId),
                 new SqlParameter("@row_date", DateTime.Now),
             };

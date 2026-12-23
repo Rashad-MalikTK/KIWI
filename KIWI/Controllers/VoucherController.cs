@@ -877,6 +877,8 @@ namespace KIWI.Controllers
 
             ViewBag.VoucherType = ToSelectList(_Voucherservice.GetAllVoucherType(branchId, companyId, 1));
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 2));
+            ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
+            ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
             ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
             return View("~/Views/Voucher/EditSalesInvoice.cshtml", model);
