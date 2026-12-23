@@ -1,7 +1,8 @@
 ﻿using BCrypt.Net;
-using Microsoft.Data.SqlClient;
 using KIWI.Models.IpModels;
+using Microsoft.Data.SqlClient;
 using System.Data;
+using System.Drawing;
 using System.Net;
 using System.Xml.Linq;
 using static KIWI.Models.IpModels.Common;
@@ -1189,9 +1190,10 @@ namespace KIWI.Services
                 new SqlParameter("@paymentledgerid", obj.PaymentLedgerId),
                 new SqlParameter("@paymentamount", obj.PaymentAmount),
                 new SqlParameter("@roundoff", obj.RoundOff),
+
             };
             int rowsAffected = _dbHelper.ExecuteNonQuery("SP_UpdateVoucherMaster", parameters);
-            return rowsAffected > 0;
+            return true;
         }
 
         public bool UpdatePurchaseInvoiceMaster(Ip_PurchaseInvoice obj)
@@ -1413,7 +1415,11 @@ namespace KIWI.Services
                 UserId = Convert.ToInt32(first["user_id"]),
                 VoucherDate = Convert.ToDateTime(first["voucher_date"]),
                 TotalAmount = Convert.ToDecimal(first["total_amount"]),
-                TotalQty = Convert.ToDecimal(first["total_qty"])
+                TotalQty = Convert.ToDecimal(first["total_qty"]),
+                PaymentMode = Convert.ToString(first["PaymentMode"]),
+                PaymentLedgerId = Convert.ToInt32(first["PaymentLedgerId"]),
+                PaymentAmount = Convert.ToDecimal(first["PaymentAmount"]),
+                RoundOff = Convert.ToDecimal(first["RoundOff"]),
             };
 
             foreach (DataRow row in data.Rows)
@@ -1442,8 +1448,7 @@ namespace KIWI.Services
                 new SqlParameter("@voucher_master_id", obj.VoucherMasterId),
                 new SqlParameter("@ledger_id", obj.LedgerId),
                 new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@user_id", obj.UserId),
-                new SqlParameter("@row_date", obj.VoucherDate)
+                new SqlParameter("@total_qty", obj.TotalQty),
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdateSalesInvoiceMaster", parameters);
             return result != null && result != DBNull.Value && Convert.ToBoolean(result);
@@ -1455,11 +1460,11 @@ namespace KIWI.Services
             {
                 new SqlParameter("@sales_invoice_details_id", obj.SalesInvoiceDetailsId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@total_amount", obj.Amount),
+                new SqlParameter("@amount", obj.Amount),
                 new SqlParameter("@boxnumber", obj.BoxNumber),
                 new SqlParameter("@qty", obj.Qty),
-                new SqlParameter("@user_id", userId),
-                new SqlParameter("@row_date", DateTime.Now)
+                new SqlParameter("@stockitemid", obj.StockItemId),
+                new SqlParameter("@colorid", obj.ColorId),
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdateSalesInvoiceDetails", parameters);
             return result != null && result != DBNull.Value && Convert.ToBoolean(result);

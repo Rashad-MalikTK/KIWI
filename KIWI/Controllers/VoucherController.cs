@@ -896,6 +896,7 @@ namespace KIWI.Controllers
                 TempData["ErrorMessage"] = "The sales invoice could not be identified for editing.";
                 return RedirectToAction(nameof(SalesInvoice));
             }
+
             var voucher = new Ip_PurchaseInvoice
             {
                 InvoiceNumber = model.InvoiceNumber,
@@ -910,6 +911,7 @@ namespace KIWI.Controllers
                 PaymentMode = model.PaymentMode,
                 PaymentLedgerId = model.PaymentLedgerId,
                 PaymentAmount = model.PaymentAmount,
+                VoucherMasterId=(int)model.VoucherMasterId
             };
             if (!_Voucherservice.UpdateVoucherMaster(voucher))
             {
