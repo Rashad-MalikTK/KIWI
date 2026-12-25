@@ -104,7 +104,7 @@
         .purchase-summary table {
             border-collapse: collapse;
             width: 100%;
-            min-width: 1100px;
+            min-width: 900px;
             font-variant-numeric: tabular-nums;
         }
 
@@ -373,11 +373,10 @@
                     <th>Invoice Number</th>
                     <th>Transaction Date</th>
                     <th>Created User</th>
+                    <th class="num">Total Qty</th>
                     <th class="num">Total Amount</th>
-                    <th class="num">Net Amount</th>
-                    <th class="num">Service Charge</th>
-                    <th class="num">Other Charge</th>
                     <th class="num">Discount</th>
+                    <th class="num">Net Amount</th>
                     <th data-export-ignore>Action</th>
                 </tr>
             </thead>
@@ -391,11 +390,10 @@
                             <td class="inv-no">@item.InvoiceNumber</td>
                             <td>@item.TransactionDate.ToString("dd-MM-yyyy HH:mm")</td>
                             <td>@item.CreatedUser</td>
+                            <td class="num">@item.TotalQty.ToString("0.###")</td>
                             <td class="num">@item.TotalAmount.ToString("N2")</td>
-                            <td class="num">@item.NetAmount.ToString("N2")</td>
-                            <td class="num">@item.ServiceCharge.ToString("N2")</td>
-                            <td class="num">@item.OtherServiceCharge.ToString("N2")</td>
                             <td class="num">@item.Discount.ToString("N2")</td>
+                            <td class="num">@item.NetAmount.ToString("N2")</td>
                             <td data-export-ignore>
                                 <a href="@Url.Action("PurchaseInvoiceDetails", new { id = item.PurchaseInvoiceMasterId })" class="btn-details" title="View Details">
                                     <i class="bi bi-eye"></i> Details
@@ -407,7 +405,7 @@
                 else if (string.IsNullOrEmpty(errorMessage))
                 {
                     <tr class="empty-row">
-                        <td colspan="10">
+                        <td colspan="9">
                             <i class="bi bi-inbox fs-4 d-block mb-1"></i>
                             @(Model == null ? "Select a date range and click Search." : "No purchases found. Please select a different date range.")
                         </td>
@@ -419,11 +417,10 @@
                 <tfoot>
                     <tr>
                         <td colspan="4" class="num">Total</td>
+                        <td class="num">@Model.Sum(x => x.TotalQty).ToString("0.###")</td>
                         <td class="num">@Model.Sum(x => x.TotalAmount).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.NetAmount).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.ServiceCharge).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.OtherServiceCharge).ToString("N2")</td>
                         <td class="num">@Model.Sum(x => x.Discount).ToString("N2")</td>
+                        <td class="num">@Model.Sum(x => x.NetAmount).ToString("N2")</td>
                         <td data-export-ignore></td>
                     </tr>
                 </tfoot>
