@@ -1445,10 +1445,7 @@ namespace KIWI.Services
             SqlParameter[] parameters =
             {
                 new SqlParameter("@sales_invoice_master_id", obj.SalesInvoiceMasterId),
-                new SqlParameter("@voucher_master_id", obj.VoucherMasterId),
                 new SqlParameter("@ledger_id", obj.LedgerId),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@total_qty", obj.TotalQty),
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdateSalesInvoiceMaster", parameters);
             return result != null && result != DBNull.Value && Convert.ToBoolean(result);
@@ -1516,7 +1513,6 @@ namespace KIWI.Services
                 new SqlParameter("@ledger_id", obj.LedgerId),
                 new SqlParameter("@user_id", obj.UserId),
                 new SqlParameter("@branch_id", obj.BranchId),
-                new SqlParameter("@row_date", obj.VoucherDate)
             };
 
             object? result = _dbHelper.ExecuteScalar("SP_InsertSalesReturnMaster", parameters);
@@ -1531,11 +1527,10 @@ namespace KIWI.Services
                 new SqlParameter("@stock_item_id", obj.StockItemId),
                 new SqlParameter("@color_id", obj.ColorId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@total_amount", obj.Amount),
+                new SqlParameter("@amount", obj.Amount),
                 new SqlParameter("@qty", obj.TotalQty),
-                new SqlParameter("@box_number", obj.BoxNUmber),
+                new SqlParameter("@boxnumber", obj.BoxNUmber),
                 new SqlParameter("@user_id", userId),
-                new SqlParameter("@row_date", DateTime.Now),
             };
 
             object? result = _dbHelper.ExecuteScalar("SP_InsertSalesReturnDetails", parameters);
@@ -1580,7 +1575,11 @@ namespace KIWI.Services
                 UserId = Convert.ToInt32(first["user_id"]),
                 VoucherDate = Convert.ToDateTime(first["voucher_date"]),
                 TotalAmount = Convert.ToDecimal(first["total_amount"]),
-                TotalQty = Convert.ToDecimal(first["total_qty"])
+                TotalQty = Convert.ToDecimal(first["total_qty"]),
+                PaymentMode = Convert.ToString(first["PaymentMode"]),
+                PaymentLedgerId = Convert.ToInt32(first["PaymentLedgerId"]),
+                PaymentAmount = Convert.ToDecimal(first["PaymentAmount"]),
+                RoundOff = Convert.ToDecimal(first["RoundOff"]),
             };
 
             foreach (DataRow row in data.Rows)
@@ -1607,11 +1606,7 @@ namespace KIWI.Services
             SqlParameter[] parameters =
             {
                 new SqlParameter("@sales_return_master_id", obj.SalesReturnMasterId),
-                new SqlParameter("@voucher_master_id", obj.VoucherMasterId),
                 new SqlParameter("@ledger_id", obj.LedgerId),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@user_id", obj.UserId),
-                new SqlParameter("@row_date", obj.VoucherDate)
             };
 
             object? result = _dbHelper.ExecuteScalar("SP_UpdateSalesReturnMaster", parameters);
@@ -1624,10 +1619,11 @@ namespace KIWI.Services
             {
                 new SqlParameter("@sales_return_details_id", obj.SalesReturnDetailsId),
                 new SqlParameter("@rate", obj.Rate),
-                new SqlParameter("@total_amount", obj.Amount),
+                new SqlParameter("@amount", obj.Amount),
                 new SqlParameter("@qty", obj.TotalQty),
-                new SqlParameter("@user_id", userId),
-                new SqlParameter("@row_date", DateTime.Now)
+                new SqlParameter("@boxnumber", obj.BoxNUmber),
+                new SqlParameter("@stockitemid", obj.StockItemId),
+                new SqlParameter("@colorid", obj.ColorId),
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdateSalesReturnDetails", parameters);
             return result != null && result != DBNull.Value && Convert.ToBoolean(result);
@@ -1688,9 +1684,8 @@ namespace KIWI.Services
                 new SqlParameter("@rate", obj.Rate),
                 new SqlParameter("@amount", obj.Amount),
                 new SqlParameter("@qty", obj.Qty),
-                new SqlParameter("@box_number", obj.BoxNumber),
-                new SqlParameter("@user_id", userId),
-                new SqlParameter("@row_date", DateTime.Now)
+                new SqlParameter("@boxnumber", obj.BoxNumber),
+                new SqlParameter("@user_id", userId)
             };
             object? result = _dbHelper.ExecuteScalar("SP_InsertPurchaseReturnDetails", parameters);
             return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
@@ -1732,6 +1727,10 @@ namespace KIWI.Services
                 TotalAmount = Convert.ToDecimal(first["total_amount"]),
                 TotalQty = Convert.ToDecimal(first["total_qty"]),
                 LedgerName = Convert.ToString(first["ledger_name"]),
+                PaymentMode = Convert.ToString(first["PaymentMode"]),
+                PaymentLedgerId = Convert.ToInt32(first["PaymentLedgerId"]),
+                PaymentAmount = Convert.ToDecimal(first["PaymentAmount"]),
+                RoundOff = Convert.ToDecimal(first["RoundOff"]),
             };
 
             foreach (DataRow row in data.Rows)
@@ -1757,12 +1756,7 @@ namespace KIWI.Services
             SqlParameter[] parameters =
             {
                 new SqlParameter("@purchase_return_master_id", obj.PurchaseReturnMasterId),
-                new SqlParameter("@voucher_master_id", obj.VoucherMasterId),
                 new SqlParameter("@ledger_id", obj.LedgerId),
-                new SqlParameter("@total_amount", obj.TotalAmount),
-                new SqlParameter("@total_qty", obj.TotalQty),
-                new SqlParameter("@user_id", obj.UserId),
-                new SqlParameter("@row_date", obj.VoucherDate)
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdatePurchaseReturnMaster", parameters);
             return result != null && result != DBNull.Value && Convert.ToBoolean(result);
@@ -1776,8 +1770,9 @@ namespace KIWI.Services
                 new SqlParameter("@rate", obj.Rate),
                 new SqlParameter("@amount", obj.Amount),
                 new SqlParameter("@qty", obj.Qty),
-                new SqlParameter("@box_number", obj.BoxNumber),
-                new SqlParameter("@row_date", DateTime.Now)
+                new SqlParameter("@boxnumber", obj.BoxNumber),
+                new SqlParameter("@stockitemid", obj.StockItemId),
+                new SqlParameter("@colorid", obj.ColorId),
             };
             object? result = _dbHelper.ExecuteScalar("SP_UpdatePurchaseReturnDetails", parameters);
             return result != null && result != DBNull.Value && Convert.ToBoolean(result);

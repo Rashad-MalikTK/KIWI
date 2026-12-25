@@ -1248,6 +1248,8 @@ namespace KIWI.Controllers
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 2));
             ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
             ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
+            ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
+            ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             return View("~/Views/Voucher/EditSalesReturn.cshtml", model);
         }
 
@@ -1261,6 +1263,8 @@ namespace KIWI.Controllers
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 2));
             ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
             ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
+            ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
+            ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             return View("~/Views/Voucher/CreateSalesReturn.cshtml");
         }
         [HttpPost]
@@ -1402,6 +1406,7 @@ namespace KIWI.Controllers
             model.VoucherDate = DateTime.Now;
             var voucher = new Ip_PurchaseInvoice
             {
+                VoucherMasterId=(int)model.VoucherMasterId,
                 InvoiceNumber = model.InvoiceNumber,
                 VoucherTypeId = model.VoucherTypeId,
                 LedgerId = model.LedgerId,
@@ -1585,6 +1590,9 @@ namespace KIWI.Controllers
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 3));
             ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
             ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
+            ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
+            ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
+
             return View("~/Views/Voucher/CreatePurchaseReturn.cshtml");
         }
         
@@ -1734,6 +1742,8 @@ namespace KIWI.Controllers
             ViewBag.Ledger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 3));
             ViewBag.CashLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 4));
             ViewBag.BankLedger = ToSelectList(_Voucherservice.GetAllLedger(branchId, companyId, 5));
+            ViewBag.StockItem = ToSelectList(_Voucherservice.GetAllStockItem(branchId, companyId));
+            ViewBag.Colour = ToSelectList(_Voucherservice.GetAllColors(branchId, companyId));
             return View("~/Views/Voucher/EditPurchaseReturn.cshtml", model);
         }
 
@@ -1746,6 +1756,7 @@ namespace KIWI.Controllers
             model.VoucherDate = DateTime.Now;
             var voucher = new Ip_PurchaseInvoice
             {
+                VoucherMasterId=(int)model.VoucherMasterId,
                 InvoiceNumber = model.InvoiceNumber,
                 VoucherTypeId = model.VoucherTypeId,
                 LedgerId = model.LedgerId,

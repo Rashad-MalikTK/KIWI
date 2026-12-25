@@ -4,10 +4,14 @@
     ViewData["Title"] = "Create Purchase Return";
     var voucherTypes = ViewBag.VoucherType as List<SelectListItem> ?? new();
     var ledgers = ViewBag.Ledger as List<SelectListItem> ?? new();
+    var stockItems = ViewBag.StockItem as List<SelectListItem> ?? new();
+    var colours = ViewBag.Colour as List<SelectListItem> ?? new();
+    var cashLedgers = ViewBag.CashLedger as List<SelectListItem> ?? new();
+    var bankLedgers = ViewBag.BankLedger as List<SelectListItem> ?? new();
 }
 
 <style>
-    /* ===== theme tokens: follow Bootstrap light / dark automatically ===== */
+    /* ===== theme tokens ===== */
     :root {
         --pi-ink: var(--bs-body-color);
         --pi-muted: var(--bs-secondary-color);
@@ -41,8 +45,6 @@
         color: var(--pi-ink);
         border: 0;
         border-left: 1px solid var(--pi-line);
-        border-radius: 0;
-        box-shadow: none;
         overflow: hidden;
     }
 
@@ -133,10 +135,6 @@
         width: 240px;
     }
 
-    .fld-xl {
-        width: 300px;
-    }
-
     .pi-label {
         font-size: .68rem;
         font-weight: 600;
@@ -152,8 +150,7 @@
             color: var(--pi-danger);
         }
 
-    .sheet-fields .form-control,
-    .sheet-fields .form-select {
+    .sheet-fields .form-control, .sheet-fields .form-select {
         font-size: .85rem !important;
         height: var(--pi-ctl-h) !important;
         min-height: 0 !important;
@@ -168,33 +165,12 @@
         background-size: 12px 10px;
     }
 
-    .sheet-fields .input-group > .form-control {
-        border-top-right-radius: 0;
-        border-bottom-right-radius: 0;
-    }
-
-    .sheet-fields .input-group > .btn {
-        height: var(--pi-ctl-h);
-        padding: 0 .75rem;
-        font-size: .8rem;
-        line-height: 1;
-        border-radius: 0 6px 6px 0;
-    }
-
-    #lookupMessage {
-        font-size: .7rem;
-        line-height: 1.2;
-        margin-top: .15rem !important;
-        min-height: .85rem;
-    }
-
-    /* ===== thin hover / focus border ===== */
+    /* ===== hover / focus ===== */
     .sheet .form-control, .sheet .form-select {
         transition: border-color .12s ease, box-shadow .12s ease;
     }
 
-        .sheet .form-control:hover:not([readonly]):not(:disabled),
-        .sheet .form-select:hover:not(:disabled) {
+        .sheet .form-control:hover:not([readonly]):not(:disabled), .sheet .form-select:hover:not(:disabled) {
             border-color: #94a3b8;
         }
 
@@ -207,6 +183,10 @@
         .sheet .form-control[readonly]:focus {
             border-color: var(--pi-line) !important;
             box-shadow: none !important;
+        }
+
+        .sheet .form-control.is-invalid, .sheet .form-select.is-invalid {
+            border-color: var(--pi-danger) !important;
         }
 
     .sheet .btn:focus, .sheet .btn:focus-visible {
@@ -241,7 +221,6 @@
             line-height: 1.4;
         }
 
-    /* remove the page's own vertical scrollbar on this screen */
     html, body {
         overflow-y: hidden !important;
         scrollbar-width: none;
@@ -288,9 +267,6 @@
             color: #1e40af !important;
             font-size: .72rem;
             font-weight: 700;
-            text-transform: none;
-            letter-spacing: 0;
-            white-space: normal;
             line-height: 1.15;
             padding: .35rem .3rem;
             border-color: #dbeafe;
@@ -309,18 +285,19 @@
             border-color: var(--pi-line);
         }
 
-            .items-table td.act {
+            .items-table td.act, .items-table td.si {
                 text-align: center;
             }
 
-        .items-table .form-control {
+        .items-table .form-control, .items-table .form-select {
             width: 100%;
             min-width: 0;
             font-size: .78rem !important;
             height: 28px !important;
             min-height: 0 !important;
             line-height: 1.2 !important;
-            padding: 0 .45rem !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
             border-radius: 6px;
             text-overflow: ellipsis;
         }
@@ -329,8 +306,7 @@
             display: none;
         }
 
-        .items-table input[type=number]::-webkit-outer-spin-button,
-        .items-table input[type=number]::-webkit-inner-spin-button {
+        .items-table input[type=number]::-webkit-outer-spin-button, .items-table input[type=number]::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
@@ -338,12 +314,6 @@
         .items-table input[type=number] {
             -moz-appearance: textfield;
             appearance: textfield;
-        }
-
-        .items-table td.empty-state {
-            padding: 2.5rem 1rem;
-            text-align: center;
-            color: var(--pi-muted);
         }
 
     .btn-row-remove {
@@ -367,7 +337,7 @@
             border-color: var(--pi-danger);
         }
 
-    /* ===== fixed footer ===== */
+    /* ===== footer ===== */
     .sheet-footer {
         display: flex;
         flex-wrap: nowrap;
@@ -438,6 +408,95 @@
             box-shadow: 0 8px 20px rgba(217, 119, 6, .45);
         }
 
+    /* ===== payment button + popup ===== */
+    .btn-pay {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .35rem .9rem;
+        font-size: .88rem;
+        font-weight: 600;
+        white-space: nowrap;
+        border-radius: 8px;
+        color: #fff;
+        background: #2563eb;
+        border: 0;
+    }
+
+        .btn-pay:hover {
+            color: #fff;
+            background: #1e3a8a;
+        }
+
+        .btn-pay .pay-badge {
+            background: #f59e0b;
+            color: #1f2937;
+            border-radius: 20px;
+            padding: 0 .45rem;
+            font-size: .72rem;
+        }
+
+    .pay-modal .modal-content {
+        border: 0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .pay-modal .modal-header {
+        color: #fff;
+        padding: .6rem 1rem;
+        background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+        border-bottom: 2px solid var(--pi-accent);
+    }
+
+    .pay-modes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .6rem;
+    }
+
+    .pay-mode {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        padding: .6rem .8rem;
+        border: 1px solid var(--pi-line);
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+        .pay-mode:has(input:checked) {
+            border-color: #2563eb;
+            background: rgba(15, 65, 118,.10);
+        }
+
+        .pay-mode input {
+            margin: 0;
+            accent-color: #2563eb;
+            width: 16px;
+            height: 16px;
+        }
+
+    .pay-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: .5rem;
+        background: var(--pi-soft);
+        border-radius: 10px;
+        padding: .55rem .75rem;
+    }
+
+        .pay-summary small {
+            display: block;
+            color: var(--bs-secondary-color);
+            font-size: .68rem;
+        }
+
+        .pay-summary strong {
+            font-variant-numeric: tabular-nums;
+        }
+
     /* ===== small screens ===== */
     @@media (max-width: 991.98px) {
         .sheet {
@@ -459,10 +518,6 @@
         }
     }
 </style>
-@{
-    var stockItems = ViewBag.StockItem as List<SelectListItem> ?? new();
-    var colours = ViewBag.Colour as List<SelectListItem> ?? new();
-}
 
 <div class="container-fluid">
     <div class="pi-page">
@@ -470,6 +525,10 @@
 
         <form asp-controller="Voucher" asp-action="CreatePurchaseReturn" method="post"
               id="invoiceForm" novalidate autocomplete="off">
+            <input type="hidden" name="PaymentMode" id="PaymentMode" />
+            <input type="hidden" name="PaymentLedgerId" id="PaymentLedgerId" />
+            <input type="hidden" name="PaymentAmount" id="PaymentAmount" />
+
             <div class="sheet">
                 <div class="sheet-title">
                     <div class="t-wrap">
@@ -564,7 +623,10 @@
                         <div class="pi-label">Total Amount</div>
                         <input type="text" name="TotalAmount" id="totalAmount" class="form-control" value="0.00" readonly />
                     </div>
-                    <div class="footer-action">
+                    <div class="footer-action d-flex gap-2">
+                        <button type="button" id="paymentBtn" class="btn btn-pay" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                            <i class="bi bi-wallet2"></i> Payment <span id="payBadge" class="pay-badge d-none"></span>
+                        </button>
                         <button type="submit" id="submitBtn" class="btn btn-save">
                             <i class="bi bi-check2-circle me-1"></i> Submit
                         </button>
@@ -574,6 +636,59 @@
         </form>
     </div>
 </div>
+
+<div class="modal fade pay-modal" id="paymentModal" tabindex="-1" aria-labelledby="paymentTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold" id="paymentTitle"><i class="bi bi-wallet2 me-2"></i>Payment</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body d-grid gap-3">
+                <div class="pay-modes">
+                    <label class="pay-mode"><input type="checkbox" id="payCash" value="Cash" /><i class="bi bi-cash-stack"></i>Cash</label>
+                    <label class="pay-mode"><input type="checkbox" id="payBank" value="Bank" /><i class="bi bi-bank"></i>Bank</label>
+                </div>
+                <div>
+                    <label for="payLedger" class="form-label small fw-semibold mb-1">Cash / bank ledger</label>
+                    <select id="payLedger" class="form-select" disabled></select>
+                </div>
+                <div>
+                    <label for="payAmount" class="form-label small fw-semibold mb-1">Amount received</label>
+                    <div class="input-group">
+                        <span class="input-group-text">₹</span>
+                        <input type="number" id="payAmount" class="form-control text-end" min="0" step="0.01" placeholder="0.00" />
+                        <button type="button" id="payFull" class="btn btn-outline-secondary">Full</button>
+                    </div>
+                </div>
+                <div class="pay-summary">
+                    <div><small>Invoice total</small><strong id="payTotal">0.00</strong></div>
+                    <div><small>Receiving now</small><strong id="payNow">0.00</strong></div>
+                    <div><small id="payBalanceLabel">Balance due</small><strong id="payBalance">0.00</strong></div>
+                </div>
+                <div id="payError" class="small text-danger" role="alert"></div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" id="payClear" class="btn btn-sm btn-link text-danger me-auto">Remove payment</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="paySave" class="btn btn-sm btn-pay">Save payment</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="cashOptions">
+    @foreach (var l in cashLedgers)
+    {
+        <option value="@l.Value">@l.Text</option>
+    }
+</template>
+<template id="bankOptions">
+    @foreach (var l in bankLedgers)
+    {
+        <option value="@l.Value">@l.Text</option>
+    }
+</template>
 
 <template id="rowTemplate">
     <tr>
@@ -611,10 +726,8 @@
 @section Scripts {
     <script>
         (function () {
-            const form = document.getElementById("invoiceForm");
-            const body = document.getElementById("itemsBody");
-            const tpl = document.getElementById("rowTemplate");
-            const submitBtn = document.getElementById("submitBtn");
+            const $ = id => document.getElementById(id);
+            const form = $("invoiceForm"), body = $("itemsBody"), tpl = $("rowTemplate"), submitBtn = $("submitBtn");
             let submitting = false;
 
             const num = v => parseFloat(v) || 0;
@@ -641,11 +754,11 @@
                     qtyTotal += qty;
                     amountTotal += amount;
                 });
-                document.getElementById("totalQty").value = qtyTotal.toFixed(2);
-                document.getElementById("totalAmount").value = amountTotal.toFixed(2);
+                $("totalQty").value = qtyTotal.toFixed(2);
+                $("totalAmount").value = amountTotal.toFixed(2);
             }
 
-            document.getElementById("addRowBtn").addEventListener("click", () => ctl(addRow(), "StockItemId").focus());
+            $("addRowBtn").addEventListener("click", () => ctl(addRow(), "StockItemId").focus());
 
             body.addEventListener("click", e => {
                 if (!e.target.closest(".btn-row-remove")) return;
@@ -669,6 +782,74 @@
             body.addEventListener("change", onEdit);
             document.querySelector(".sheet-fields").addEventListener("change", e => e.target.classList.remove("is-invalid"));
 
+            // ---------- payment ----------
+            const cash = $("payCash"), bank = $("payBank"), ledger = $("payLedger"), amountBox = $("payAmount");
+            const mode = () => cash.checked ? "Cash" : bank.checked ? "Bank" : "";
+
+            function fillLedgers(selected) {
+                const m = mode();
+                ledger.innerHTML = "";
+                ledger.add(new Option(m ? "-- Select " + m.toLowerCase() + " ledger --" : "Choose Cash or Bank first", ""));
+                if (m) ledger.appendChild($(m === "Cash" ? "cashOptions" : "bankOptions").content.cloneNode(true));
+                ledger.disabled = !m;
+                ledger.value = selected || "";
+                if (m && !selected && ledger.options.length === 2) ledger.selectedIndex = 1;
+            }
+
+            function summary() {
+                const total = num($("totalAmount").value), paying = num(amountBox.value), balance = total - paying;
+                $("payTotal").textContent = total.toFixed(2);
+                $("payNow").textContent = paying.toFixed(2);
+                $("payBalance").textContent = Math.abs(balance).toFixed(2);
+                $("payBalanceLabel").textContent = balance < 0 ? "Excess received" : "Balance due";
+            }
+
+            function showBadge() {
+                const paid = num($("PaymentAmount").value);
+                $("payBadge").textContent = "₹" + paid.toFixed(2);
+                $("payBadge").classList.toggle("d-none", !paid);
+            }
+
+            // checkboxes behave as one choice, because there is one ledger dropdown
+            [cash, bank].forEach(box => box.addEventListener("change", () => {
+                if (box.checked) (box === cash ? bank : cash).checked = false;
+                fillLedgers();
+                $("payError").textContent = "";
+            }));
+            amountBox.addEventListener("input", summary);
+            $("payFull").addEventListener("click", () => { amountBox.value = $("totalAmount").value; summary(); });
+
+            $("paymentModal").addEventListener("show.bs.modal", () => {
+                cash.checked = $("PaymentMode").value === "Cash";
+                bank.checked = $("PaymentMode").value === "Bank";
+                fillLedgers($("PaymentLedgerId").value);
+                amountBox.value = $("PaymentAmount").value;
+                $("payError").textContent = "";
+                summary();
+            });
+
+            const closeModal = () => bootstrap.Modal.getInstance($("paymentModal")).hide();
+
+            $("paySave").addEventListener("click", () => {
+                const error = !mode() ? "Choose Cash or Bank."
+                    : !ledger.value ? "Select a ledger."
+                        : num(amountBox.value) <= 0 ? "Enter an amount greater than zero." : "";
+                $("payError").textContent = error;
+                if (error) return;
+                $("PaymentMode").value = mode();
+                $("PaymentLedgerId").value = ledger.value;
+                $("PaymentAmount").value = num(amountBox.value).toFixed(2);
+                showBadge();
+                closeModal();
+            });
+
+            $("payClear").addEventListener("click", () => {
+                $("PaymentMode").value = $("PaymentLedgerId").value = $("PaymentAmount").value = "";
+                showBadge();
+                closeModal();
+            });
+
+            // ---------- submit ----------
             form.addEventListener("submit", e => {
                 if (submitting) { e.preventDefault(); return; }
                 form.querySelectorAll(".is-invalid").forEach(x => x.classList.remove("is-invalid"));
@@ -732,4 +913,3 @@
         })();
     </script>
 }
-

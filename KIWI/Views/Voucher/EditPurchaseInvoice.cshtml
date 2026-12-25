@@ -761,11 +761,25 @@
                                     <td class="si">
                                         <span class="si-no">@(i + 1)</span>
                                         <input type="hidden" data-field="PurchaseInvoiceDetailsId" name="purchaseInvoiceDetails[@i].PurchaseInvoiceDetailsId" value="@d.PurchaseInvoiceDetailsId" />
-                                        <input type="hidden" data-field="StockItemId" name="purchaseInvoiceDetails[@i].StockItemId" value="@d.StockItemId" />
-                                        <input type="hidden" data-field="ColorId" name="purchaseInvoiceDetails[@i].ColorId" value="@d.ColorId" />
                                     </td>
-                                    <td><input type="text" class="form-control form-control-sm" value="@NameOf(stockItems, d.StockItemId)" disabled /></td>
-                                    <td><input type="text" class="form-control form-control-sm" value="@NameOf(colours, d.ColorId)" disabled /></td>
+                                    <td>
+                                        <select class="form-select form-select-sm" data-field="StockItemId" name="purchaseInvoiceDetails[@i].StockItemId" required>
+                                            <option value="">-- Item --</option>
+                                            @foreach (var s in stockItems)
+                                            {
+                                                <option value="@s.Value" selected="@(s.Value == d.StockItemId.ToString())">@s.Text</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-select form-select-sm" data-field="ColorId" name="purchaseInvoiceDetails[@i].ColorId" required>
+                                            <option value="">-- Colour --</option>
+                                            @foreach (var c in colours)
+                                            {
+                                                <option value="@c.Value" selected="@(c.Value == d.ColorId.ToString())">@c.Text</option>
+                                            }
+                                        </select>
+                                    </td>
                                     <td><input type="text" class="form-control form-control-sm" data-field="BoxNumber" name="purchaseInvoiceDetails[@i].BoxNumber" value="@d.BoxNumber" /></td>
                                     <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="Qty" name="purchaseInvoiceDetails[@i].Qty" value="@Dec(d.Qty)" required /></td>
                                     <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end" data-field="PurchaseRate" name="purchaseInvoiceDetails[@i].PurchaseRate" value="@Dec(d.PurchaseRate)" required /></td>
