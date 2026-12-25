@@ -5,15 +5,15 @@
 }
 
 <div class="settings-page">
-    <div class="dashboard-heading mb-4">
+    @* <div class="dashboard-heading mb-4">
         <div>
             <div class="dashboard-kicker">PREFERENCES</div>
             <h1 class="dashboard-title">Appearance</h1>
             <p class="dashboard-subtitle mb-0">Choose a theme for your KIWI workspace.</p>
         </div>
-    </div>
+    </div> *@
 
-    <section class="dashboard-panel theme-settings-panel" aria-labelledby="theme-heading">
+   @*  <section class="dashboard-panel theme-settings-panel" aria-labelledby="theme-heading">
         <div class="panel-heading">
             <div>
                 <h2 class="section-title" id="theme-heading">Theme</h2>
@@ -52,7 +52,7 @@
             </div>
             <p id="themeSaveStatus" class="theme-save-status" role="status" aria-live="polite"></p>
         </form>
-    </section>
+    </section> *@
 
     @if (Context.Session.GetInt32("IsAdmin") == 1 && Context.Session.GetInt32("IsSuperAdmin") != 1)
     {
