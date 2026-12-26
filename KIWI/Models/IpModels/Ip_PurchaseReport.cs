@@ -11,7 +11,6 @@ namespace KIWI.Models.IpModels
         public DateTime TransactionDate { get; set; }
         public string CreatedUser { get; set; } = string.Empty;
         public decimal TotalAmount { get; set; }
-        public decimal NetAmount { get; set; }
         public decimal Discount { get; set; }
         public decimal TotalQty { get; set; }
         public long PurchaseInvoiceMasterId { get; set; }
