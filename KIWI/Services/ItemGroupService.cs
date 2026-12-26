@@ -999,6 +999,7 @@ namespace KIWI.Services
             return obj;
         }
         #endregion
+
         #region damage invoice
         public DataTable GetAllDamageInvoices(Ip_DamageInvoiceFilterModel model)
         {
@@ -1109,6 +1110,7 @@ namespace KIWI.Services
             }) ?? 0);
 
         #endregion
+
         #region purchase invoice
         public long CreateVoucherMaster(Ip_PurchaseInvoice obj)
         {

@@ -22,6 +22,8 @@ namespace KIWI.Controllers
             _Voucherservice = voucherService;
         }
 
+        #region Company
+
         [HttpGet]
         public IActionResult Companies()
         {
@@ -119,6 +121,9 @@ namespace KIWI.Controllers
             return RedirectToAction(nameof(Companies));
         }
 
+        #endregion
+
+        #region Admin
         [HttpGet]
         public IActionResult Admins()
         {
@@ -177,6 +182,9 @@ namespace KIWI.Controllers
             TempData["SuccessMessage"] = "Company administrator updated.";
             return RedirectToAction(nameof(Admins));
         }
+        #endregion
+
+        #region User
         [HttpGet]
         public IActionResult Users(bool limitReached = false)
         {
@@ -257,7 +265,7 @@ namespace KIWI.Controllers
             TempData["SuccessMessage"] = "User updated.";
             return RedirectToAction(nameof(Users));
         }
-
+        #endregion
         private async Task<(string? RelativePath, string? Error)> SaveCompanyLogoAsync(IFormFile? file)
         {
             if (file == null || file.Length == 0) return (null, null);

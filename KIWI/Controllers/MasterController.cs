@@ -396,6 +396,8 @@ namespace KIWI.Controllers
         }
         #endregion
 
+        #region color
+
         [HttpGet]
         public IActionResult Colour()
         {
@@ -437,6 +439,8 @@ namespace KIWI.Controllers
             return RedirectToAction(nameof(Colour));
         }
         private int CurrentUserId() => HttpContext.Session.GetInt32("UserId") ?? 0;
+        #endregion
+
         #region voucher type
         [HttpGet]
         public IActionResult VoucherType()
