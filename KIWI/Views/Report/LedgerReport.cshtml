@@ -89,86 +89,118 @@
                     outline-offset: 2px;
                 }
 
-        /* ===== Table ===== */
-        .ledger-report .list-scroll {
-            flex: 1 1 auto;
-            min-height: 0;
-            overflow: auto;
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-bottom: 0;
-        }
-
-        .ledger-report table {
-            border-collapse: collapse;
-            width: 100%;
-            min-width: 700px;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .ledger-report th, .ledger-report td {
-            padding: 4px 10px;
-            white-space: nowrap;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-            .ledger-report th.num, .ledger-report td.num {
-                text-align: right;
-            }
-
-        .ledger-report thead th {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            font-size: 12px;
-            font-weight: 600;
-            color: #475467;
-            background: #f8faff;
-        }
-
-        .ledger-report tbody tr:hover {
-            background: #eef2ff;
-        }
-
-        .ledger-report tbody td.ledger-name {
-            font-weight: 600;
-            color: #2563eb;
-        }
-
-        /* Total row stays visible at the bottom while scrolling */
-        .ledger-report tfoot td {
-            position: sticky;
-            bottom: 0;
-            z-index: 2;
-            font-weight: 700;
-            background: #eef2ff;
-            border-top: 1px solid #cbd5e1;
-        }
-
-        .ledger-report .btn-details {
-            display: inline-flex;
+        .ledger-report .filter {
+            display: flex;
             align-items: center;
-            gap: 4px;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 1px 8px;
-            border: 1px solid #2563eb;
-            border-radius: 6px;
-            color: #2563eb;
-            text-decoration: none;
+            gap: 6px;
+            margin: 0 0 0 12px;
         }
 
-            .ledger-report .btn-details:hover {
-                background: #2563eb;
-                color: #fff;
+            .ledger-report .filter label {
+                font-weight: 600;
+                color: #475467;
             }
 
-        .ledger-report .empty-row td {
-            text-align: center;
-            color: #475467;
-            padding: 28px 10px;
+            .ledger-report .filter select {
+                font: inherit;
+                min-width: 240px;
+                min-height: 30px;
+                padding: 0 8px;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                background: #fff;
+                color: #172033;
+            }
+
+    html[data-theme="dark"] .ledger-report .filter label {
+        color: #eaf0ff;
+    }
+
+    html[data-theme="dark"] .ledger-report .filter select {
+        background: #0b1630;
+        color: #eaf0ff;
+        border-color: #1b2c55;
+    }
+    /* ===== Table ===== */
+    .ledger-report .list-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-bottom: 0;
+    }
+
+    .ledger-report table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 700px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ledger-report th, .ledger-report td {
+        padding: 4px 10px;
+        white-space: nowrap;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+        .ledger-report th.num, .ledger-report td.num {
+            text-align: right;
         }
+
+    .ledger-report thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475467;
+        background: #f8faff;
+    }
+
+    .ledger-report tbody tr:hover {
+        background: #eef2ff;
+    }
+
+    .ledger-report tbody td.ledger-name {
+        font-weight: 600;
+        color: #2563eb;
+    }
+
+    /* Total row stays visible at the bottom while scrolling */
+    .ledger-report tfoot td {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        font-weight: 700;
+        background: #eef2ff;
+        border-top: 1px solid #cbd5e1;
+    }
+
+    .ledger-report .btn-details {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border: 1px solid #2563eb;
+        border-radius: 6px;
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+        .ledger-report .btn-details:hover {
+            background: #2563eb;
+            color: #fff;
+        }
+
+    .ledger-report .empty-row td {
+        text-align: center;
+        color: #475467;
+        padding: 28px 10px;
+    }
 
     /* ===== Dark theme ===== */
     html[data-theme="dark"] .ledger-report {
@@ -271,6 +303,16 @@
     @* ===== Toolbar ===== *@
     <div class="bar">
         <h4 class="title"><i class="bi bi-journal-text me-1"></i>Ledger Report</h4>
+
+        <form asp-controller="Report" asp-action="LedgerReport" method="get" class="filter">
+            <label for="ledgerId">Ledger</label>
+            <select id="ledgerId" name="ledgerId" asp-items="(List<SelectListItem>)ViewBag.Ledgers">
+                <option value="">-- All Ledgers --</option>
+            </select>
+            <button type="submit" class="btn-green">
+                <i class="bi bi-search"></i> Go
+            </button>
+        </form>
 
         <div class="push">
             <button type="button" class="btn-green" data-export-table="ledgerReportTable">

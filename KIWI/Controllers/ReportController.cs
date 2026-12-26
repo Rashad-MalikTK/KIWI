@@ -16,23 +16,40 @@ namespace KIWI.Controllers
         }
 
         [HttpGet]
-        public IActionResult LedgerReport()
+        public IActionResult LedgerReport(int? ledgerId)
         {
-            return View("~/Views/Report/LedgerReport.cshtml", _itemGroupService.GetLedgerReport());
+            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            var ledgerData = _itemGroupService.GetAllLedger(branchId, companyId, 0);
+
+            ViewBag.Ledgers = ledgerData.Rows.Cast<System.Data.DataRow>()
+                .Select(row => new SelectListItem
+                {
+                    Value = Convert.ToString(row["id"]),
+                    Text = Convert.ToString(row["name"]),
+                    Selected = ledgerId.HasValue && Convert.ToInt32(row["id"]) == ledgerId.Value
+                })
+                .ToList();
+            int ledger = ledgerId ?? 0;
+            ViewBag.SelectedLedgerId = ledger;
+            var details = _itemGroupService.GetLedgerReport(ledger, branchId, companyId);
+            return View("~/Views/Report/LedgerReport.cshtml", details);
         }
 
         [HttpGet]
         public IActionResult LedgerDetailedReport(int? ledgerId)
         {
-
+            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             Cls_Common obj = new Cls_Common();
             if (!obj.HasPermission(HttpContext.Session, "Detailed Ledger Report"))
             {
                 TempData["ErrorMessage"] = "You have no permission to view Detailed Ledger Report.";
-                return View("~/Views/Report/LedgerReport.cshtml", _itemGroupService.GetLedgerReport());
+                var data = ledgerId.HasValue && ledgerId.Value > 0
+                ? _itemGroupService.GetLedgerReport(ledgerId.Value, branchId, companyId)
+                : new List<KIWI.Models.IpModels.Ip_LedgerReport>();
+                return View("~/Views/Report/LedgerReport.cshtml", data);
             }
-            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
-            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             List<SelectListItem> ledgers = new List<SelectListItem>();
             var ledgerData = _itemGroupService.GetAllLedger(branchId, companyId, 0);
 

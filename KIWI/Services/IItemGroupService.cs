@@ -97,7 +97,7 @@ namespace KIWI.Services
         int UpdateLedger(Ip_Ledger model);
         int DeleteLedger(int id);
         DataTable GetAllLedger(int branchId, int companyId,int accountgroupmasterid);
-        List<Ip_LedgerReport> GetLedgerReport();
+        List<Ip_LedgerReport> GetLedgerReport(int ledgerId, int branchId, int companyId);
         List<Ip_LedgerDetailedReport> GetLedgerDetailedReport(int ledgerId, int branchId,int companyId);
         Ip_ProfitLossReport GetProfitLossReport(DateTime fromDate, DateTime toDate, int branchId, int companyId);
         long CreatePayment(Ip_Payment model, int userId, int branchId);

@@ -783,9 +783,16 @@ namespace KIWI.Services
             return _dbHelper.ExecuteDataTable("SP_GetAllLedger", parameters);
         }
 
-        public List<Ip_LedgerReport> GetLedgerReport()
+        public List<Ip_LedgerReport> GetLedgerReport(int ledgerId, int branchId, int companyId)
         {
-            DataTable data = _dbHelper.ExecuteDataTable("SP_GetLedgerReport");
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@ledger_id", ledgerId),
+                new SqlParameter("@branchId", branchId),
+                new SqlParameter("@companyId", companyId)
+            };
+
+            DataTable data = _dbHelper.ExecuteDataTable("SP_GetLedgerReport", parameters);
             List<Ip_LedgerReport> report = new List<Ip_LedgerReport>();
 
             foreach (DataRow row in data.Rows)
