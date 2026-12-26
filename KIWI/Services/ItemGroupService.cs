@@ -1864,10 +1864,8 @@ namespace KIWI.Services
                     TransactionDate = row["voucher_date"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(row["voucher_date"]),
                     CreatedUser = Convert.ToString(row["created_user"]) ?? string.Empty,
                     TotalAmount = row["total_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["total_amount"]),
-                    NetAmount = row["net_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["net_amount"]),
-                    ServiceCharge = row["total_service_charge"] == DBNull.Value ? 0 : Convert.ToDecimal(row["total_service_charge"]),
-                    OtherServiceCharge = row["total_other_service_charge"] == DBNull.Value ? 0 : Convert.ToDecimal(row["total_other_service_charge"]),
-                    Discount = row["total_discount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["total_discount"]),
+                    TotalQty = row["total_qty"] == DBNull.Value ? 0 : Convert.ToDecimal(row["total_qty"]),
+                    Discount = row["roundoff"] == DBNull.Value ? 0 : Convert.ToDecimal(row["roundoff"]),
                     SalesInvoiceMasterId = row["sales_invoice_master_id"] == DBNull.Value ? 0 : Convert.ToInt64(row["sales_invoice_master_id"])
                 });
             }
@@ -1894,14 +1892,11 @@ namespace KIWI.Services
                 reportList.Add(new Ip_SalesInvoiceDetailReport
                 {
                     SlNo = slNo++,
-                    Barcode = Convert.ToString(row["barcode"]) ?? string.Empty,
                     StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
+                    BoxNumber = Convert.ToString(row["box_number"]) ?? string.Empty,
                     Rate = row["rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["rate"]),
-                    ServiceRate = row["service_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["service_rate"]),
-                    OtherServiceRate = row["other_service_rate"] == DBNull.Value ? 0 : Convert.ToDecimal(row["other_service_rate"]),
-                    Discount = row["discount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["discount"]),
-                    TotalAmount = row["total_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["total_amount"]),
-                    NetAmount = row["net_amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["net_amount"])
+                    TotalAmount = row["amount"] == DBNull.Value ? 0 : Convert.ToDecimal(row["amount"]),
+                    TotalQty = row["qty"] == DBNull.Value ? 0 : Convert.ToDecimal(row["qty"])
                 });
             }
 

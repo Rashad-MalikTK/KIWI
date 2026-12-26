@@ -309,16 +309,11 @@
             <thead>
                 <tr>
                     <th>SL No</th>
-                    <th>Barcode</th>
                     <th>Stock Item Name</th>
-                    <th>Size</th>
-                    <th>Color</th>
+                    <th>Box Number</th>
                     <th class="num">Rate</th>
-                    <th class="num">Service Rate</th>
-                    <th class="num">Other Service Rate</th>
-                    <th class="num">Discount</th>
+                    <th class="num">Qty</th>
                     <th class="num">Total Amount</th>
-                    <th class="num">Net Amount</th>
                 </tr>
             </thead>
             <tbody>
@@ -328,16 +323,11 @@
                     {
                         <tr>
                             <td>@detail.SlNo</td>
-                            <td class="barcode">@detail.Barcode</td>
                             <td>@detail.StockItemName</td>
-                            <td>@detail.SizeName</td>
-                            <td>@detail.ColorName</td>
+                            <td>@detail.BoxNumber</td>
                             <td class="num">@detail.Rate.ToString("N2")</td>
-                            <td class="num">@detail.ServiceRate.ToString("N2")</td>
-                            <td class="num">@detail.OtherServiceRate.ToString("N2")</td>
-                            <td class="num">@detail.Discount.ToString("N2")</td>
+                            <td class="num">@detail.TotalQty.ToString("N2")</td>
                             <td class="num">@detail.TotalAmount.ToString("N2")</td>
-                            <td class="num">@detail.NetAmount.ToString("N2")</td>
                         </tr>
                     }
                 }
@@ -354,13 +344,9 @@
             {
                 <tfoot>
                     <tr>
-                        <td colspan="5" class="num">Total</td>
-                        <td class="num">@Model.Sum(x => x.Rate).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.ServiceRate).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.OtherServiceRate).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.Discount).ToString("N2")</td>
+                        <td colspan="4" class="num">Total</td>
+                        <td class="num">@Model.Sum(x => x.TotalQty).ToString("N2")</td>
                         <td class="num">@Model.Sum(x => x.TotalAmount).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.NetAmount).ToString("N2")</td>
                     </tr>
                 </tfoot>
             }
