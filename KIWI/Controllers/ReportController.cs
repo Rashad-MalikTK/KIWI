@@ -207,12 +207,10 @@ namespace KIWI.Controllers
                 selectedToDate = today;
                 range = "month";
             }
-
             if (selectedFromDate > selectedToDate)
             {
                 (selectedFromDate, selectedToDate) = (selectedToDate, selectedFromDate);
             }
-
             ViewBag.Range = range;
             ViewBag.FromDate = selectedFromDate;
             ViewBag.ToDate = selectedToDate;
