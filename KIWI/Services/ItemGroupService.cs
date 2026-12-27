@@ -4,6 +4,7 @@ using Microsoft.Data.SqlClient;
 using System.Data;
 using System.Drawing;
 using System.Net;
+using System.Security.Cryptography;
 using System.Xml.Linq;
 using static KIWI.Models.IpModels.Common;
 namespace KIWI.Services
@@ -745,6 +746,21 @@ namespace KIWI.Services
 
             return Convert.ToInt32(result);
         }
+        public int CreatePartialLedger(SRVC_PartialLedgerCreate_Model model)
+        {
+            SqlParameter[] parameters =
+            {
+               new SqlParameter("@name", model.NewLedgerName),
+               new SqlParameter("@code", model.Code),
+               new SqlParameter("@ledger_kind", model.LedgerKind),
+               new SqlParameter("@phone",model.NewLedgerPhone),
+               new SqlParameter("@user_id",model.UserId),
+            };
+
+            object? LedgerId = _dbHelper.ExecuteScalar("SP_CreatePartialLedger", parameters);
+
+            return Convert.ToInt32(LedgerId);
+        }
         public int UpdateLedger(Ip_Ledger model)
         {
             SqlParameter[] parameters =
@@ -1004,6 +1020,16 @@ namespace KIWI.Services
                 obj.IsActive = Convert.ToBoolean(dt.Rows[0]["is_active"]);
             }
             return obj;
+        }
+        public string GenerateLedgerCode()
+        {
+            int length = 6;
+            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            var code = new char[length];
+            for (int i = 0; i < length; i++)
+                code[i] = chars[RandomNumberGenerator.GetInt32(chars.Length)];
+
+            return new string(code);
         }
         #endregion
 

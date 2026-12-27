@@ -16,6 +16,8 @@
         public int PaymentLedgerId { get; set; }
         public decimal PaymentAmount { get; set; }
         public decimal RoundOff { get; set; }
+        public string NewLedgerName { get; set; }
+        public string NewLedgerPhone { get; set; }
         public List<Ip_PurchaseInvoiceDetails> purchaseInvoiceDetails { get; set; }
     }
 
@@ -50,5 +52,13 @@
         public long PurchaseInvoiceMasterId { get; set; }
         public DateTime TransactionDate { get; set; }
         public decimal NetAmount { get; set; }
+    }
+    public class SRVC_PartialLedgerCreate_Model
+    {
+        public string NewLedgerName { get; set; }
+        public string NewLedgerPhone { get; set; }
+        public string LedgerKind { get; set; }
+        public string Code { get; set; }
+        public int UserId { get; set; }
     }
 }

@@ -338,12 +338,8 @@
 
                     <!-- CODE -->
                     <div class="col-md-6">
-                        <label asp-for="Code" class="form-label">
-                            Ledger Code <span class="text-danger">*</span>
-                        </label>
-                        <input asp-for="Code"
-                               class="form-control"
-                               placeholder="Example: LD001" />
+                        <label asp-for="Code" class="form-label">Ledger Code</label>
+                        <input asp-for="Code" class="form-control" readonly />
                         <span asp-validation-for="Code" class="text-danger small"></span>
                     </div>
 
@@ -457,7 +453,6 @@
         // Required fields only (the rest are optional)
         var required = {
             Name: "Ledger name is required.",
-            Code: "Ledger code is required.",
             AccountGroupId: "Please select an account group.",
             LedgerKind: "Please select a ledger kind."
         };

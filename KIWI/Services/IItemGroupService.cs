@@ -94,6 +94,8 @@ namespace KIWI.Services
 
         #region Ledger
         int CreateLedger(Ip_Ledger model);
+        int CreatePartialLedger(SRVC_PartialLedgerCreate_Model model);
+        string GenerateLedgerCode();
         int UpdateLedger(Ip_Ledger model);
         int DeleteLedger(int id);
         DataTable GetAllLedger(int branchId, int companyId,int accountgroupmasterid);

@@ -857,6 +857,7 @@ namespace KIWI.Controllers
                 return RedirectToAction("Login", "Account");
 
             input.UserId = userId;
+            input.Code= _itemGroupService.GenerateLedgerCode();
             int result = _itemGroupService.CreateLedger(input);
 
             if (result == 1)

@@ -538,6 +538,13 @@
         .pay-summary strong {
             font-variant-numeric: tabular-nums;
         }
+
+    .btn-new-ledger {
+        height: var(--pi-ctl-h);
+        width: var(--pi-ctl-h);
+        flex-shrink: 0;
+        padding: 0;
+    }
 </style>
 
 <div class="container-fluid">
@@ -583,13 +590,27 @@
                         </div>
                         <div class="fld-lg">
                             <div class="pi-label req">Supplier</div>
-                            <select name="LedgerId" class="form-select form-select-sm" required>
-                                <option value="">-- Select Supplier --</option>
-                                @foreach (var l in ledgers)
-                                {
-                                    <option value="@l.Value">@l.Text</option>
-                                }
-                            </select>
+                            <div class="d-flex gap-1">
+                                <select name="LedgerId" id="LedgerId" class="form-select form-select-sm" required>
+                                    <option value="">-- Select Supplier --</option>
+                                    @foreach (var l in ledgers)
+                                    {
+                                        <option value="@l.Value">@l.Text</option>
+                                    }
+                                </select>
+                                <button type="button" id="newLedgerBtn" class="btn btn-sm btn-outline-primary btn-new-ledger"
+                                        title="New supplier" aria-label="New supplier">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fld-md new-ledger d-none">
+                            <div class="pi-label req">Supplier name</div>
+                            <input type="text" name="NewLedgerName" id="NewLedgerName" class="form-control form-control-sm" maxlength="100" disabled />
+                        </div>
+                        <div class="fld-sm new-ledger d-none">
+                            <div class="pi-label req">Phone number</div>
+                            <input type="tel" name="NewLedgerPhone" id="NewLedgerPhone" class="form-control form-control-sm" maxlength="10" inputmode="numeric" disabled />
                         </div>
                     </div>
                 </div>
@@ -796,7 +817,29 @@
             // Enter in this box must not submit the invoice
             $("roundOff").addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
             header.addEventListener("change", e => e.target.classList.remove("is-invalid"));
+            // ---------- new supplier ----------
+            const supplier = $("LedgerId"), newBtn = $("newLedgerBtn");
+            const newName = $("NewLedgerName"), newPhone = $("NewLedgerPhone");
 
+            newBtn.addEventListener("click", () => {
+                const adding = newName.disabled;
+                document.querySelectorAll(".new-ledger").forEach(x => x.classList.toggle("d-none", !adding));
+                newName.disabled = newPhone.disabled = !adding;
+                newName.required = newPhone.required = adding;
+                supplier.disabled = adding;
+                supplier.required = !adding;
+                supplier.value = newName.value = newPhone.value = "";
+                [supplier, newName, newPhone].forEach(x => x.classList.remove("is-invalid"));
+                newBtn.innerHTML = adding ? '<i class="bi bi-x-lg"></i>' : '<i class="bi bi-plus-lg"></i>';
+                newBtn.title = adding ? "Choose existing supplier" : "New supplier";
+                newBtn.setAttribute("aria-label", newBtn.title);
+                (adding ? newName : supplier).focus();
+            });
+
+            // Enter in these boxes must not submit the invoice
+            [newName, newPhone].forEach(el => el.addEventListener("keydown", e => {
+                if (e.key === "Enter") e.preventDefault();
+            }));
             // ---------- payment ----------
             const cash = $("payCash"), bank = $("payBank"), ledger = $("payLedger"), amountBox = $("payAmount");
             const mode = () => cash.checked ? "Cash" : bank.checked ? "Bank" : "";
@@ -874,7 +917,10 @@
                 const touched = rows().filter(isTouched);
                 (touched.length ? touched : [rows()[0]]).forEach(tr =>
                     REQUIRED.forEach(f => { if (!isFilled(tr, f)) bad.push(ctl(tr, f)); }));
-
+                if (!newName.disabled) {
+                    if (!newName.value.trim()) bad.push(newName);
+                    if (!/^\d{10}$/.test(newPhone.value.trim())) bad.push(newPhone);
+                }
                 if (bad.length) {
                     e.preventDefault();
                     bad.forEach(el => el.classList.add("is-invalid"));
