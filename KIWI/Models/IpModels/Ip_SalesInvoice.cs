@@ -16,6 +16,8 @@
         public string PaymentMode { get; set; }
         public int PaymentLedgerId { get; set; }
         public decimal PaymentAmount { get; set; }
+        public string NewLedgerName { get; set; }
+        public string NewLedgerPhone { get; set; }
 
         public List<Ip_SalesInvoiceDetails> SalesInvoiceDetails { get; set; } = new();
     }
