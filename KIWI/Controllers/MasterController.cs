@@ -462,6 +462,7 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "4", Text = "Purchase Return" },
                     new SelectListItem { Value = "5", Text = "payment" },
                     new SelectListItem { Value = "6", Text = "Receipt" },
+                    new SelectListItem { Value = "7", Text = "Damage" },
                 };
             ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
             // ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
@@ -514,6 +515,7 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "4", Text = "Purchase Return" },
                     new SelectListItem { Value = "5", Text = "payment" },
                     new SelectListItem { Value = "6", Text = "Receipt" },
+                    new SelectListItem { Value = "7", Text = "Damage" },
                 };
             ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
             //ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
@@ -537,6 +539,7 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "4", Text = "Purchase Return" },
                     new SelectListItem { Value = "5", Text = "payment" },
                     new SelectListItem { Value = "6", Text = "Receipt" },
+                    new SelectListItem { Value = "7", Text = "Damage" },
                 };
                 ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
                 ViewBag.ServiceLedgers = ToSelectList(_itemGroupService.GetServiceAccountLedgers());
@@ -557,7 +560,12 @@ namespace KIWI.Controllers
             ViewBag.VoucherTypeMasters = new List<SelectListItem>
                 {
                     new SelectListItem { Value = "1", Text = "Sales Invoice" },
-                    new SelectListItem { Value = "2", Text = "Purchase Invoice" }
+                    new SelectListItem { Value = "2", Text = "Purchase Invoice" },
+                    new SelectListItem { Value = "3", Text = "Sales Return" },
+                    new SelectListItem { Value = "4", Text = "Purchase Return" },
+                    new SelectListItem { Value = "5", Text = "payment" },
+                    new SelectListItem { Value = "6", Text = "Receipt" },
+                    new SelectListItem { Value = "7", Text = "Damage" },
                 };
             ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
             ViewBag.ServiceLedgers = ToSelectList(_itemGroupService.GetServiceAccountLedgers());

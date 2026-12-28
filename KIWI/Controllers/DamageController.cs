@@ -1,8 +1,9 @@
-using System.Data;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using KIWI.Models.IpModels;
 using KIWI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.Design;
+using System.Data;
 
 namespace KIWI.Controllers
 {
@@ -45,6 +46,14 @@ namespace KIWI.Controllers
         [HttpGet]
         public IActionResult Create()
         {
+            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+
+            ViewBag.CurrentDate = DateTime.Now.ToString("yyyy-MM-dd");
+            ViewBag.VoucherType = ToSelectList(_service.GetAllVoucherType(branchId, companyId, 7));
+            ViewBag.StockItem = ToSelectList(_service.GetAllStockItem(branchId, companyId));
+            ViewBag.Colour = ToSelectList(_service.GetAllColors(branchId, companyId));
+            ViewBag.Ledger = ToSelectList(_service.GetAllLedger(branchId, companyId, 2));
             LoadOptions();
             return View(new Ip_DamageInvoice { VoucherDate = DateTime.Today });
         }
