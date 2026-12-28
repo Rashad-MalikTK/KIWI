@@ -361,7 +361,12 @@
             }
         }
 
-        /* ================= TOPBAR (compact) ================= */
+        /* ================= TOPBAR (standard 56px) ================= */
+        :root {
+            --kiwi-topbar-h: 56px;
+            --kiwi-control-h: 36px;
+        }
+
         .topbar {
             position: sticky;
             top: 0;
@@ -370,32 +375,40 @@
             display: flex !important;
             align-items: center;
             justify-content: space-between;
-            gap: .75rem;
-            min-height: 46px;
-            height: 46px;
-            padding: 0 1rem;
+            gap: 1rem;
+            height: var(--kiwi-topbar-h) !important;
+            min-height: var(--kiwi-topbar-h) !important;
+            padding: 0 1.25rem !important;
+            overflow: visible !important;
         }
 
         .kiwi-topbar-left {
             display: flex;
             align-items: center;
-            gap: .6rem;
+            gap: .75rem;
             min-width: 0;
         }
 
+            .kiwi-topbar-left > div {
+                min-width: 0;
+            }
+
         .kiwi-topbar-eyebrow {
-            font-size: .56rem;
+            font-size: .65rem;
             font-weight: 700;
-            letter-spacing: .14em;
+            letter-spacing: .12em;
             text-transform: uppercase;
             opacity: .6;
-            line-height: 1.1;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .kiwi-topbar-title {
-            font-size: .95rem;
+            font-size: 1.1rem;
             font-weight: 700;
-            line-height: 1.15;
+            line-height: 1.25;
             color: inherit;
             white-space: nowrap;
             overflow: hidden;
@@ -405,109 +418,348 @@
         .kiwi-topbar-right {
             display: flex;
             align-items: center;
-            gap: .45rem;
+            gap: .6rem;
             flex-wrap: nowrap;
         }
 
-        .kiwi-menu-btn, .theme-icon-button, .kiwi-icon-btn {
-            width: 30px;
-            height: 30px;
+        .kiwi-menu-btn, .theme-icon-button, .kiwi-date-chip {
+            height: var(--kiwi-control-h);
+            border-radius: 10px;
+            border: 1px solid rgba(128,128,128,.3);
+            background: rgba(128,128,128,.08);
+            color: inherit;
+            transition: background-color .15s, border-color .15s, box-shadow .15s;
+        }
+
+        .kiwi-menu-btn, .theme-icon-button {
+            width: var(--kiwi-control-h);
+            flex: none;
             padding: 0;
             place-items: center;
             cursor: pointer;
-            font-size: .9rem;
-            border-radius: 8px;
-            border: 1px solid rgba(128,128,128,.35);
-            background: rgba(128,128,128,.12);
-            color: inherit;
+            font-size: 1rem;
         }
 
         .theme-icon-button {
             display: grid;
         }
 
-        .kiwi-icon-btn {
-            display: grid;
-            width: 26px;
-            height: 26px;
-            border: 0;
-            background: transparent;
-            border-radius: 6px;
-        }
+            .kiwi-menu-btn:hover, .theme-icon-button:hover {
+                border-color: #2563eb;
+                background: rgba(37,99,235,.12);
+            }
 
-        .kiwi-menu-btn:hover, .theme-icon-button:hover {
-            border-color: #60a5fa;
-        }
-
-        .kiwi-icon-btn:hover {
-            background: rgba(128,128,128,.22);
-        }
-
-        .theme-icon-button:disabled {
-            opacity: .6;
-        }
+            .theme-icon-button:disabled {
+                opacity: .6;
+            }
 
         .kiwi-date-chip {
             display: flex;
             align-items: center;
-            gap: .4rem;
-            padding: 0 .6rem;
-            height: 30px;
-            border-radius: 8px;
-            font-size: .74rem;
+            gap: .5rem;
+            padding: 0 .8rem;
+            font-size: .82rem;
+            font-weight: 500;
             white-space: nowrap;
-            border: 1px solid rgba(128,128,128,.35);
-            background: rgba(128,128,128,.12);
         }
 
-        .kiwi-user-menu {
-            display: flex;
-            align-items: center;
-            gap: .45rem;
-            padding: 0 .25rem 0 .25rem;
-            height: 34px;
-            border-radius: 9px;
-            border: 1px solid rgba(128,128,128,.35);
-            background: rgba(128,128,128,.12);
+        /* ---------- user profile button + popup ---------- */
+        .kiwi-profile {
+            position: relative;
         }
 
-        .kiwi-avatar {
-            width: 26px;
-            height: 26px;
-            border-radius: 7px;
+        /* same square box and hover as the light / dark button */
+        .kiwi-profile-button {
             display: grid;
             place-items: center;
-            font-size: .78rem;
+            width: var(--kiwi-control-h);
+            height: var(--kiwi-control-h);
+            padding: 0;
+            border-radius: 10px;
+            border: 1px solid rgba(128,128,128,.3);
+            background: rgba(128,128,128,.08);
+            cursor: pointer;
+            transition: background-color .15s, border-color .15s;
+        }
+
+            .kiwi-profile-button:hover,
+            .kiwi-profile-button:focus-visible,
+            .kiwi-profile.open .kiwi-profile-button {
+                border-color: #2563eb;
+                background: rgba(37,99,235,.12);
+            }
+
+            .kiwi-profile-button .kiwi-avatar {
+                width: 24px;
+                height: 24px;
+                border-radius: 6px;
+                font-size: .75rem;
+            }
+
+        .kiwi-avatar {
+            width: 32px;
+            height: 32px;
+            flex: none;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: .9rem;
             font-weight: 800;
             color: #fff;
             background: linear-gradient(135deg, #16a34a, #0f766e);
         }
 
-        .kiwi-user-details {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.1;
+            .kiwi-avatar.large {
+                width: 56px;
+                height: 56px;
+                font-size: 1.4rem;
+            }
+
+        .kiwi-profile-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            z-index: 1050;
+            width: 240px;
+            padding: 1rem;
+            text-align: center;
+            border-radius: 14px;
+            border: 1px solid var(--bs-border-color);
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            box-shadow: 0 16px 36px rgba(15,23,42,.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity .15s, transform .15s, visibility .15s;
         }
 
-            .kiwi-user-details strong {
-                font-size: .74rem;
+        .kiwi-profile.open .kiwi-profile-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .kiwi-profile-menu .kiwi-avatar {
+            margin: 0 auto .6rem;
+        }
+
+        .kiwi-profile-name {
+            font-size: .95rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .kiwi-profile-role {
+            font-size: .75rem;
+            opacity: .65;
+        }
+
+        .kiwi-profile-menu form {
+            margin: .8rem 0 0;
+            padding-top: .8rem;
+            border-top: 1px solid var(--bs-border-color);
+        }
+
+        .kiwi-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            width: 100%;
+            height: 36px;
+            border-radius: 9px;
+            border: 1px solid rgba(220,38,38,.35);
+            background: rgba(220,38,38,.08);
+            color: #dc2626;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color .15s, color .15s;
+        }
+
+            .kiwi-logout:hover,
+            .kiwi-logout:focus-visible {
+                background: #dc2626;
+                color: #fff;
+                outline: 0;
             }
 
-            .kiwi-user-details small {
-                font-size: .6rem;
-                opacity: .65;
+        /* ---------- branch dropdown ---------- */
+        .kiwi-branch {
+            position: relative;
+        }
+
+        button.kiwi-branch-chip {
+            cursor: pointer;
+        }
+
+            button.kiwi-branch-chip:hover,
+            .kiwi-branch.open .kiwi-branch-chip {
+                border-color: #2563eb;
+                background: rgba(37,99,235,.12);
             }
 
+        .kiwi-branch.open .kiwi-branch-chip {
+            box-shadow: 0 0 0 3px rgba(37,99,235,.18);
+        }
+
+        .kiwi-branch-chip > .bi-building {
+            color: #2563eb;
+        }
+
+        .kiwi-branch-name {
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .kiwi-branch-caret {
+            font-size: .65rem;
+            opacity: .7;
+            transition: transform .2s;
+        }
+
+        .kiwi-branch.open .kiwi-branch-caret {
+            transform: rotate(180deg);
+        }
+
+        .kiwi-branch-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 50%;
+            z-index: 1050;
+            width: 260px;
+            padding: .4rem;
+            border-radius: 12px;
+            border: 1px solid var(--bs-border-color);
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            box-shadow: 0 16px 36px rgba(15,23,42,.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translate(-50%, -6px);
+            transition: opacity .15s, transform .15s, visibility .15s;
+        }
+
+            /* invisible bridge, so the menu stays open while the mouse crosses the gap */
+            .kiwi-branch-menu::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                top: -10px;
+                height: 10px;
+            }
+
+        .kiwi-branch.open .kiwi-branch-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, 0);
+        }
+
+        .kiwi-branch-head {
+            padding: .35rem .6rem .5rem;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            opacity: .6;
+        }
+
+        .kiwi-branch-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .kiwi-branch-option {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            width: 100%;
+            padding: .5rem .6rem;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            font-size: .85rem;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color .12s, color .12s;
+        }
+
+            .kiwi-branch-option span {
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .kiwi-branch-option .bi-check2 {
+                visibility: hidden;
+            }
+
+            .kiwi-branch-option:hover,
+            .kiwi-branch-option:focus-visible {
+                background: #2563eb;
+                color: #fff;
+                outline: 0;
+            }
+
+            .kiwi-branch-option.active {
+                background: rgba(37,99,235,.12);
+                color: #2563eb;
+                font-weight: 600;
+            }
+
+                .kiwi-branch-option.active .bi-check2 {
+                    visibility: visible;
+                }
+
+                .kiwi-branch-option.active:hover,
+                .kiwi-branch-option.active:focus-visible {
+                    background: #2563eb;
+                    color: #fff;
+                }
+
+        /* ---------- smaller screens ---------- */
         @@media (max-width: 768px) {
-            .kiwi-date-chip, .kiwi-user-details {
-                display: none;
+            .kiwi-date-only, .kiwi-topbar-eyebrow {
+                display: none !important;
             }
 
             .topbar {
-                padding: 0 .6rem;
+                padding: 0 .6rem !important;
+                gap: .5rem;
+            }
+
+            .kiwi-topbar-right {
+                gap: .35rem;
+            }
+
+            .kiwi-branch-chip {
+                padding: 0 .55rem;
+            }
+
+            .kiwi-branch-name {
+                max-width: 90px;
+            }
+
+            .kiwi-branch-menu {
+                position: fixed;
+                top: calc(var(--kiwi-topbar-h) + 4px);
+                left: .6rem;
+                right: .6rem;
+                width: auto;
+                transform: translateY(-6px);
+            }
+
+            .kiwi-branch.open .kiwi-branch-menu {
+                transform: none;
             }
         }
-    
+
         /* ================= SIDEBAR: white text on the dark background ================= */
         .sidebar,
         .sidebar a,
@@ -559,73 +811,6 @@
             .sidebar .sidebar-collapse i {
                 color: #ffffff !important;
             }
-    
-        /* branch selector: a chip exactly like the date chip, the select inside has no box of its own */
-        .kiwi-branch-chip {
-            max-width: 240px;
-        }
-
-            .kiwi-branch-chip > span {
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-
-            .kiwi-branch-chip .topbar-branch-picker {
-                appearance: none;
-                -webkit-appearance: none;
-                background: transparent !important;
-                background-image: none !important;
-                border: 0 !important;
-                box-shadow: none !important;
-                outline: 0;
-                color: inherit;
-                cursor: pointer;
-                font: inherit;
-                font-size: .74rem;
-                height: 28px;
-                padding: 0 .9rem 0 0;
-                margin: 0;
-                min-width: 90px;
-                max-width: 190px;
-                text-overflow: ellipsis;
-            }
-
-                .kiwi-branch-chip .topbar-branch-picker:disabled {
-                    opacity: 1;
-                    cursor: default;
-                    padding-right: 0;
-                }
-
-                .kiwi-branch-chip .topbar-branch-picker option {
-                    background: var(--bs-body-bg);
-                    color: var(--bs-body-color);
-                }
-
-            .kiwi-branch-chip.selectable {
-                position: relative;
-                cursor: pointer;
-            }
-
-                .kiwi-branch-chip.selectable:hover {
-                    border-color: #60a5fa;
-                }
-
-                .kiwi-branch-chip.selectable:focus-within {
-                    border-color: #60a5fa;
-                    box-shadow: 0 0 0 .15rem rgba(96,165,250,.2);
-                }
-
-        .kiwi-chip-caret {
-            position: absolute;
-            right: .55rem;
-            font-size: .6rem;
-            pointer-events: none;
-            opacity: .7;
-        }
-
-        .kiwi-branch-chip.selectable {
-            padding-right: 1.4rem;
-        }
     </style>
 </head>
 <body>
@@ -1016,7 +1201,7 @@
                         <i class="bi bi-chevron-down chevron"></i>
                     </button>
                     <div class="collapse @(settingsOpen ? "show" : "")" id="settingsMenu">
-                      @*   <a asp-controller="Settings" asp-action="Index"
+                        @*   <a asp-controller="Settings" asp-action="Index"
                            class="submenu-link @(controllerName.Equals("Settings", StringComparison.OrdinalIgnoreCase) && actionName.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                             <i class="bi bi-circle-half"></i> Theme Mode
                         </a> *@
@@ -1069,30 +1254,61 @@
                     @if (isPrivilegedBranchUser && availableBranches.Count > 0)
                     {
                         bool branchSelectable = availableBranches.Count > 1 && canSwitchBranch;
+                        string currentBranchName = availableBranches.FirstOrDefault(b => selectedBranchId == b.Id)?.Name
+                            ?? (availableBranches.Count == 1 ? availableBranches[0].Name : "Select Branch");
+
                         <form id="topbarBranchSelectionForm" asp-controller="Dashboard" asp-action="SelectBranch" method="post" class="m-0">
                             @Html.AntiForgeryToken()
-                            <label class="visually-hidden" for="topbarBranchId">Select Branch</label>
-                            <div class="kiwi-date-chip kiwi-branch-chip @(branchSelectable ? "selectable" : "")">
-                                <i class="bi bi-building"></i>
-                                <select id="topbarBranchId" name="branchId" class="topbar-branch-picker" @(branchSelectable ? null : "disabled")>
-                                    @if (availableBranches.Count > 1)
-                                    {
-                                        <option value="">Select Branch</option>
-                                    }
-                                    @foreach (var branch in availableBranches)
-                                    {
-                                        <option value="@branch.Id" selected="@(selectedBranchId == branch.Id ? "selected" : null)">@branch.Name</option>
-                                    }
-                                </select>
-                                @if (branchSelectable)
+
+                            <!-- hidden select keeps the same id/name for the save script and any other code -->
+                            <select id="topbarBranchId" name="branchId" class="d-none" tabindex="-1" aria-hidden="true">
+                                @if (availableBranches.Count > 1)
                                 {
-                                    <i class="bi bi-chevron-down kiwi-chip-caret"></i>
+                                    <option value="">Select Branch</option>
                                 }
-                            </div>
+                                @foreach (var branch in availableBranches)
+                                {
+                                    <option value="@branch.Id" selected="@(selectedBranchId == branch.Id ? "selected" : null)">@branch.Name</option>
+                                }
+                            </select>
+
+                            @if (branchSelectable)
+                            {
+                                <div class="kiwi-branch" id="kiwiBranch">
+                                    <button type="button" class="kiwi-date-chip kiwi-branch-chip" id="kiwiBranchButton"
+                                            aria-haspopup="true" aria-expanded="false" aria-controls="kiwiBranchMenu">
+                                        <i class="bi bi-building"></i>
+                                        <span class="kiwi-branch-name" id="kiwiBranchName">@currentBranchName</span>
+                                        <i class="bi bi-chevron-down kiwi-branch-caret"></i>
+                                    </button>
+                                    <div class="kiwi-branch-menu" id="kiwiBranchMenu">
+                                        <div class="kiwi-branch-head">Switch branch</div>
+                                        <div class="kiwi-branch-list">
+                                            @foreach (var branch in availableBranches)
+                                            {
+                                                <button type="button" class="kiwi-branch-option @(selectedBranchId == branch.Id ? "active" : "")"
+                                                        data-id="@branch.Id">
+                                                    <i class="bi bi-shop"></i>
+                                                    <span>@branch.Name</span>
+                                                    <i class="bi bi-check2"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="kiwi-date-chip kiwi-branch-chip"
+                                     title="@(availableBranches.Count > 1 ? "Go to the Dashboard to switch branch" : "Branch")">
+                                    <i class="bi bi-building"></i>
+                                    <span class="kiwi-branch-name">@currentBranchName</span>
+                                </div>
+                            }
                         </form>
                     }
 
-                    <div class="kiwi-date-chip"><i class="bi bi-calendar3"></i><span>@DateTime.Today.ToString("ddd, dd MMM yyyy")</span></div>
+                    <div class="kiwi-date-chip kiwi-date-only"><i class="bi bi-calendar3"></i><span>@DateTime.Today.ToString("ddd, dd MMM yyyy")</span></div>
 
                     <!-- light / dark mode toggle -->
                     <form id="themeToggleForm" asp-controller="Settings" asp-action="SaveTheme" method="post" class="m-0">
@@ -1102,15 +1318,20 @@
                         </button>
                     </form>
 
-                    <div class="kiwi-user-menu">
-                        <div class="kiwi-avatar">@userInitial</div>
-                        <div class="kiwi-user-details">
-                            <strong>@userName</strong>
-                            <small>@roleLabel</small>
+                    <!-- user profile: button opens a small popup with name and logout -->
+                    <div class="kiwi-profile" id="kiwiProfile">
+                        <button type="button" class="kiwi-profile-button" id="kiwiProfileButton" title="@userName"
+                                aria-label="User profile" aria-haspopup="true" aria-expanded="false" aria-controls="kiwiProfileMenu">
+                            <span class="kiwi-avatar">@userInitial</span>
+                        </button>
+                        <div class="kiwi-profile-menu" id="kiwiProfileMenu">
+                            <div class="kiwi-avatar large">@userInitial</div>
+                            <div class="kiwi-profile-name">@userName</div>
+                            <div class="kiwi-profile-role">@roleLabel</div>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="kiwi-logout"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                            </form>
                         </div>
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                            <button type="submit" class="kiwi-icon-btn" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button>
-                        </form>
                     </div>
 
                 </div>
@@ -1222,20 +1443,112 @@
             (function () {
                 const form = document.getElementById("topbarBranchSelectionForm");
                 const select = document.getElementById("topbarBranchId");
-                if (!form || !select) return;
+                const box = document.getElementById("kiwiBranch");
+                const button = document.getElementById("kiwiBranchButton");
+                const label = document.getElementById("kiwiBranchName");
+                if (!form || !select || !box || !button) return;
+
+                const options = Array.from(box.querySelectorAll(".kiwi-branch-option"));
+                const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+                let timer = null, openedByHover = false;
+
+                function setOpen(open) {
+                    clearTimeout(timer);
+                    box.classList.toggle("open", open);
+                    button.setAttribute("aria-expanded", open ? "true" : "false");
+                    if (!open) openedByHover = false;
+                }
+
+                // open on mouse hover (desktop only)
+                box.addEventListener("mouseenter", () => {
+                    if (!canHover.matches) return;
+                    if (!box.classList.contains("open")) openedByHover = true;
+                    setOpen(true);
+                });
+                box.addEventListener("mouseleave", () => {
+                    if (!canHover.matches) return;
+                    clearTimeout(timer);
+                    timer = setTimeout(() => setOpen(false), 200);
+                });
+
+                // click / tap / keyboard
+                button.addEventListener("click", () => {
+                    if (openedByHover) { openedByHover = false; return; }   // already open from hover: keep it
+                    setOpen(!box.classList.contains("open"));
+                });
+                document.addEventListener("click", e => { if (!box.contains(e.target)) setOpen(false); });
+                box.addEventListener("focusout", e => {
+                    if (e.relatedTarget && !box.contains(e.relatedTarget)) setOpen(false);
+                });
+                box.addEventListener("keydown", e => {
+                    if (e.key === "Escape") { setOpen(false); button.focus(); return; }
+                    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+                    e.preventDefault();
+                    const wasClosed = !box.classList.contains("open");
+                    setOpen(true);
+                    const step = e.key === "ArrowDown" ? 1 : -1;
+                    let i = options.indexOf(document.activeElement);
+                    i = i < 0 ? (step > 0 ? 0 : options.length - 1) : (i + step + options.length) % options.length;
+                    // wait for the menu to become visible before moving focus into it
+                    setTimeout(() => options[i].focus(), wasClosed ? 160 : 0);
+                });
+
+                // choosing a branch
+                options.forEach(option => option.addEventListener("click", () => {
+                    setOpen(false);
+                    if (option.classList.contains("active")) return;
+                    select.value = option.dataset.id;
+                    select.dispatchEvent(new Event("change"));
+                }));
+
                 select.addEventListener("change", async function () {
                     if (!select.value) return;
-                    const response = await fetch(form.action, {
-                        method: "POST",
-                        headers: { "RequestVerificationToken": form.querySelector('input[name="__RequestVerificationToken"]').value, "Accept": "application/json" },
-                        body: new URLSearchParams(new FormData(form))
-                    });
-                    if (response.ok) window.location.reload();
-                    else select.value = "";
+                    const previous = label.textContent;
+                    label.textContent = "Switching...";
+                    button.disabled = true;
+                    try {
+                        const response = await fetch(form.action, {
+                            method: "POST",
+                            headers: { "RequestVerificationToken": form.querySelector('input[name="__RequestVerificationToken"]').value, "Accept": "application/json" },
+                            body: new URLSearchParams(new FormData(form))
+                        });
+                        if (!response.ok) throw new Error("switch failed");
+                        window.location.reload();
+                    } catch (e) {
+                        select.value = "";
+                        label.textContent = previous;
+                        button.disabled = false;
+                        alert("Could not switch the branch. Please try again.");
+                    }
                 });
             })();
         </script>
     }
+
+    <!-- user profile popup -->
+    <script>
+        (function () {
+            const box = document.getElementById("kiwiProfile");
+            const button = document.getElementById("kiwiProfileButton");
+            if (!box || !button) return;
+
+            function setOpen(open) {
+                box.classList.toggle("open", open);
+                button.setAttribute("aria-expanded", open ? "true" : "false");
+            }
+
+            button.addEventListener("click", () => setOpen(!box.classList.contains("open")));
+            document.addEventListener("click", e => { if (!box.contains(e.target)) setOpen(false); });
+            box.addEventListener("focusout", e => {
+                if (e.relatedTarget && !box.contains(e.relatedTarget)) setOpen(false);
+            });
+            box.addEventListener("keydown", e => {
+                if (e.key !== "Escape") return;
+                setOpen(false);
+                button.focus();
+            });
+        })();
+    </script>
 
     <!-- sidebar: hide to icon rail / show again, off-canvas on phones -->
     <script>
