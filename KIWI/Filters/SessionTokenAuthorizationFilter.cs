@@ -23,6 +23,10 @@ namespace KIWI.Filters
                 await next();
                 return;
             }
+            if((controller == "TenantManagement" && action == "CreateSuperAdmin"))
+            {
+                await next();
+            }
 
             int? userId = context.HttpContext.Session.GetInt32("UserId");
             string? token = context.HttpContext.Session.GetString("TokenNumber");

@@ -266,6 +266,39 @@ namespace KIWI.Controllers
             return RedirectToAction(nameof(Users));
         }
         #endregion
+
+        #region create superadmin
+        [HttpGet]
+        public IActionResult CreateSuperAdmin()
+        {
+            return View(new TenantAdminModel());
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public IActionResult CreateSuperAdmin(TenantAdminModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            int result = _service.CreateSuperAdmin(model);
+            if (result <= 0)
+            {
+                ModelState.AddModelError(string.Empty, "SuperAdmin Creation Failed");
+                LoadCompanies();
+                return View(model);
+            }
+            TempData["SuccessMessage"] = "SuperAdmin created.";
+            return RedirectToAction(nameof(Admins));
+        }
+
+
+        #endregion
+
+
+
+
         private async Task<(string? RelativePath, string? Error)> SaveCompanyLogoAsync(IFormFile? file)
         {
             if (file == null || file.Length == 0) return (null, null);

@@ -13,6 +13,7 @@ namespace KIWI.Services
         DataTable GetAdmins();
         TenantAdminEditModel? GetAdmin(int userId);
         int CreateAdmin(TenantAdminModel model);
+        int CreateSuperAdmin(TenantAdminModel model);
         int UpdateAdmin(TenantAdminEditModel model);
         DataTable GetUsers(int companyId);
         TenantUserEditModel? GetUser(int companyId, int userId);

@@ -1,0 +1,43 @@
+﻿@model KIWI.Models.TenantAdminModel
+@{
+    ViewData["Title"] = "Create Super Admin";
+}
+<div class="container-fluid">
+    <h4 class="mb-3">Create Super Admin</h4><div class="card">
+    <div class="card-body">
+        <form asp-action="CreateSuperAdmin" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div><div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Username" class="form-label"></label>
+                <input asp-for="Username" class="form-control" required />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Password" class="form-label">
+
+                </label><input asp-for="Password" class="form-control" type="password" required />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Mobile" class="form-label"></label>
+                <input asp-for="Mobile" class="form-control" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Pincode" class="form-label"></label>
+                <input asp-for="Pincode" class="form-control" />
+            </div>
+            <div class="col-12 mb-3">
+                <label asp-for="Address" class="form-label"></label>
+                <textarea asp-for="Address" class="form-control"></textarea>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Create SuperAdmin</button> <a asp-action="Admins" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+</div>
+</div>

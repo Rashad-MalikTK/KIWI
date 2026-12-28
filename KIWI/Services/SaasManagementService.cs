@@ -105,6 +105,27 @@ namespace KIWI.Services
             }
         }
 
+        public int CreateSuperAdmin(TenantAdminModel model)
+        {
+            string passwordHash = BCrypt.Net.BCrypt.HashPassword(model.Password);
+            try
+            {
+                return Convert.ToInt32(_dbHelper.ExecuteScalar("SP_Saas_CreateSuperAdmin", new[]
+                {
+                    new SqlParameter("@Username", SqlDbType.NVarChar, 100) { Value = model.Username.Trim() },
+                    new SqlParameter("@PasswordHash", SqlDbType.NVarChar, 255) { Value = passwordHash },
+                    new SqlParameter("@Email", SqlDbType.NVarChar, 254) { Value = model.Email.Trim() },
+                    new SqlParameter("@Address", SqlDbType.NVarChar, 500) { Value = model.Address ?? string.Empty },
+                    new SqlParameter("@Pincode", SqlDbType.NVarChar, 20) { Value = model.Pincode ?? string.Empty },
+                    new SqlParameter("@Mobile", SqlDbType.NVarChar, 30) { Value = model.Mobile ?? string.Empty }
+                }) ?? 0);
+            }
+            catch (SqlException ex) when (ex.Number == 51005)
+            {
+                return 0;
+            }
+        }
+
         public int UpdateAdmin(TenantAdminEditModel model)
         {
             string? passwordHash = string.IsNullOrWhiteSpace(model.Password)
