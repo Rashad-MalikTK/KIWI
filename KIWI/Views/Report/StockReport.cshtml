@@ -1,5 +1,5 @@
 @using KIWI.Models.IpModels
-@model IReadOnlyList<Ip_BarcodeTrackingReport>
+@model IReadOnlyList<Ip_StockReport>
 
 @{
     ViewData["Title"] = "Stock Report";
@@ -289,16 +289,9 @@
             <thead>
                 <tr>
                     <th>Sl No</th>
-                    <th>Barcode</th>
-                    <th>Invoice Number</th>
-                    <th>Ledger Name</th>
-                    <th>Transaction Date</th>
-                    <th>Created User</th>
-                    <th class="num">Total Amount</th>
-                    <th class="num">Service Amount</th>
-                    <th class="num">Other Service Charge</th>
-                    <th class="num">Discount</th>
-                    <th>Voucher Type</th>
+                    <th>Stock Item Name</th>
+                    <th>Box Number</th>
+                    <th>Total Quantity</th>
                 </tr>
             </thead>
             <tbody>
@@ -306,7 +299,7 @@
                 {
                     <tr class="empty-row">
                         <td colspan="11">
-                            <i class="bi bi-inbox fs-4 d-block mb-1"></i>No barcodes currently available in stock.
+                            <i class="bi bi-inbox fs-4 d-block mb-1"></i> stock Empty.
                         </td>
                     </tr>
                 }
@@ -316,39 +309,18 @@
                     {
                         <tr>
                             <td>@stock.SlNo</td>
-                            <td>@stock.Barcode</td>
-                            <td class="inv-no">@stock.InvoiceNumber</td>
-                            <td>@stock.LedgerName</td>
-                            <td>@(stock.TransactionDate == DateTime.MinValue ? "" : stock.TransactionDate.ToString("dd-MM-yyyy HH:mm"))</td>
-                            <td>@stock.CreatedUser</td>
-                            <td class="num">@stock.TotalAmount.ToString("N2")</td>
-                            <td class="num">@stock.ServiceAmount.ToString("N2")</td>
-                            <td class="num">@stock.OtherServiceCharge.ToString("N2")</td>
-                            <td class="num">@stock.Discount.ToString("N2")</td>
-                            <td>@stock.VoucherTypeName</td>
+                            <td>@stock.StockItemName</td>
+                            <td class="inv-no">@stock.BoxNumber</td>
+                            <td>@stock.TotalQty</td>
                         </tr>
                     }
                 }
             </tbody>
-            @* @if (Model != null && Model.Count > 0)
-            {
-                <tfoot>
-                    <tr>
-                        <td colspan="6">Total</td>
-                        <td class="num">@Model.Sum(x => x.TotalAmount).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.ServiceAmount).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.OtherServiceCharge).ToString("N2")</td>
-                        <td class="num">@Model.Sum(x => x.Discount).ToString("N2")</td>
-                        <td></td>
-                    </tr>
-                </tfoot>
-            } *@
         </table>
     </div>
 </div>
 
 <script>
-    // Stretch the page from just under the navbar to the bottom of the window
     (function () {
         var el = document.querySelector(".stock-report");
         if (!el) return;
