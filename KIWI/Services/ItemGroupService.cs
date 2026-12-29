@@ -525,6 +525,7 @@ namespace KIWI.Services
                new SqlParameter("@VoucherAccountLedgerId", model.VoucherAccountLedgerId),
                new SqlParameter("@RoundOffLedgerId", model.RoundOffLedgerId),
                new SqlParameter("@UserId", model.UserId),
+               new SqlParameter("@BranchId", model.BranchId),
             };
 
             object? result = _dbHelper.ExecuteScalar("SP_InsertVoucherType", parameters);
@@ -741,6 +742,7 @@ namespace KIWI.Services
                new SqlParameter("@Address",model.Address),
                new SqlParameter("@is_active",model.IsActive),
                new SqlParameter("@user_id",model.UserId),
+               new SqlParameter("@branch_id",model.BranchId),
             };
 
             object? result = _dbHelper.ExecuteScalar("SP_CreateLedger", parameters);
@@ -756,6 +758,7 @@ namespace KIWI.Services
                new SqlParameter("@ledger_kind", model.LedgerKind),
                new SqlParameter("@phone",model.NewLedgerPhone),
                new SqlParameter("@user_id",model.UserId),
+               new SqlParameter("@branch_id",model.BranchId),
             };
 
             object? LedgerId = _dbHelper.ExecuteScalar("SP_CreatePartialLedger", parameters);

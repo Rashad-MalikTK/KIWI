@@ -12,6 +12,7 @@
         public string Address { get ; set ; }
         public bool IsActive { get ; set ; }
         public int UserId { get ; set ; }
+        public int BranchId { get ; set ; }
         public string AccountGroupName { get ; set ; }
     }
     public class SRVC_getLedgerById_Model

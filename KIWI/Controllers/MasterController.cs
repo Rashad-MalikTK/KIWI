@@ -473,17 +473,17 @@ namespace KIWI.Controllers
         public IActionResult CreateVoucherType(Ip_VoucherType input)
         {
             input.UserId = HttpContext.Session.GetInt32("UserId") ?? 0;
-            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            input.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             int result = _itemGroupService.CreateVouchertype(input);
             if (result > 0)
             {
-                DataTable data = _itemGroupService.GetAllVoucherType(branchId, companyId, 0);
+                DataTable data = _itemGroupService.GetAllVoucherType(input.BranchId, companyId, 0);
                 TempData["SuccessMessage"] = "Voucher type created.";
                 return View("~/Views/Master/VoucherType.cshtml", data);
             }
             TempData["ErrorMessage"] = "Could not create voucher type.";
-            DataTable existing = _itemGroupService.GetAllVoucherType(branchId, companyId, 0);
+            DataTable existing = _itemGroupService.GetAllVoucherType(input.BranchId, companyId, 0);
             return View("~/Views/Master/VoucherType.cshtml", existing);
         }
 
@@ -865,6 +865,7 @@ namespace KIWI.Controllers
                 return RedirectToAction("Login", "Account");
 
             input.UserId = userId;
+            input.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             input.Code= _itemGroupService.GenerateLedgerCode();
             int result = _itemGroupService.CreateLedger(input);
 

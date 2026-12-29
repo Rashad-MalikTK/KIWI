@@ -60,5 +60,6 @@
         public string LedgerKind { get; set; }
         public string Code { get; set; }
         public int UserId { get; set; }
+        public int BranchId { get; set; }
     }
 }

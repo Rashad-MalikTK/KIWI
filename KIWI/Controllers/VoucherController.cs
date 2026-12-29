@@ -506,6 +506,7 @@ namespace KIWI.Controllers
                 obj.UserId = model.UserId;
                 obj.LedgerKind = "Supplier";
                 obj.Code = code;
+                obj.BranchId = model.BranchId;
                 model.LedgerId = _Voucherservice.CreatePartialLedger(obj);
             }
             if (model.LedgerId > 0)
@@ -667,6 +668,7 @@ namespace KIWI.Controllers
                 obj.UserId = model.UserId;
                 obj.LedgerKind = "Supplier";
                 obj.Code = code;
+                obj.BranchId = model.BranchId;
                 model.LedgerId = _Voucherservice.CreatePartialLedger(obj);
             }
             if (model.LedgerId > 0)
@@ -934,6 +936,7 @@ namespace KIWI.Controllers
                 obj1.UserId = model.UserId;
                 obj1.LedgerKind = "Customer";
                 obj1.Code = code;
+                obj1.BranchId = model.BranchId;
                 model.LedgerId = _Voucherservice.CreatePartialLedger(obj1);
             }
 
@@ -1120,6 +1123,7 @@ namespace KIWI.Controllers
                     obj.UserId = model.UserId;
                     obj.LedgerKind = "Customer";
                     obj.Code = code;
+                    obj.BranchId = model.BranchId;
                     model.LedgerId = _Voucherservice.CreatePartialLedger(obj);
                 }
                 if (model.LedgerId > 0)
