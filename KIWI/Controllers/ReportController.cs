@@ -76,7 +76,7 @@ namespace KIWI.Controllers
         {
             int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            return View("~/Views/Report/StockReport.cshtml");//, _itemGroupService.GetStockReport(branchId,companyId));
+            return View("~/Views/Report/StockReport.cshtml", _itemGroupService.GetStockReport(branchId,companyId));
         }
         [HttpGet]
         public IActionResult SalesSummaryReport()

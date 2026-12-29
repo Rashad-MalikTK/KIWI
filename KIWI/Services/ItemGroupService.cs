@@ -885,7 +885,7 @@ namespace KIWI.Services
                 new SqlParameter("@CompanyId", SqlDbType.Int)          { Value = model.CompanyId },
                 new SqlParameter("@InvoiceNo", SqlDbType.NVarChar, 50) { Value = (object?)invoiceNo ?? DBNull.Value }
             };
-            return _dbHelper.ExecuteDataTable("SP_GetAllPayment",parameters);
+            return _dbHelper.ExecuteDataTable("SP_GetAllPayment", parameters);
         }
 
         public Ip_Payment GetPaymentById(long id)
@@ -957,7 +957,7 @@ namespace KIWI.Services
                 new SqlParameter("@CompanyId", SqlDbType.Int)          { Value = model.CompanyId },
                 new SqlParameter("@InvoiceNo", SqlDbType.NVarChar, 50) { Value = (object?)invoiceNo ?? DBNull.Value }
             };
-            return _dbHelper.ExecuteDataTable("SP_GetAllReciept",parameters);
+            return _dbHelper.ExecuteDataTable("SP_GetAllReciept", parameters);
         }
 
         public Ip_Receipt GetReceiptById(long id)
@@ -2056,6 +2056,38 @@ namespace KIWI.Services
 
             return report;
         }
+        #endregion
+
+        #region Stock report
+        public List<Ip_StockReport> GetStockReport(int branchId, int companyId)
+        {
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@branchId", branchId),
+                new SqlParameter("@companyId", companyId)
+            };
+
+            DataTable dt = _dbHelper.ExecuteDataTable("SP_GetStockReport", parameters);
+            List<Ip_StockReport> reportList = new List<Ip_StockReport>();
+
+            if (dt == null || dt.Rows.Count == 0)
+                return reportList;
+
+            int slNo = 1;
+            foreach (DataRow row in dt.Rows)
+            {
+                reportList.Add(new Ip_StockReport
+                {
+                    SlNo = slNo++,
+                    StockItemName = Convert.ToString(row["stock_item_name"]) ?? string.Empty,
+                    BoxNumber = Convert.ToString(row["Box_number"]) ?? string.Empty,
+                    TotalQty = row["Qty"] == DBNull.Value ? 0 : Convert.ToDecimal(row["Qty"])
+                });
+            }
+            return reportList;
+        }
+
+
         #endregion
     }
 }

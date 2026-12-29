@@ -186,6 +186,8 @@ namespace KIWI.Services
         List<Ip_PurchaseSummaryReport> GetPurchaseSummaryReport(DateTime fromDate, DateTime toDate, int branchId, int companyId);
         List<Ip_PurchaseInvoiceDetailReport> GetPurchaseInvoiceDetailsReport(long purchaseInvoiceMasterId);
         #endregion
-
+        #region Stock report
+        List<Ip_StockReport> GetStockReport(int branchId, int companyId);
+        #endregion
     }
 }
