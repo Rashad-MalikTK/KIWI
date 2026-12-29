@@ -235,9 +235,6 @@ namespace KIWI.Services
             return new SalesInvoiceTemplateSettingsModel
             {
                 SelectedTemplateId = Convert.ToInt32(row["SalesInvoiceTemplateId"]),
-                IncludeServiceCharges = Convert.ToBoolean(row["IncludeServiceCharges"]),
-                IncludeOtherServiceCharges = Convert.ToBoolean(row["IncludeOtherServiceCharges"]),
-                IncludeDiscount = Convert.ToBoolean(row["IncludeDiscount"]),
                 Templates = GetSalesInvoiceTemplates()
             };
         }
@@ -249,9 +246,6 @@ namespace KIWI.Services
                 new SqlParameter("@CompanyId", SqlDbType.Int) { Value = companyId },
                 new SqlParameter("@AdminUserId", SqlDbType.Int) { Value = adminUserId },
                 new SqlParameter("@TemplateId", SqlDbType.Int) { Value = model.SelectedTemplateId },
-                new SqlParameter("@IncludeServiceCharges", SqlDbType.Bit) { Value = model.IncludeServiceCharges },
-                new SqlParameter("@IncludeOtherServiceCharges", SqlDbType.Bit) { Value = model.IncludeOtherServiceCharges },
-                new SqlParameter("@IncludeDiscount", SqlDbType.Bit) { Value = model.IncludeDiscount }
             });
             return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
         }
