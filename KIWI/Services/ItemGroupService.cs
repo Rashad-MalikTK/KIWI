@@ -450,6 +450,7 @@ namespace KIWI.Services
                 new SqlParameter("@AccountNatureId", model.AccountNatureId),
                 new SqlParameter("@UserId", model.UserId),
                 new SqlParameter("@AccountGroupMasterId", model.AccountGroupMasterId),
+                new SqlParameter("@BranchId", model.BranchId),
             };
             object? result = _dbHelper.ExecuteScalar("SP_InsertAccountGroup", parameters);
             return Convert.ToInt32(result);

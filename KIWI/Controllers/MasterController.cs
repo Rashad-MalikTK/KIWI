@@ -730,18 +730,18 @@ namespace KIWI.Controllers
         {
             try
             {
-                int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+                input.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
                 int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
                 input.UserId = HttpContext.Session.GetInt32("UserId") ?? 0;
                 int result = _itemGroupService.CreateAccountGroup(input);
                 if (result > 0)
                 {
-                    DataTable data = _itemGroupService.GetAllAccountGroup(branchId, companyId);
+                    DataTable data = _itemGroupService.GetAllAccountGroup(input.BranchId, companyId);
                     TempData["SuccessMessage"] = "Account Group created.";
                     return View("~/Views/Master/AccountGroup.cshtml", data);
                 }
                 TempData["ErrorMessage"] = "Could not create Account Group.";
-                DataTable existing = _itemGroupService.GetAllAccountGroup(branchId, companyId);
+                DataTable existing = _itemGroupService.GetAllAccountGroup(input.BranchId, companyId);
                 return View("~/Views/Master/AccountGroup.cshtml", existing);
             }
             catch (Exception)

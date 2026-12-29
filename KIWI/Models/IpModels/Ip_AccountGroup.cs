@@ -9,5 +9,6 @@
         public DateTime CreatedDate { get; set; }
         public int UserId { get; set; }
         public int AccountGroupMasterId { get; set; }
+        public int BranchId { get; set; }
     }
 }
