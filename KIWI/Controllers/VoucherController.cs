@@ -869,11 +869,11 @@ namespace KIWI.Controllers
         [HttpGet]
         public IActionResult PrintSalesInvoice(long id)
         {
-            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
-            if (companyId <= 0)
+            int branchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            if (branchId <= 0)
                 return Forbid();
 
-            SalesInvoicePrintModel? model = _saasManagementService.GetSalesInvoicePrint(companyId, id);
+            SalesInvoicePrintModel? model = _saasManagementService.GetSalesInvoicePrint(branchId, id);
             if (model == null)
                 return NotFound();
 
@@ -1106,145 +1106,167 @@ namespace KIWI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult CreateSalesInvoice(Ip_SalesInvoice model)
         {
-            model.UserId = HttpContext.Session.GetInt32("UserId") ?? 0;
-            model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
-
-            if (model.LedgerId == 0)
+            try
             {
-                string code = _Voucherservice.GenerateLedgerCode();
-                SRVC_PartialLedgerCreate_Model obj = new SRVC_PartialLedgerCreate_Model();
-                obj.NewLedgerName = model.NewLedgerName;
-                obj.NewLedgerPhone = model.NewLedgerPhone;
-                obj.UserId = model.UserId;
-                obj.LedgerKind = "Customer";
-                obj.Code = code;
-                model.LedgerId = _Voucherservice.CreatePartialLedger(obj);
-            }
-            if (model.LedgerId>0)
-            {
-                model.InvoiceNumber = _Voucherservice.GenerateInvoiceNumber(model.BranchId, "SI");
-                model.VoucherDate = DateTime.Now;
+                model.UserId = HttpContext.Session.GetInt32("UserId") ?? 0;
+                model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
 
-                var voucher = new Ip_PurchaseInvoice
+                if (model.LedgerId == 0)
                 {
-                    InvoiceNumber = model.InvoiceNumber,
-                    VoucherTypeId = model.VoucherTypeId,
-                    LedgerId = model.LedgerId,
-                    TotalAmount = model.TotalAmount,
-                    TotalQty = model.TotalQty,
-                    VoucherDate = model.VoucherDate,
-                    UserId = model.UserId,
-                    BranchId = model.BranchId,
-                    RoundOff = model.RoundOff,
-                    PaymentMode = model.PaymentMode,
-                    PaymentLedgerId = model.PaymentLedgerId,
-                    PaymentAmount = model.PaymentAmount,
-                };
-
-                model.VoucherMasterId = _Voucherservice.CreateVoucherMaster(voucher);
-                if (model.VoucherMasterId > 0)
+                    string code = _Voucherservice.GenerateLedgerCode();
+                    SRVC_PartialLedgerCreate_Model obj = new SRVC_PartialLedgerCreate_Model();
+                    obj.NewLedgerName = model.NewLedgerName;
+                    obj.NewLedgerPhone = model.NewLedgerPhone;
+                    obj.UserId = model.UserId;
+                    obj.LedgerKind = "Customer";
+                    obj.Code = code;
+                    model.LedgerId = _Voucherservice.CreatePartialLedger(obj);
+                }
+                if (model.LedgerId > 0)
                 {
-                    model.SalesInvoiceMasterId = _Voucherservice.CreateSalesInvoiceMaster(model);
+                    model.InvoiceNumber = _Voucherservice.GenerateInvoiceNumber(model.BranchId, "SI");
+                    model.VoucherDate = DateTime.Now;
 
-                    foreach (var item in model.SalesInvoiceDetails ?? new List<Ip_SalesInvoiceDetails>())
+                    var voucher = new Ip_PurchaseInvoice
                     {
-                        item.SalesInvoiceDetailsId = _Voucherservice.CreateSalesInvoiceDetails(item, model.SalesInvoiceMasterId, model.UserId);
-                    }
+                        InvoiceNumber = model.InvoiceNumber,
+                        VoucherTypeId = model.VoucherTypeId,
+                        LedgerId = model.LedgerId,
+                        TotalAmount = model.TotalAmount,
+                        TotalQty = model.TotalQty,
+                        VoucherDate = model.VoucherDate,
+                        UserId = model.UserId,
+                        BranchId = model.BranchId,
+                        RoundOff = model.RoundOff,
+                        PaymentMode = model.PaymentMode,
+                        PaymentLedgerId = model.PaymentLedgerId,
+                        PaymentAmount = model.PaymentAmount,
+                    };
 
-                    SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
+                    model.VoucherMasterId = _Voucherservice.CreateVoucherMaster(voucher);
+                    if (model.VoucherMasterId > 0)
+                    {
+                        model.SalesInvoiceMasterId = _Voucherservice.CreateSalesInvoiceMaster(model);
 
-                    #region Accounttransaction
-                    List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
-                    if (model.TotalAmount > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = model.LedgerId;
-                        finobj.Credit = 0;
-                        finobj.Debit = model.TotalAmount;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
-                    if (model.TotalAmount > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = obj.VoucherAccountLedgerId;
-                        finobj.Credit = model.TotalAmount;
-                        finobj.Debit = 0;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
-                    if (model.RoundOff > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = model.LedgerId;
-                        finobj.Credit = model.RoundOff;
-                        finobj.Debit = 0;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
-                    if (model.RoundOff > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = obj.RoundOffLedgerId;
-                        finobj.Credit = 0;
-                        finobj.Debit = model.RoundOff;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
-                    if (model.PaymentAmount > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = model.LedgerId;
-                        finobj.Credit = model.PaymentAmount;
-                        finobj.Debit = 0;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
-                    if (model.PaymentAmount > 0)
-                    {
-                        Ip_FinanceEntry finobj = new Ip_FinanceEntry();
-                        finobj.VoucherMasterId = model.VoucherMasterId;
-                        finobj.VoucherTypeId = model.VoucherTypeId;
-                        finobj.BranchId = model.BranchId;
-                        finobj.DeleteStatus = 0;
-                        finobj.LedgerId = model.PaymentLedgerId;
-                        finobj.Credit = 0;
-                        finobj.Debit = model.PaymentAmount;
-                        finobj.UserId = model.UserId;
-                        objfin.Add(finobj);
-                    }
-                    if (objfin.Count > 0)
-                    {
-                        foreach (var item in objfin)
+                        foreach (var item in model.SalesInvoiceDetails ?? new List<Ip_SalesInvoiceDetails>())
                         {
-                            long AccountpostingId = _Voucherservice.CreateAccountLedgerPosting(item);
+                            item.SalesInvoiceDetailsId = _Voucherservice.CreateSalesInvoiceDetails(item, model.SalesInvoiceMasterId, model.UserId);
                         }
-                    }
-                    #endregion
-                } 
-            }
 
-            return RedirectToAction(nameof(SalesInvoice));
+                        SRVC_GetVoucherTypeLedgers_Model obj = _Voucherservice.GetVoucherTypeLedgersById(model.VoucherTypeId);
+
+                        #region Accounttransaction
+                        List<Ip_FinanceEntry> objfin = new List<Ip_FinanceEntry>();
+                        if (model.TotalAmount > 0)
+                        {
+                            Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                            finobj.VoucherMasterId = model.VoucherMasterId;
+                            finobj.VoucherTypeId = model.VoucherTypeId;
+                            finobj.BranchId = model.BranchId;
+                            finobj.DeleteStatus = 0;
+                            finobj.LedgerId = model.LedgerId;
+                            finobj.Credit = 0;
+                            finobj.Debit = model.TotalAmount;
+                            finobj.UserId = model.UserId;
+                            objfin.Add(finobj);
+                        }
+                        if (model.TotalAmount > 0)
+                        {
+                            Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                            finobj.VoucherMasterId = model.VoucherMasterId;
+                            finobj.VoucherTypeId = model.VoucherTypeId;
+                            finobj.BranchId = model.BranchId;
+                            finobj.DeleteStatus = 0;
+                            finobj.LedgerId = obj.VoucherAccountLedgerId;
+                            finobj.Credit = model.TotalAmount;
+                            finobj.Debit = 0;
+                            finobj.UserId = model.UserId;
+                            objfin.Add(finobj);
+                        }
+                        if (model.RoundOff > 0)
+                        {
+                            Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                            finobj.VoucherMasterId = model.VoucherMasterId;
+                            finobj.VoucherTypeId = model.VoucherTypeId;
+                            finobj.BranchId = model.BranchId;
+                            finobj.DeleteStatus = 0;
+                            finobj.LedgerId = model.LedgerId;
+                            finobj.Credit = model.RoundOff;
+                            finobj.Debit = 0;
+                            finobj.UserId = model.UserId;
+                            objfin.Add(finobj);
+                        }
+                        if (model.RoundOff > 0)
+                        {
+                            Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                            finobj.VoucherMasterId = model.VoucherMasterId;
+                            finobj.VoucherTypeId = model.VoucherTypeId;
+                            finobj.BranchId = model.BranchId;
+                            finobj.DeleteStatus = 0;
+                            finobj.LedgerId = obj.RoundOffLedgerId;
+                            finobj.Credit = 0;
+                            finobj.Debit = model.RoundOff;
+                            finobj.UserId = model.UserId;
+                            objfin.Add(finobj);
+                        }
+                        if (model.PaymentAmount > 0)
+                        {
+                            Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                            finobj.VoucherMasterId = model.VoucherMasterId;
+                            finobj.VoucherTypeId = model.VoucherTypeId;
+                            finobj.BranchId = model.BranchId;
+                            finobj.DeleteStatus = 0;
+                            finobj.LedgerId = model.LedgerId;
+                            finobj.Credit = model.PaymentAmount;
+                            finobj.Debit = 0;
+                            finobj.UserId = model.UserId;
+                            objfin.Add(finobj);
+                        }
+                        if (model.PaymentAmount > 0)
+                        {
+                            Ip_FinanceEntry finobj = new Ip_FinanceEntry();
+                            finobj.VoucherMasterId = model.VoucherMasterId;
+                            finobj.VoucherTypeId = model.VoucherTypeId;
+                            finobj.BranchId = model.BranchId;
+                            finobj.DeleteStatus = 0;
+                            finobj.LedgerId = model.PaymentLedgerId;
+                            finobj.Credit = 0;
+                            finobj.Debit = model.PaymentAmount;
+                            finobj.UserId = model.UserId;
+                            objfin.Add(finobj);
+                        }
+                        if (objfin.Count > 0)
+                        {
+                            foreach (var item in objfin)
+                            {
+                                long AccountpostingId = _Voucherservice.CreateAccountLedgerPosting(item);
+                            }
+                        }
+                        #endregion
+                    }
+                }
+
+                if (model.SalesInvoiceMasterId > 0)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        salesInvoiceMasterId = model.SalesInvoiceMasterId,
+                        invoiceNumber = model.InvoiceNumber
+                    });
+                }
+
+                return Json(new { success = false, message = "The sales invoice could not be saved." });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                return Json(new
+                {
+                    success = false,
+                    message = "Error while saving. Part of the invoice may be saved, so check the list before trying again."
+                });
+            }
         }
         #endregion
 

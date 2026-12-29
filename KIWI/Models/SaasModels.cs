@@ -150,22 +150,20 @@ namespace KIWI.Models
         public string CustomerAddress { get; set; } = string.Empty;
         public string InvoiceNumber { get; set; } = string.Empty;
         public DateTime InvoiceDate { get; set; }
-        public decimal TotalServiceCharge { get; set; }
-        public decimal TotalOtherServiceCharge { get; set; }
-        public decimal TotalDiscount { get; set; }
-        public bool IncludeServiceCharges { get; set; }
-        public bool IncludeOtherServiceCharges { get; set; }
-        public bool IncludeDiscount { get; set; }
-        public decimal Subtotal { get; set; }
+        public decimal TotalQty { get; set; }
+        public decimal RoundOff { get; set; }
         public decimal Total { get; set; }
-        public List<SalesInvoicePrintLine> Lines { get; set; } = new();
+        public string PaymentMode { get; set; } = string.Empty;
+        public decimal PaymentAmount { get; set; }
+        public List<SalesInvoicePrintLine> Lines { get; } = new();
     }
 
     public class SalesInvoicePrintLine
     {
         public string Description { get; set; } = string.Empty;
-        public string Details { get; set; } = string.Empty;
-        public decimal Quantity { get; set; } = 1;
+        public string Colour { get; set; } = string.Empty;
+        public string BoxNumber { get; set; } = string.Empty;
+        public decimal Quantity { get; set; }
         public decimal Rate { get; set; }
         public decimal Amount { get; set; }
     }

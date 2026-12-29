@@ -22,6 +22,6 @@ namespace KIWI.Services
         List<SalesInvoiceTemplateOption> GetSalesInvoiceTemplates();
         SalesInvoiceTemplateSettingsModel GetCompanySalesInvoiceTemplateSettings(int companyId);
         int SaveCompanySalesInvoiceTemplate(int companyId, int adminUserId, SalesInvoiceTemplateSettingsModel model);
-        SalesInvoicePrintModel? GetSalesInvoicePrint(int companyId, long invoiceId);
+        SalesInvoicePrintModel? GetSalesInvoicePrint(int Branchid, long invoiceId);
     }
 }

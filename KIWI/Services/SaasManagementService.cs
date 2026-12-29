@@ -250,45 +250,46 @@ namespace KIWI.Services
             return result == null || result == DBNull.Value ? 0 : Convert.ToInt32(result);
         }
 
-        public SalesInvoicePrintModel? GetSalesInvoicePrint(int companyId, long invoiceId)
+        public SalesInvoicePrintModel? GetSalesInvoicePrint(int branchId, long invoiceId)
         {
-            DataTable data = _dbHelper.ExecuteDataTable("SP_Saas_GetSalesInvoicePrint", new[]
+            DataTable data = _dbHelper.ExecuteDataTable("SP_GetSalesInvoicePrint", new[]
             {
-                new SqlParameter("@CompanyId", SqlDbType.Int) { Value = companyId },
-                new SqlParameter("@InvoiceId", SqlDbType.BigInt) { Value = invoiceId }
-            });
+        new SqlParameter("@BranchId", SqlDbType.Int) { Value = branchId },
+        new SqlParameter("@InvoiceId", SqlDbType.BigInt) { Value = invoiceId }
+    });
             if (data.Rows.Count == 0) return null;
+
+            static string Text(DataRow r, string c) => Convert.ToString(r[c]) ?? string.Empty;
+            static decimal Number(DataRow r, string c) => r[c] == DBNull.Value ? 0m : Convert.ToDecimal(r[c]);
 
             DataRow first = data.Rows[0];
             var model = new SalesInvoicePrintModel
             {
-                TemplateName = Convert.ToString(first["TemplateName"]) ?? string.Empty,
-                CompanyName = Convert.ToString(first["CompanyName"]) ?? string.Empty,
-                LogoPath = Convert.ToString(first["LogoPath"]) ?? string.Empty,
-                BranchAddress = Convert.ToString(first["BranchAddress"]) ?? string.Empty,
-                CustomerName = Convert.ToString(first["CustomerName"]) ?? string.Empty,
-                CustomerAddress = Convert.ToString(first["CustomerAddress"]) ?? string.Empty,
-                InvoiceNumber = Convert.ToString(first["InvoiceNumber"]) ?? string.Empty,
+                TemplateName = Text(first, "TemplateName"),
+                CompanyName = Text(first, "CompanyName"),
+                LogoPath = Text(first, "LogoPath"),
+                BranchAddress = Text(first, "BranchAddress"),
+                CustomerName = Text(first, "CustomerName"),
+                CustomerAddress = Text(first, "CustomerAddress"),
+                InvoiceNumber = Text(first, "InvoiceNumber"),
                 InvoiceDate = first["InvoiceDate"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(first["InvoiceDate"]),
-                TotalServiceCharge = first["TotalServiceCharge"] == DBNull.Value ? 0m : Convert.ToDecimal(first["TotalServiceCharge"]),
-                TotalOtherServiceCharge = first["TotalOtherServiceCharge"] == DBNull.Value ? 0m : Convert.ToDecimal(first["TotalOtherServiceCharge"]),
-                TotalDiscount = first["TotalDiscount"] == DBNull.Value ? 0m : Convert.ToDecimal(first["TotalDiscount"]),
-                IncludeServiceCharges = first["IncludeServiceCharges"] != DBNull.Value && Convert.ToBoolean(first["IncludeServiceCharges"]),
-                IncludeOtherServiceCharges = first["IncludeOtherServiceCharges"] != DBNull.Value && Convert.ToBoolean(first["IncludeOtherServiceCharges"]),
-                IncludeDiscount = first["IncludeDiscount"] != DBNull.Value && Convert.ToBoolean(first["IncludeDiscount"]),
-                Subtotal = first["Subtotal"] == DBNull.Value ? 0m : Convert.ToDecimal(first["Subtotal"]),
-                Total = first["Total"] == DBNull.Value ? 0m : Convert.ToDecimal(first["Total"])
+                TotalQty = Number(first, "TotalQty"),
+                RoundOff = Number(first, "RoundOff"),
+                Total = Number(first, "Total"),
+                PaymentMode = Text(first, "PaymentMode"),
+                PaymentAmount = Number(first, "PaymentAmount")
             };
 
             foreach (DataRow row in data.Rows)
             {
                 model.Lines.Add(new SalesInvoicePrintLine
                 {
-                    Description = Convert.ToString(row["Description"]) ?? string.Empty,
-                    Details = Convert.ToString(row["Details"]) ?? string.Empty,
-                    Quantity = Convert.ToDecimal(row["Quantity"]),
-                    Rate = Convert.ToDecimal(row["Rate"]),
-                    Amount = Convert.ToDecimal(row["Amount"])
+                    Description = Text(row, "Description"),
+                    Colour = Text(row, "Colour"),
+                    BoxNumber = Text(row, "BoxNumber"),
+                    Quantity = Number(row, "Quantity"),
+                    Rate = Number(row, "Rate"),
+                    Amount = Number(row, "Amount")
                 });
             }
             return model;

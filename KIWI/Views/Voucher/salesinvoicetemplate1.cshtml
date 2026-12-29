@@ -3,6 +3,8 @@
 @{
     Layout = null;
     ViewData["Title"] = "Sales Invoice " + Model.InvoiceNumber;
+    var subtotal = Model.Total - Model.RoundOff;
+    var balance = Model.Total - Model.PaymentAmount;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -11,51 +13,267 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"]</title>
     <style>
-        :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #172033; }
-        * { box-sizing: border-box; }
-        body { margin: 0; background: #edeef1; }
-        .toolbar { max-width: 900px; margin: 20px auto 12px; text-align: right; }
-        .toolbar button { border: 0; border-radius: 5px; background: #1d4ed8; color: white; padding: 10px 18px; font-size: 14px; cursor: pointer; }
-        .invoice { max-width: 900px; min-height: 1050px; margin: 0 auto 24px; padding: 48px 56px; background: #fff; box-shadow: 0 2px 14px #00000014; }
-        .business { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; }
-        .logo { width: 150px; max-height: 105px; object-fit: contain; object-position: left top; }
-        .business-info { margin-left: auto; text-align: right; }
-        .business-info h1 { margin: 0 0 8px; color: #1d4ed8; font-size: 23px; }
-        .business-info p { margin: 3px 0; color: #626770; font-size: 13px; white-space: pre-line; }
-        .invoice-title { margin: 34px 0 22px; color: #1d4ed8; text-align: center; font-size: 26px; letter-spacing: 3px; }
-        .summary { display: flex; justify-content: space-between; gap: 28px; padding: 18px 0; border-top: 1px solid #dcdfe5; border-bottom: 1px solid #dcdfe5; }
-        .customer h2, .invoice-meta h2 { margin: 0 0 8px; color: #7a7f89; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
-        .customer strong { display: block; margin-bottom: 5px; font-size: 14px; }
-        .customer address { margin: 0; color: #626770; font-size: 13px; font-style: normal; white-space: pre-line; }
-        .invoice-meta { min-width: 220px; text-align: right; }
-        .invoice-meta p { display: flex; justify-content: space-between; gap: 20px; margin: 5px 0; font-size: 13px; }
-        .invoice-meta span { color: #626770; }
-        table { width: 100%; margin-top: 28px; border-collapse: collapse; }
-        thead { background: #1d4ed8; color: #fff; }
-        th { padding: 12px 10px; font-size: 12px; font-weight: 600; text-align: left; }
-        td { padding: 13px 10px; border-bottom: 1px solid #e3e5e9; font-size: 13px; vertical-align: top; }
-        .right { text-align: right; white-space: nowrap; }
-        .item-name { display: block; font-weight: 600; }
-        .item-details { display: block; margin-top: 4px; color: #717680; font-size: 11px; }
-        .totals { width: 310px; margin: 24px 0 0 auto; }
-        .totals p { display: flex; justify-content: space-between; gap: 24px; margin: 0; padding: 7px 0; color: #475467; font-size: 13px; }
-        .totals .grand-total { margin-top: 5px; padding-top: 12px; border-top: 1px solid #b9bec9; color: #1d4ed8; font-size: 16px; font-weight: 700; }
-        .footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #dcdfe5; color: #717680; text-align: center; font-size: 12px; }
-        @@media print {
-            @@page { size: A4; margin: 12mm; }
-            body { background: #fff; }
-            .toolbar { display: none; }
-            .invoice { width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
-            thead { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        :root {
+            color-scheme: light;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #172033;
         }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #edeef1;
+        }
+
+        .toolbar {
+            max-width: 900px;
+            margin: 20px auto 12px;
+            text-align: right;
+        }
+
+            .toolbar button {
+                border: 0;
+                border-radius: 5px;
+                background: #1d4ed8;
+                color: white;
+                padding: 10px 18px;
+                font-size: 14px;
+                cursor: pointer;
+            }
+
+        .invoice {
+            max-width: 900px;
+            min-height: 1050px;
+            margin: 0 auto 24px;
+            padding: 48px 56px;
+            background: #fff;
+            box-shadow: 0 2px 14px #00000014;
+        }
+
+        .business {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 28px;
+        }
+
+        .logo {
+            width: 150px;
+            max-height: 105px;
+            object-fit: contain;
+            object-position: left top;
+        }
+
+        .business-info {
+            margin-left: auto;
+            text-align: right;
+        }
+
+            .business-info h1 {
+                margin: 0 0 8px;
+                color: #1d4ed8;
+                font-size: 23px;
+            }
+
+            .business-info p {
+                margin: 3px 0;
+                color: #626770;
+                font-size: 13px;
+                white-space: pre-line;
+            }
+
+        .invoice-title {
+            margin: 34px 0 22px;
+            color: #1d4ed8;
+            text-align: center;
+            font-size: 26px;
+            letter-spacing: 3px;
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            gap: 28px;
+            padding: 18px 0;
+            border-top: 1px solid #dcdfe5;
+            border-bottom: 1px solid #dcdfe5;
+        }
+
+        .customer h2, .invoice-meta h2 {
+            margin: 0 0 8px;
+            color: #7a7f89;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .customer strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .customer address {
+            margin: 0;
+            color: #626770;
+            font-size: 13px;
+            font-style: normal;
+            white-space: pre-line;
+        }
+
+        .invoice-meta {
+            min-width: 220px;
+            text-align: right;
+        }
+
+            .invoice-meta p {
+                display: flex;
+                justify-content: space-between;
+                gap: 20px;
+                margin: 5px 0;
+                font-size: 13px;
+            }
+
+            .invoice-meta span {
+                color: #626770;
+            }
+
+        table {
+            width: 100%;
+            margin-top: 28px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        th {
+            padding: 12px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e3e5e9;
+            font-size: 13px;
+            vertical-align: top;
+        }
+
+        .right {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .item-name {
+            display: block;
+            font-weight: 600;
+        }
+
+        .item-details {
+            display: block;
+            margin-top: 4px;
+            color: #717680;
+            font-size: 11px;
+        }
+
+        .totals {
+            width: 310px;
+            margin: 24px 0 0 auto;
+        }
+
+            .totals p {
+                display: flex;
+                justify-content: space-between;
+                gap: 24px;
+                margin: 0;
+                padding: 7px 0;
+                color: #475467;
+                font-size: 13px;
+            }
+
+            .totals .grand-total {
+                margin-top: 5px;
+                padding-top: 12px;
+                border-top: 1px solid #b9bec9;
+                color: #1d4ed8;
+                font-size: 16px;
+                font-weight: 700;
+            }
+
+        .footer {
+            margin-top: 60px;
+            padding-top: 16px;
+            border-top: 1px solid #dcdfe5;
+            color: #717680;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        @@media print {
+            @@page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .toolbar {
+                display: none;
+            }
+
+            .invoice {
+                width: auto;
+                max-width: none;
+                min-height: 0;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            thead {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+
         @@media screen and (max-width: 640px) {
-            .invoice { min-height: 0; padding: 28px 20px; }
-            .business { gap: 14px; }
-            .logo { width: 95px; }
-            .business-info h1 { font-size: 18px; }
-            .summary { gap: 14px; }
-            .invoice-meta { min-width: 170px; }
-            table { font-size: 12px; }
+            .invoice {
+                min-height: 0;
+                padding: 28px 20px;
+            }
+
+            .business {
+                gap: 14px;
+            }
+
+            .logo {
+                width: 95px;
+            }
+
+            .business-info h1 {
+                font-size: 18px;
+            }
+
+            .summary {
+                gap: 14px;
+            }
+
+            .invoice-meta {
+                min-width: 170px;
+            }
+
+            table {
+                font-size: 12px;
+            }
         }
     </style>
 </head>
@@ -114,13 +332,18 @@
                 @for (int i = 0; i < Model.Lines.Count; i++)
                 {
                     var line = Model.Lines[i];
+                    var details = string.Join(" / ", new[]
+                    {
+                        line.Colour,
+                        string.IsNullOrWhiteSpace(line.BoxNumber) ? "" : "Box " + line.BoxNumber
+                    }.Where(x => !string.IsNullOrWhiteSpace(x)));
                     <tr>
                         <td>@(i + 1)</td>
                         <td>
                             <span class="item-name">@line.Description</span>
-                            @if (!string.IsNullOrWhiteSpace(line.Details))
+                            @if (details != "")
                             {
-                                <span class="item-details">@line.Details</span>
+                                <span class="item-details">@details</span>
                             }
                         </td>
                         <td class="right">@line.Quantity.ToString("0.##")</td>
@@ -132,26 +355,27 @@
         </table>
 
         <section class="totals">
-            <p><span>Subtotal</span><strong>@Model.Subtotal.ToString("N2")</strong></p>
-            @if (Model.IncludeServiceCharges && Model.TotalServiceCharge != 0)
+            <p><span>Total Qty</span><strong>@Model.TotalQty.ToString("0.##")</strong></p>
+            <p><span>Subtotal</span><strong>@subtotal.ToString("N2")</strong></p>
+            @if (Model.RoundOff != 0)
             {
-                <p><span>Service Charges</span><strong>@Model.TotalServiceCharge.ToString("N2")</strong></p>
+                <p><span>Round Off</span><strong>@Model.RoundOff.ToString("N2")</strong></p>
             }
-            @if (Model.IncludeOtherServiceCharges && Model.TotalOtherServiceCharge != 0)
+            <p class="grand-total"><span>Total</span><strong>@Model.Total.ToString("N2")</strong></p>
+            @if (Model.PaymentAmount > 0)
             {
-                <p><span>Other Service Charges</span><strong>@Model.TotalOtherServiceCharge.ToString("N2")</strong></p>
-            }
-            @if (Model.IncludeDiscount && Model.TotalDiscount != 0)
-            {
-                <p><span>Discount</span><strong>-@Model.TotalDiscount.ToString("N2")</strong></p>
-            }
-            @if (Model.IncludeServiceCharges || Model.IncludeOtherServiceCharges || Model.IncludeDiscount)
-            {
-                <p class="grand-total"><span>Total</span><strong>@Model.Total.ToString("N2")</strong></p>
+                <p><span>Received (@Model.PaymentMode)</span><strong>@Model.PaymentAmount.ToString("N2")</strong></p>
+                <p><span>@(balance < 0 ? "Excess Received" : "Balance Due")</span><strong>@Math.Abs(balance).ToString("N2")</strong></p>
             }
         </section>
 
         <footer class="footer">Thank you for your business.</footer>
     </main>
+    <script>
+        // open the print dialog when reached from the Print invoice button
+        window.addEventListener("load", function () {
+            if (new URLSearchParams(location.search).has("autoprint")) window.print();
+        });
+    </script>
 </body>
 </html>
