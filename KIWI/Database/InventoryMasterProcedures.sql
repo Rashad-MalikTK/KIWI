@@ -4087,12 +4087,10 @@ VALUES
 -- ================= REPORT (1 row each) =================
 (61,'Ledger Report',            'Report', ''),
 (62,'Detailed Ledger Report',   'Report', ''),
-(63,'Barcode Tracking Report',  'Report', ''),
-(64,'Stock Report',             'Report', ''),
-(65,'Sales Summary Report',     'Report', ''),
-(66,'Purchase Summary Report',  'Report', ''),
-(67,'Profit and Loss Report',   'Report', ''),
-(68,'Outward Report',   'Report', '');
+(63,'Stock Report',             'Report', ''),
+(64,'Sales Summary Report',     'Report', ''),
+(65,'Purchase Summary Report',  'Report', ''),
+(66,'Profit and Loss Report',   'Report', '');
 
 GO
 CREATE PROCEDURE dbo.SP_Damage_GetAll

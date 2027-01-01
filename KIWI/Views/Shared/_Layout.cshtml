@@ -50,7 +50,7 @@
     bool showInventory = CanAny("Item Group", "Item", "Size", "Colour", "Design Style");
     bool showMaster = showAccounts || showInventory;
     bool showBilling = CanAny("Sales Invoice", "Purchase Invoice", "Sales Return", "Purchase Return", "Receipt", "Payment");
-    bool showReports = CanAny("Ledger Report", "Detailed Ledger Report", "Barcode Tracking Report", "Stock Report", "Outward Report",
+    bool showReports = CanAny("Ledger Report", "Detailed Ledger Report", "Stock Report",
                                 "Sales Summary Report", "Purchase Summary Report", "Profit and Loss Report");
 
     // returns "active" when the current action is one of the given actions
@@ -1105,28 +1105,11 @@
                                     <i class="bi bi-list-ul"></i> Detailed Ledger Report
                                 </a>
                             }
-
-                            @if (Can("Barcode Tracking Report"))
-                            {
-                                <a asp-controller="Report" asp-action="BarcodeTrackingReport"
-                                   class="submenu-link @(reportOpen && actionName.Equals("BarcodeTrackingReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                                    <i class="bi bi-list-ul"></i> Barcode Tracking Report
-                                </a>
-                            }
-
                             @if (Can("Stock Report"))
                             {
                                 <a asp-controller="Report" asp-action="StockReport"
                                    class="submenu-link @(reportOpen && actionName.Equals("StockReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
                                     <i class="bi bi-box-seam"></i> Stock Report
-                                </a>
-                            }
-
-                            @if (Can("Outward Report") || isAdmin || isSuperAdmin)
-                            {
-                                <a asp-controller="Report" asp-action="OutwardReport"
-                                   class="submenu-link @(reportOpen && actionName.Equals("OutwardReport", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
-                                    <i class="bi bi-box-arrow-up-right"></i> Outward Report
                                 </a>
                             }
 
