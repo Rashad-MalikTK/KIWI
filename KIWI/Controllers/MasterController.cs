@@ -287,7 +287,9 @@ namespace KIWI.Controllers
         [HttpGet]
         public IActionResult CreateItem()
         {
-            ViewBag.ItemGroups = LoadItemGroups();
+            int CompanyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            int BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            ViewBag.ItemGroups = LoadItemGroups(CompanyId,BranchId);
             return View("~/Views/Master/CreateItem.cshtml", new Ip_ItemStock
             {
                 IsActive = true
@@ -298,9 +300,11 @@ namespace KIWI.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult CreateItem(Ip_ItemStock model)
         {
+            int CompanyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            int BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             if (!ModelState.IsValid)
             {
-                ViewBag.ItemGroups = LoadItemGroups();
+                ViewBag.ItemGroups = LoadItemGroups(CompanyId, BranchId);
                 return View("~/Views/Master/CreateItem.cshtml", model);
             }
 
@@ -312,7 +316,7 @@ namespace KIWI.Controllers
             if (result <= 0)
             {
                 TempData["ErrorMessage"] = "Could not create the item.";
-                ViewBag.ItemGroups = LoadItemGroups();
+                ViewBag.ItemGroups = LoadItemGroups(CompanyId, BranchId);
                 return View("~/Views/Master/CreateItem.cshtml", model);
             }
 
@@ -329,7 +333,8 @@ namespace KIWI.Controllers
                 TempData["ErrorMessage"] = "You have no permission to update this item.";
                 return RedirectToAction(nameof(Item));
             }
-
+            int CompanyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            int BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             Ip_ItemStock model = _itemGroupService.GetStockItemById(id);
             if (model == null)
             {
@@ -337,7 +342,7 @@ namespace KIWI.Controllers
                 return RedirectToAction(nameof(Item));
             }
 
-            ViewBag.ItemGroups = LoadItemGroups();
+            ViewBag.ItemGroups = LoadItemGroups(CompanyId, BranchId);
             return View("~/Views/Master/EditItem.cshtml", model);
         }
 
@@ -347,10 +352,11 @@ namespace KIWI.Controllers
         {
             if (HttpContext.Session.GetInt32("UserId") == null)
                 return RedirectToAction("Login", "Account");
-
+            int CompanyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            int BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             if (!ModelState.IsValid)
             {
-                ViewBag.ItemGroups = LoadItemGroups();
+                ViewBag.ItemGroups = LoadItemGroups(CompanyId, BranchId);
                 return View("~/Views/Master/EditItem.cshtml", model);
             }
 
@@ -363,14 +369,14 @@ namespace KIWI.Controllers
             }
 
             TempData["ErrorMessage"] = "Could not update the item.";
-            ViewBag.ItemGroups = LoadItemGroups();
+            ViewBag.ItemGroups = LoadItemGroups(CompanyId, BranchId);
             return View("~/Views/Master/EditItem.cshtml", model);
         }
 
-        private List<SelectListItem> LoadItemGroups()
+        private List<SelectListItem> LoadItemGroups(int companyId, int branchId)
         {
             var list = new List<SelectListItem>();
-            DataTable data = _itemGroupService.GetAll();
+            DataTable data = _itemGroupService.GetAll(companyId, branchId);
 
             if (data == null)
             {
@@ -448,6 +454,8 @@ namespace KIWI.Controllers
         [HttpGet]
         public IActionResult CreateVoucherType()
         {
+            int BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
             ViewBag.VoucherTypeMasters = new List<SelectListItem>
                 {
                     new SelectListItem { Value = "1", Text = "Sales Invoice" },
@@ -458,9 +466,8 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "6", Text = "Receipt" },
                     new SelectListItem { Value = "7", Text = "Damage" },
                 };
-            ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
-            // ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
-            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
+            ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers(companyId, BranchId));
+            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers(companyId, BranchId));
             return View("~/Views/Master/CreateVoucherType.cshtml");
         }
         [HttpPost]
@@ -493,7 +500,8 @@ namespace KIWI.Controllers
             }
             if (HttpContext.Session.GetInt32("UserId") == null)
                 return RedirectToAction("Login", "Account");
-
+            int CompanyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            int BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             var model = _itemGroupService.GetVoucherTypeById(id);
             if (model == null)
             {
@@ -511,9 +519,8 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "6", Text = "Receipt" },
                     new SelectListItem { Value = "7", Text = "Damage" },
                 };
-            ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
-            //ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
-            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
+            ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers(CompanyId, BranchId));
+            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers(CompanyId, BranchId));
             return View("~/Views/Master/EditVoucherType.cshtml", model);
         }
 
@@ -522,7 +529,8 @@ namespace KIWI.Controllers
         {
             if (HttpContext.Session.GetInt32("UserId") == null)
                 return RedirectToAction("Login", "Account");
-
+            int CompanyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            int BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
             if (!ModelState.IsValid)
             {
                 ViewBag.VoucherTypeMasters = new List<SelectListItem>
@@ -535,11 +543,8 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "6", Text = "Receipt" },
                     new SelectListItem { Value = "7", Text = "Damage" },
                 };
-                ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
-                ViewBag.ServiceLedgers = ToSelectList(_itemGroupService.GetServiceAccountLedgers());
-                ViewBag.OtherServiceLedgers = ToSelectList(_itemGroupService.GetOtherServiceAccountLedgers());
-                ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
-                ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetRoundOffAccountLedgers());
+                ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers(CompanyId, BranchId));
+                ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers(CompanyId, BranchId));
                 return View("~/Views/Master/EditVoucherType.cshtml", input);
             }
 
@@ -561,11 +566,8 @@ namespace KIWI.Controllers
                     new SelectListItem { Value = "6", Text = "Receipt" },
                     new SelectListItem { Value = "7", Text = "Damage" },
                 };
-            ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers());
-            ViewBag.ServiceLedgers = ToSelectList(_itemGroupService.GetServiceAccountLedgers());
-            ViewBag.OtherServiceLedgers = ToSelectList(_itemGroupService.GetOtherServiceAccountLedgers());
-            ViewBag.DiscountLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers());
-            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetRoundOffAccountLedgers());
+            ViewBag.SalesLedgers = ToSelectList(_itemGroupService.GetSalesAccountLedgers(CompanyId, BranchId));
+            ViewBag.RoundOffLedgers = ToSelectList(_itemGroupService.GetDiscountAccountLedgers(CompanyId,BranchId));
             return View("~/Views/Master/EditVoucherType.cshtml", input);
         }
 

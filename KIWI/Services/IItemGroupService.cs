@@ -73,11 +73,9 @@ namespace KIWI.Services
         int DeleteVouchertype(int id);
         DataTable GetAllVoucherType(int branchId, int companyId,int vouchertypemasterid);
         SRVC_GetVoucherType_Model GetVouchertypeById(int id);
-        DataTable GetSalesAccountLedgers();
-        DataTable GetServiceAccountLedgers();
-        DataTable GetOtherServiceAccountLedgers();
-        DataTable GetDiscountAccountLedgers();
-        DataTable GetRoundOffAccountLedgers();
+        DataTable GetSalesAccountLedgers(int companyId, int branchId);
+        DataTable GetDiscountAccountLedgers(int companyId, int branchId);
+        DataTable GetRoundOffAccountLedgers(int companyId, int branchId);
         Ip_VoucherType GetVoucherTypeById(int id);
         int UpdateVoucherType(Ip_VoucherType model);
         int DeleteVoucherType(int id);

@@ -48,7 +48,7 @@ namespace KIWI.Controllers
                 {
                     model = new DashboardViewModel
                     {
-                        ItemGroupCount = GetRowCount(() => _itemGroupService.GetAll()),
+                        ItemGroupCount = GetRowCount(() => _itemGroupService.GetAll(companyId, branchId.Value)),
                         StockItemCount = GetRowCount(() => _itemGroupService.GetAllStockItem(branchId.Value, companyId)),
                         AccountGroupCount = GetRowCount(() => _itemGroupService.GetAllAccountGroup(branchId.Value, companyId)),
                         AccountLedgerCount = GetRowCount(() => _itemGroupService.GetAllLedger(branchId.Value, companyId, 0))
@@ -56,7 +56,6 @@ namespace KIWI.Controllers
                 }
                 catch
                 {
-                    // Keep the dashboard available while the database is unavailable.
                 }
             }
 

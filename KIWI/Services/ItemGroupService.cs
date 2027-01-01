@@ -593,29 +593,35 @@ namespace KIWI.Services
             return obj;
         }
 
-        public DataTable GetSalesAccountLedgers()
+        public DataTable GetSalesAccountLedgers(int companyId, int branchId)
         {
-            return _dbHelper.ExecuteDataTable("SP_GetSalesAccountLedgers", null);
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@company_id", companyId),
+                new SqlParameter("@branch_id", branchId)
+            };
+            return _dbHelper.ExecuteDataTable("SP_GetSalesAccountLedgers", parameters);
         }
 
-        public DataTable GetServiceAccountLedgers()
+
+        public DataTable GetDiscountAccountLedgers(int companyId, int branchId)
         {
-            return _dbHelper.ExecuteDataTable("SP_GetServiceAccountLedgers", null);
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@company_id", companyId),
+                new SqlParameter("@branch_id", branchId)
+            };
+            return _dbHelper.ExecuteDataTable("SP_GetDiscountAccountLedgers", parameters);
         }
 
-        public DataTable GetOtherServiceAccountLedgers()
+        public DataTable GetRoundOffAccountLedgers(int companyId, int branchId)
         {
-            return _dbHelper.ExecuteDataTable("SP_GetOtherServiceAccountLedgers", null);
-        }
-
-        public DataTable GetDiscountAccountLedgers()
-        {
-            return _dbHelper.ExecuteDataTable("SP_GetDiscountAccountLedgers", null);
-        }
-
-        public DataTable GetRoundOffAccountLedgers()
-        {
-            return _dbHelper.ExecuteDataTable("SP_GetRoundOffAccountLedgers", null);
+            SqlParameter[] parameters =
+            {
+                new SqlParameter("@company_id", companyId),
+                new SqlParameter("@branch_id", branchId)
+            };
+            return _dbHelper.ExecuteDataTable("SP_GetRoundOffAccountLedgers", parameters);
         }
 
         public Ip_VoucherType GetVoucherTypeById(int id)
