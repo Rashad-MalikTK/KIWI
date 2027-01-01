@@ -178,22 +178,20 @@ namespace KIWI.Controllers
         [HttpGet]
         public IActionResult ItemGroup()
         {
-            DataTable data = _itemGroupService.GetAll();
+            int CompanyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
+            int BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
+            DataTable data = _itemGroupService.GetAll(CompanyId, BranchId);
 
-            return View(
-                "~/Views/Master/ItemGroup.cshtml",
-                data);
+            return View("~/Views/Master/ItemGroup.cshtml",data);
 
         }
 
         [HttpGet]
         public IActionResult CreateItemGroup()
         {
-            ViewBag.CurrentDate =
-                DateTime.Now.ToString("yyyy-MM-dd");
+            ViewBag.CurrentDate =DateTime.Now.ToString("yyyy-MM-dd");
 
-            return View(
-                "~/Views/Master/CreateItemGroup.cshtml");
+            return View("~/Views/Master/CreateItemGroup.cshtml");
         }
 
         [HttpPost]
@@ -208,6 +206,7 @@ namespace KIWI.Controllers
             model.UpdatedDate = DateTime.Now;
             model.IsActive = true;
             model.UserId = HttpContext.Session.GetInt32("UserId") ?? 0;
+            model.BranchId = HttpContext.Session.GetInt32("BranchId") ?? 0;
 
             _itemGroupService.Create(model);
 
@@ -223,8 +222,7 @@ namespace KIWI.Controllers
                 return RedirectToAction("ItemGroup");
             }
 
-            DataTable data =
-                _itemGroupService.GetById(id);
+            DataTable data =_itemGroupService.GetById(id);
 
             if (data.Rows.Count == 0)
             {
@@ -242,9 +240,7 @@ namespace KIWI.Controllers
                 CreatedDate = Convert.ToDateTime(row["created_date"]),
             };
 
-            return View(
-                "~/Views/Master/EditItemGroup.cshtml",
-                model);
+            return View("~/Views/Master/EditItemGroup.cshtml",model);
         }
 
         [HttpPost]
@@ -252,9 +248,7 @@ namespace KIWI.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View(
-                    "~/Views/Master/EditItemGroup.cshtml",
-                    model);
+                return View("~/Views/Master/EditItemGroup.cshtml",model);
             }
 
             _itemGroupService.Update(model);

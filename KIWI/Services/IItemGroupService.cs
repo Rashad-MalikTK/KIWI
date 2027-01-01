@@ -34,7 +34,7 @@ namespace KIWI.Services
         #endregion
 
         #region ItemGroup
-        DataTable GetAll();
+        DataTable GetAll(int CompanyId, int BranchId);
         DataTable GetAllStockItem(int branchId, int companyId);
 
         DataTable GetById(int id);

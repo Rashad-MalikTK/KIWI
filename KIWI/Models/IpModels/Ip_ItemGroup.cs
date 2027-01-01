@@ -21,5 +21,6 @@ namespace KIWI.Models.IpModels
         public DateTime CreatedDate { get; set; }
 
         public bool IsActive { get; set; }
+        public int BranchId { get; set; }
     }
 }

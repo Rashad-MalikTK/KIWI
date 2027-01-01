@@ -288,9 +288,13 @@ namespace KIWI.Services
         #endregion
 
         #region ItemGroup
-        public DataTable GetAll()
+        public DataTable GetAll(int companyId, int branchId)
         {
-            return _dbHelper.ExecuteDataTable("SP_GetAllItemGroup");
+            return _dbHelper.ExecuteDataTable("SP_GetAllItemGroup", new[]
+            {
+                new SqlParameter("@CompanyId", companyId),
+                new SqlParameter("@BranchId", branchId)
+            });
         }
         public DataTable GetAllStockItem(int branchId, int companyId)
         {
@@ -318,6 +322,7 @@ namespace KIWI.Services
                 new SqlParameter("@Code", model.Code ?? ""),
                 new SqlParameter("@UserId", model.UserId),
                 new SqlParameter("@CreatedDate", model.CreatedDate),
+                new SqlParameter("@BranchId", model.BranchId),
             };
             object? result = _dbHelper.ExecuteScalar("SP_ItemGroup_Create", parameters);
             return Convert.ToInt32(result);
@@ -386,9 +391,7 @@ namespace KIWI.Services
             {
                 new SqlParameter("@Id", model.Id),
                 new SqlParameter("@Name", model.Name ?? ""),
-                new SqlParameter("@Code", model.Code ?? ""),
-                new SqlParameter("@UserId", model.UserId),
-                new SqlParameter("@RowDate", model.UpdatedDate)
+                new SqlParameter("@Code", model.Code ?? "")
             };
             return _dbHelper.ExecuteNonQuery("SP_ItemGroup_Update", parameters);
         }
